@@ -3,7 +3,7 @@ import { PIPELINE_STATUSES } from "@/constants/catalog";
 import { cn } from "@/lib/utils";
 import type { ApplicationStatus } from "@/types";
 
-const STEPS = PIPELINE_STATUSES.filter((s) => s !== "Saved" && s !== "Rejected");
+const STEPS: ApplicationStatus[] = PIPELINE_STATUSES.filter((s) => s !== "Saved" && s !== "Rejected");
 
 /** Horizontal tracker showing how far an application has progressed. */
 export function ApplicationTracker({ status }: { status: ApplicationStatus }) {

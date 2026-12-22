@@ -10,33 +10,1467 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AboutRouteImport } from './routes/about'
+import { Route as AdminRouteImport } from './routes/admin'
+import { Route as BlogRouteImport } from './routes/blog'
+import { Route as CandidateRouteImport } from './routes/candidate'
+import { Route as CareerToolsRouteImport } from './routes/career-tools'
+import { Route as CommunityRouteImport } from './routes/community'
+import { Route as ConsultancyRouteImport } from './routes/consultancy'
+import { Route as ContactRouteImport } from './routes/contact'
+import { Route as EmployerRouteImport } from './routes/employer'
+import { Route as EmployersRouteImport } from './routes/employers'
+import { Route as FaqRouteImport } from './routes/faq'
+import { Route as HowItWorksRouteImport } from './routes/how-it-works'
+import { Route as OnboardingRouteImport } from './routes/onboarding'
+import { Route as PreviewRouteImport } from './routes/preview'
+import { Route as PricingRouteImport } from './routes/pricing'
+import { Route as PrivacyRouteImport } from './routes/privacy'
+import { Route as PublisherRouteImport } from './routes/publisher'
+import { Route as RecruitmentPartnersRouteImport } from './routes/recruitment-partners'
+import { Route as RefundPolicyRouteImport } from './routes/refund-policy'
+import { Route as SuccessStoriesRouteImport } from './routes/success-stories'
+import { Route as TermsRouteImport } from './routes/terms'
+import { Route as AdminIndexRouteImport } from './routes/admin.index'
+import { Route as AdminAdminTeamRouteImport } from './routes/admin.admin-team'
+import { Route as AdminAdsRouteImport } from './routes/admin.ads'
+import { Route as AdminAiRouteImport } from './routes/admin.ai'
+import { Route as AdminAnalyticsRouteImport } from './routes/admin.analytics'
+import { Route as AdminApplicationsRouteImport } from './routes/admin.applications'
+import { Route as AdminAuditLogRouteImport } from './routes/admin.audit-log'
+import { Route as AdminCandidatesRouteImport } from './routes/admin.candidates'
+import { Route as AdminCommunityRouteImport } from './routes/admin.community'
+import { Route as AdminConsultanciesRouteImport } from './routes/admin.consultancies'
+import { Route as AdminCvDistributionRouteImport } from './routes/admin.cv-distribution'
+import { Route as AdminEmployersRouteImport } from './routes/admin.employers'
+import { Route as AdminGigsRouteImport } from './routes/admin.gigs'
+import { Route as AdminJobsRouteImport } from './routes/admin.jobs'
+import { Route as AdminMembershipsRouteImport } from './routes/admin.memberships'
+import { Route as AdminMicrotasksRouteImport } from './routes/admin.microtasks'
+import { Route as AdminNotificationsRouteImport } from './routes/admin.notifications'
+import { Route as AdminOpportunitiesRouteImport } from './routes/admin.opportunities'
+import { Route as AdminPaymentsRouteImport } from './routes/admin.payments'
+import { Route as AdminPayoutsRouteImport } from './routes/admin.payouts'
+import { Route as AdminRecruiterOutreachRouteImport } from './routes/admin.recruiter-outreach'
+import { Route as AdminReferralsRouteImport } from './routes/admin.referrals'
+import { Route as AdminReportsRouteImport } from './routes/admin.reports'
+import { Route as AdminSettingsRouteImport } from './routes/admin.settings'
+import { Route as AdminSupportRouteImport } from './routes/admin.support'
+import { Route as AdminTaskSubmissionsRouteImport } from './routes/admin.task-submissions'
+import { Route as AdminWalletRouteImport } from './routes/admin.wallet'
+import { Route as AuthForgotPasswordRouteImport } from './routes/auth.forgot-password'
+import { Route as AuthLoginRouteImport } from './routes/auth.login'
+import { Route as AuthResetPasswordRouteImport } from './routes/auth.reset-password'
+import { Route as AuthRoleRouteImport } from './routes/auth.role'
+import { Route as AuthSignUpRouteImport } from './routes/auth.sign-up'
+import { Route as AuthVerifyEmailRouteImport } from './routes/auth.verify-email'
+import { Route as AuthVerifyPhoneRouteImport } from './routes/auth.verify-phone'
+import { Route as CandidateIndexRouteImport } from './routes/candidate.index'
+import { Route as CandidateAgentRouteImport } from './routes/candidate.agent'
+import { Route as CandidateApplicationsRouteImport } from './routes/candidate.applications'
+import { Route as CandidateApplyForMeRouteImport } from './routes/candidate.apply-for-me'
+import { Route as CandidateAssessmentsRouteImport } from './routes/candidate.assessments'
+import { Route as CandidateCareerToolsRouteImport } from './routes/candidate.career-tools'
+import { Route as CandidateCheckoutRouteImport } from './routes/candidate.checkout'
+import { Route as CandidateCommandCenterRouteImport } from './routes/candidate.command-center'
+import { Route as CandidateCommunityRouteImport } from './routes/candidate.community'
+import { Route as CandidateCvDistributionRouteImport } from './routes/candidate.cv-distribution'
+import { Route as CandidateDiagnosisRouteImport } from './routes/candidate.diagnosis'
+import { Route as CandidateEarnRouteImport } from './routes/candidate.earn'
+import { Route as CandidateGigsRouteImport } from './routes/candidate.gigs'
+import { Route as CandidateInterviewRouteImport } from './routes/candidate.interview'
+import { Route as CandidateJobsRouteImport } from './routes/candidate.jobs'
+import { Route as CandidateMembershipRouteImport } from './routes/candidate.membership'
+import { Route as CandidateNotificationsRouteImport } from './routes/candidate.notifications'
+import { Route as CandidatePassportRouteImport } from './routes/candidate.passport'
+import { Route as CandidateRadarRouteImport } from './routes/candidate.radar'
+import { Route as CandidateRejectionRecoveryRouteImport } from './routes/candidate.rejection-recovery'
+import { Route as CandidateResumeRouteImport } from './routes/candidate.resume'
+import { Route as CandidateSafetyRouteImport } from './routes/candidate.safety'
+import { Route as CandidateSalaryRouteImport } from './routes/candidate.salary'
+import { Route as CandidateSavedRouteImport } from './routes/candidate.saved'
+import { Route as CandidateSettingsRouteImport } from './routes/candidate.settings'
+import { Route as CandidateWalletRouteImport } from './routes/candidate.wallet'
+import { Route as CompaniesCompanyIdRouteImport } from './routes/companies.$companyId'
+import { Route as ConsultancyIndexRouteImport } from './routes/consultancy.index'
+import { Route as ConsultancyActivityRouteImport } from './routes/consultancy.activity'
+import { Route as ConsultancyCandidatesRouteImport } from './routes/consultancy.candidates'
+import { Route as ConsultancyInterviewsRouteImport } from './routes/consultancy.interviews'
+import { Route as ConsultancyPlacementsRouteImport } from './routes/consultancy.placements'
+import { Route as ConsultancyProfileRouteImport } from './routes/consultancy.profile'
+import { Route as ConsultancyRequirementsRouteImport } from './routes/consultancy.requirements'
+import { Route as ConsultancySettingsRouteImport } from './routes/consultancy.settings'
+import { Route as EmployerIndexRouteImport } from './routes/employer.index'
+import { Route as EmployerAnalyticsRouteImport } from './routes/employer.analytics'
+import { Route as EmployerApplicationsRouteImport } from './routes/employer.applications'
+import { Route as EmployerBillingRouteImport } from './routes/employer.billing'
+import { Route as EmployerCandidatesRouteImport } from './routes/employer.candidates'
+import { Route as EmployerCompanyRouteImport } from './routes/employer.company'
+import { Route as EmployerGigsRouteImport } from './routes/employer.gigs'
+import { Route as EmployerInterviewsRouteImport } from './routes/employer.interviews'
+import { Route as EmployerJobsRouteImport } from './routes/employer.jobs'
+import { Route as EmployerPipelineRouteImport } from './routes/employer.pipeline'
+import { Route as EmployerPostJobRouteImport } from './routes/employer.post-job'
+import { Route as EmployerSettingsRouteImport } from './routes/employer.settings'
+import { Route as EmployerShortlistedRouteImport } from './routes/employer.shortlisted'
+import { Route as GigsIndexRouteImport } from './routes/gigs.index'
+import { Route as GigsGigIdRouteImport } from './routes/gigs.$gigId'
+import { Route as JobsIndexRouteImport } from './routes/jobs.index'
+import { Route as JobsJobIdRouteImport } from './routes/jobs.$jobId'
+import { Route as PublisherIndexRouteImport } from './routes/publisher.index'
+import { Route as PublisherCreateRouteImport } from './routes/publisher.create'
+import { Route as PublisherDisputesRouteImport } from './routes/publisher.disputes'
+import { Route as PublisherExpensesRouteImport } from './routes/publisher.expenses'
+import { Route as PublisherSettingsRouteImport } from './routes/publisher.settings'
+import { Route as PublisherSubmissionsRouteImport } from './routes/publisher.submissions'
+import { Route as PublisherTasksRouteImport } from './routes/publisher.tasks'
+import { Route as CandidateOpportunitiesIndexRouteImport } from './routes/candidate.opportunities.index'
+import { Route as CandidateOpportunitiesOpportunityIdRouteImport } from './routes/candidate.opportunities.$opportunityId'
+import { Route as CandidateTasksTaskIdRouteImport } from './routes/candidate.tasks.$taskId'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AboutRoute = AboutRouteImport.update({
+  id: '/about',
+  path: '/about',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminRoute = AdminRouteImport.update({
+  id: '/admin',
+  path: '/admin',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const BlogRoute = BlogRouteImport.update({
+  id: '/blog',
+  path: '/blog',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CandidateRoute = CandidateRouteImport.update({
+  id: '/candidate',
+  path: '/candidate',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CareerToolsRoute = CareerToolsRouteImport.update({
+  id: '/career-tools',
+  path: '/career-tools',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CommunityRoute = CommunityRouteImport.update({
+  id: '/community',
+  path: '/community',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ConsultancyRoute = ConsultancyRouteImport.update({
+  id: '/consultancy',
+  path: '/consultancy',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ContactRoute = ContactRouteImport.update({
+  id: '/contact',
+  path: '/contact',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const EmployerRoute = EmployerRouteImport.update({
+  id: '/employer',
+  path: '/employer',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const EmployersRoute = EmployersRouteImport.update({
+  id: '/employers',
+  path: '/employers',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const FaqRoute = FaqRouteImport.update({
+  id: '/faq',
+  path: '/faq',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const HowItWorksRoute = HowItWorksRouteImport.update({
+  id: '/how-it-works',
+  path: '/how-it-works',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const OnboardingRoute = OnboardingRouteImport.update({
+  id: '/onboarding',
+  path: '/onboarding',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PreviewRoute = PreviewRouteImport.update({
+  id: '/preview',
+  path: '/preview',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PricingRoute = PricingRouteImport.update({
+  id: '/pricing',
+  path: '/pricing',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PrivacyRoute = PrivacyRouteImport.update({
+  id: '/privacy',
+  path: '/privacy',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PublisherRoute = PublisherRouteImport.update({
+  id: '/publisher',
+  path: '/publisher',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RecruitmentPartnersRoute = RecruitmentPartnersRouteImport.update({
+  id: '/recruitment-partners',
+  path: '/recruitment-partners',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RefundPolicyRoute = RefundPolicyRouteImport.update({
+  id: '/refund-policy',
+  path: '/refund-policy',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SuccessStoriesRoute = SuccessStoriesRouteImport.update({
+  id: '/success-stories',
+  path: '/success-stories',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TermsRoute = TermsRouteImport.update({
+  id: '/terms',
+  path: '/terms',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminIndexRoute = AdminIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminAdminTeamRoute = AdminAdminTeamRouteImport.update({
+  id: '/admin-team',
+  path: '/admin-team',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminAdsRoute = AdminAdsRouteImport.update({
+  id: '/ads',
+  path: '/ads',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminAiRoute = AdminAiRouteImport.update({
+  id: '/ai',
+  path: '/ai',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminAnalyticsRoute = AdminAnalyticsRouteImport.update({
+  id: '/analytics',
+  path: '/analytics',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminApplicationsRoute = AdminApplicationsRouteImport.update({
+  id: '/applications',
+  path: '/applications',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminAuditLogRoute = AdminAuditLogRouteImport.update({
+  id: '/audit-log',
+  path: '/audit-log',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminCandidatesRoute = AdminCandidatesRouteImport.update({
+  id: '/candidates',
+  path: '/candidates',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminCommunityRoute = AdminCommunityRouteImport.update({
+  id: '/community',
+  path: '/community',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminConsultanciesRoute = AdminConsultanciesRouteImport.update({
+  id: '/consultancies',
+  path: '/consultancies',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminCvDistributionRoute = AdminCvDistributionRouteImport.update({
+  id: '/cv-distribution',
+  path: '/cv-distribution',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminEmployersRoute = AdminEmployersRouteImport.update({
+  id: '/employers',
+  path: '/employers',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminGigsRoute = AdminGigsRouteImport.update({
+  id: '/gigs',
+  path: '/gigs',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminJobsRoute = AdminJobsRouteImport.update({
+  id: '/jobs',
+  path: '/jobs',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminMembershipsRoute = AdminMembershipsRouteImport.update({
+  id: '/memberships',
+  path: '/memberships',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminMicrotasksRoute = AdminMicrotasksRouteImport.update({
+  id: '/microtasks',
+  path: '/microtasks',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminNotificationsRoute = AdminNotificationsRouteImport.update({
+  id: '/notifications',
+  path: '/notifications',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminOpportunitiesRoute = AdminOpportunitiesRouteImport.update({
+  id: '/opportunities',
+  path: '/opportunities',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminPaymentsRoute = AdminPaymentsRouteImport.update({
+  id: '/payments',
+  path: '/payments',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminPayoutsRoute = AdminPayoutsRouteImport.update({
+  id: '/payouts',
+  path: '/payouts',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminRecruiterOutreachRoute = AdminRecruiterOutreachRouteImport.update({
+  id: '/recruiter-outreach',
+  path: '/recruiter-outreach',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminReferralsRoute = AdminReferralsRouteImport.update({
+  id: '/referrals',
+  path: '/referrals',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminReportsRoute = AdminReportsRouteImport.update({
+  id: '/reports',
+  path: '/reports',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminSettingsRoute = AdminSettingsRouteImport.update({
+  id: '/settings',
+  path: '/settings',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminSupportRoute = AdminSupportRouteImport.update({
+  id: '/support',
+  path: '/support',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminTaskSubmissionsRoute = AdminTaskSubmissionsRouteImport.update({
+  id: '/task-submissions',
+  path: '/task-submissions',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminWalletRoute = AdminWalletRouteImport.update({
+  id: '/wallet',
+  path: '/wallet',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AuthForgotPasswordRoute = AuthForgotPasswordRouteImport.update({
+  id: '/auth/forgot-password',
+  path: '/auth/forgot-password',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthLoginRoute = AuthLoginRouteImport.update({
+  id: '/auth/login',
+  path: '/auth/login',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthResetPasswordRoute = AuthResetPasswordRouteImport.update({
+  id: '/auth/reset-password',
+  path: '/auth/reset-password',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthRoleRoute = AuthRoleRouteImport.update({
+  id: '/auth/role',
+  path: '/auth/role',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthSignUpRoute = AuthSignUpRouteImport.update({
+  id: '/auth/sign-up',
+  path: '/auth/sign-up',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthVerifyEmailRoute = AuthVerifyEmailRouteImport.update({
+  id: '/auth/verify-email',
+  path: '/auth/verify-email',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthVerifyPhoneRoute = AuthVerifyPhoneRouteImport.update({
+  id: '/auth/verify-phone',
+  path: '/auth/verify-phone',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CandidateIndexRoute = CandidateIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => CandidateRoute,
+} as any)
+const CandidateAgentRoute = CandidateAgentRouteImport.update({
+  id: '/agent',
+  path: '/agent',
+  getParentRoute: () => CandidateRoute,
+} as any)
+const CandidateApplicationsRoute = CandidateApplicationsRouteImport.update({
+  id: '/applications',
+  path: '/applications',
+  getParentRoute: () => CandidateRoute,
+} as any)
+const CandidateApplyForMeRoute = CandidateApplyForMeRouteImport.update({
+  id: '/apply-for-me',
+  path: '/apply-for-me',
+  getParentRoute: () => CandidateRoute,
+} as any)
+const CandidateAssessmentsRoute = CandidateAssessmentsRouteImport.update({
+  id: '/assessments',
+  path: '/assessments',
+  getParentRoute: () => CandidateRoute,
+} as any)
+const CandidateCareerToolsRoute = CandidateCareerToolsRouteImport.update({
+  id: '/career-tools',
+  path: '/career-tools',
+  getParentRoute: () => CandidateRoute,
+} as any)
+const CandidateCheckoutRoute = CandidateCheckoutRouteImport.update({
+  id: '/checkout',
+  path: '/checkout',
+  getParentRoute: () => CandidateRoute,
+} as any)
+const CandidateCommandCenterRoute = CandidateCommandCenterRouteImport.update({
+  id: '/command-center',
+  path: '/command-center',
+  getParentRoute: () => CandidateRoute,
+} as any)
+const CandidateCommunityRoute = CandidateCommunityRouteImport.update({
+  id: '/community',
+  path: '/community',
+  getParentRoute: () => CandidateRoute,
+} as any)
+const CandidateCvDistributionRoute = CandidateCvDistributionRouteImport.update({
+  id: '/cv-distribution',
+  path: '/cv-distribution',
+  getParentRoute: () => CandidateRoute,
+} as any)
+const CandidateDiagnosisRoute = CandidateDiagnosisRouteImport.update({
+  id: '/diagnosis',
+  path: '/diagnosis',
+  getParentRoute: () => CandidateRoute,
+} as any)
+const CandidateEarnRoute = CandidateEarnRouteImport.update({
+  id: '/earn',
+  path: '/earn',
+  getParentRoute: () => CandidateRoute,
+} as any)
+const CandidateGigsRoute = CandidateGigsRouteImport.update({
+  id: '/gigs',
+  path: '/gigs',
+  getParentRoute: () => CandidateRoute,
+} as any)
+const CandidateInterviewRoute = CandidateInterviewRouteImport.update({
+  id: '/interview',
+  path: '/interview',
+  getParentRoute: () => CandidateRoute,
+} as any)
+const CandidateJobsRoute = CandidateJobsRouteImport.update({
+  id: '/jobs',
+  path: '/jobs',
+  getParentRoute: () => CandidateRoute,
+} as any)
+const CandidateMembershipRoute = CandidateMembershipRouteImport.update({
+  id: '/membership',
+  path: '/membership',
+  getParentRoute: () => CandidateRoute,
+} as any)
+const CandidateNotificationsRoute = CandidateNotificationsRouteImport.update({
+  id: '/notifications',
+  path: '/notifications',
+  getParentRoute: () => CandidateRoute,
+} as any)
+const CandidatePassportRoute = CandidatePassportRouteImport.update({
+  id: '/passport',
+  path: '/passport',
+  getParentRoute: () => CandidateRoute,
+} as any)
+const CandidateRadarRoute = CandidateRadarRouteImport.update({
+  id: '/radar',
+  path: '/radar',
+  getParentRoute: () => CandidateRoute,
+} as any)
+const CandidateRejectionRecoveryRoute =
+  CandidateRejectionRecoveryRouteImport.update({
+    id: '/rejection-recovery',
+    path: '/rejection-recovery',
+    getParentRoute: () => CandidateRoute,
+  } as any)
+const CandidateResumeRoute = CandidateResumeRouteImport.update({
+  id: '/resume',
+  path: '/resume',
+  getParentRoute: () => CandidateRoute,
+} as any)
+const CandidateSafetyRoute = CandidateSafetyRouteImport.update({
+  id: '/safety',
+  path: '/safety',
+  getParentRoute: () => CandidateRoute,
+} as any)
+const CandidateSalaryRoute = CandidateSalaryRouteImport.update({
+  id: '/salary',
+  path: '/salary',
+  getParentRoute: () => CandidateRoute,
+} as any)
+const CandidateSavedRoute = CandidateSavedRouteImport.update({
+  id: '/saved',
+  path: '/saved',
+  getParentRoute: () => CandidateRoute,
+} as any)
+const CandidateSettingsRoute = CandidateSettingsRouteImport.update({
+  id: '/settings',
+  path: '/settings',
+  getParentRoute: () => CandidateRoute,
+} as any)
+const CandidateWalletRoute = CandidateWalletRouteImport.update({
+  id: '/wallet',
+  path: '/wallet',
+  getParentRoute: () => CandidateRoute,
+} as any)
+const CompaniesCompanyIdRoute = CompaniesCompanyIdRouteImport.update({
+  id: '/companies/$companyId',
+  path: '/companies/$companyId',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ConsultancyIndexRoute = ConsultancyIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => ConsultancyRoute,
+} as any)
+const ConsultancyActivityRoute = ConsultancyActivityRouteImport.update({
+  id: '/activity',
+  path: '/activity',
+  getParentRoute: () => ConsultancyRoute,
+} as any)
+const ConsultancyCandidatesRoute = ConsultancyCandidatesRouteImport.update({
+  id: '/candidates',
+  path: '/candidates',
+  getParentRoute: () => ConsultancyRoute,
+} as any)
+const ConsultancyInterviewsRoute = ConsultancyInterviewsRouteImport.update({
+  id: '/interviews',
+  path: '/interviews',
+  getParentRoute: () => ConsultancyRoute,
+} as any)
+const ConsultancyPlacementsRoute = ConsultancyPlacementsRouteImport.update({
+  id: '/placements',
+  path: '/placements',
+  getParentRoute: () => ConsultancyRoute,
+} as any)
+const ConsultancyProfileRoute = ConsultancyProfileRouteImport.update({
+  id: '/profile',
+  path: '/profile',
+  getParentRoute: () => ConsultancyRoute,
+} as any)
+const ConsultancyRequirementsRoute = ConsultancyRequirementsRouteImport.update({
+  id: '/requirements',
+  path: '/requirements',
+  getParentRoute: () => ConsultancyRoute,
+} as any)
+const ConsultancySettingsRoute = ConsultancySettingsRouteImport.update({
+  id: '/settings',
+  path: '/settings',
+  getParentRoute: () => ConsultancyRoute,
+} as any)
+const EmployerIndexRoute = EmployerIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => EmployerRoute,
+} as any)
+const EmployerAnalyticsRoute = EmployerAnalyticsRouteImport.update({
+  id: '/analytics',
+  path: '/analytics',
+  getParentRoute: () => EmployerRoute,
+} as any)
+const EmployerApplicationsRoute = EmployerApplicationsRouteImport.update({
+  id: '/applications',
+  path: '/applications',
+  getParentRoute: () => EmployerRoute,
+} as any)
+const EmployerBillingRoute = EmployerBillingRouteImport.update({
+  id: '/billing',
+  path: '/billing',
+  getParentRoute: () => EmployerRoute,
+} as any)
+const EmployerCandidatesRoute = EmployerCandidatesRouteImport.update({
+  id: '/candidates',
+  path: '/candidates',
+  getParentRoute: () => EmployerRoute,
+} as any)
+const EmployerCompanyRoute = EmployerCompanyRouteImport.update({
+  id: '/company',
+  path: '/company',
+  getParentRoute: () => EmployerRoute,
+} as any)
+const EmployerGigsRoute = EmployerGigsRouteImport.update({
+  id: '/gigs',
+  path: '/gigs',
+  getParentRoute: () => EmployerRoute,
+} as any)
+const EmployerInterviewsRoute = EmployerInterviewsRouteImport.update({
+  id: '/interviews',
+  path: '/interviews',
+  getParentRoute: () => EmployerRoute,
+} as any)
+const EmployerJobsRoute = EmployerJobsRouteImport.update({
+  id: '/jobs',
+  path: '/jobs',
+  getParentRoute: () => EmployerRoute,
+} as any)
+const EmployerPipelineRoute = EmployerPipelineRouteImport.update({
+  id: '/pipeline',
+  path: '/pipeline',
+  getParentRoute: () => EmployerRoute,
+} as any)
+const EmployerPostJobRoute = EmployerPostJobRouteImport.update({
+  id: '/post-job',
+  path: '/post-job',
+  getParentRoute: () => EmployerRoute,
+} as any)
+const EmployerSettingsRoute = EmployerSettingsRouteImport.update({
+  id: '/settings',
+  path: '/settings',
+  getParentRoute: () => EmployerRoute,
+} as any)
+const EmployerShortlistedRoute = EmployerShortlistedRouteImport.update({
+  id: '/shortlisted',
+  path: '/shortlisted',
+  getParentRoute: () => EmployerRoute,
+} as any)
+const GigsIndexRoute = GigsIndexRouteImport.update({
+  id: '/gigs/',
+  path: '/gigs/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const GigsGigIdRoute = GigsGigIdRouteImport.update({
+  id: '/gigs/$gigId',
+  path: '/gigs/$gigId',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const JobsIndexRoute = JobsIndexRouteImport.update({
+  id: '/jobs/',
+  path: '/jobs/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const JobsJobIdRoute = JobsJobIdRouteImport.update({
+  id: '/jobs/$jobId',
+  path: '/jobs/$jobId',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PublisherIndexRoute = PublisherIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => PublisherRoute,
+} as any)
+const PublisherCreateRoute = PublisherCreateRouteImport.update({
+  id: '/create',
+  path: '/create',
+  getParentRoute: () => PublisherRoute,
+} as any)
+const PublisherDisputesRoute = PublisherDisputesRouteImport.update({
+  id: '/disputes',
+  path: '/disputes',
+  getParentRoute: () => PublisherRoute,
+} as any)
+const PublisherExpensesRoute = PublisherExpensesRouteImport.update({
+  id: '/expenses',
+  path: '/expenses',
+  getParentRoute: () => PublisherRoute,
+} as any)
+const PublisherSettingsRoute = PublisherSettingsRouteImport.update({
+  id: '/settings',
+  path: '/settings',
+  getParentRoute: () => PublisherRoute,
+} as any)
+const PublisherSubmissionsRoute = PublisherSubmissionsRouteImport.update({
+  id: '/submissions',
+  path: '/submissions',
+  getParentRoute: () => PublisherRoute,
+} as any)
+const PublisherTasksRoute = PublisherTasksRouteImport.update({
+  id: '/tasks',
+  path: '/tasks',
+  getParentRoute: () => PublisherRoute,
+} as any)
+const CandidateOpportunitiesIndexRoute =
+  CandidateOpportunitiesIndexRouteImport.update({
+    id: '/opportunities/',
+    path: '/opportunities/',
+    getParentRoute: () => CandidateRoute,
+  } as any)
+const CandidateOpportunitiesOpportunityIdRoute =
+  CandidateOpportunitiesOpportunityIdRouteImport.update({
+    id: '/opportunities/$opportunityId',
+    path: '/opportunities/$opportunityId',
+    getParentRoute: () => CandidateRoute,
+  } as any)
+const CandidateTasksTaskIdRoute = CandidateTasksTaskIdRouteImport.update({
+  id: '/tasks/$taskId',
+  path: '/tasks/$taskId',
+  getParentRoute: () => CandidateRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/about': typeof AboutRoute
+  '/admin': typeof AdminRouteWithChildren
+  '/blog': typeof BlogRoute
+  '/candidate': typeof CandidateRouteWithChildren
+  '/career-tools': typeof CareerToolsRoute
+  '/community': typeof CommunityRoute
+  '/consultancy': typeof ConsultancyRouteWithChildren
+  '/contact': typeof ContactRoute
+  '/employer': typeof EmployerRouteWithChildren
+  '/employers': typeof EmployersRoute
+  '/faq': typeof FaqRoute
+  '/how-it-works': typeof HowItWorksRoute
+  '/onboarding': typeof OnboardingRoute
+  '/preview': typeof PreviewRoute
+  '/pricing': typeof PricingRoute
+  '/privacy': typeof PrivacyRoute
+  '/publisher': typeof PublisherRouteWithChildren
+  '/recruitment-partners': typeof RecruitmentPartnersRoute
+  '/refund-policy': typeof RefundPolicyRoute
+  '/success-stories': typeof SuccessStoriesRoute
+  '/terms': typeof TermsRoute
+  '/admin/admin-team': typeof AdminAdminTeamRoute
+  '/admin/ads': typeof AdminAdsRoute
+  '/admin/ai': typeof AdminAiRoute
+  '/admin/analytics': typeof AdminAnalyticsRoute
+  '/admin/applications': typeof AdminApplicationsRoute
+  '/admin/audit-log': typeof AdminAuditLogRoute
+  '/admin/candidates': typeof AdminCandidatesRoute
+  '/admin/community': typeof AdminCommunityRoute
+  '/admin/consultancies': typeof AdminConsultanciesRoute
+  '/admin/cv-distribution': typeof AdminCvDistributionRoute
+  '/admin/employers': typeof AdminEmployersRoute
+  '/admin/gigs': typeof AdminGigsRoute
+  '/admin/jobs': typeof AdminJobsRoute
+  '/admin/memberships': typeof AdminMembershipsRoute
+  '/admin/microtasks': typeof AdminMicrotasksRoute
+  '/admin/notifications': typeof AdminNotificationsRoute
+  '/admin/opportunities': typeof AdminOpportunitiesRoute
+  '/admin/payments': typeof AdminPaymentsRoute
+  '/admin/payouts': typeof AdminPayoutsRoute
+  '/admin/recruiter-outreach': typeof AdminRecruiterOutreachRoute
+  '/admin/referrals': typeof AdminReferralsRoute
+  '/admin/reports': typeof AdminReportsRoute
+  '/admin/settings': typeof AdminSettingsRoute
+  '/admin/support': typeof AdminSupportRoute
+  '/admin/task-submissions': typeof AdminTaskSubmissionsRoute
+  '/admin/wallet': typeof AdminWalletRoute
+  '/auth/forgot-password': typeof AuthForgotPasswordRoute
+  '/auth/login': typeof AuthLoginRoute
+  '/auth/reset-password': typeof AuthResetPasswordRoute
+  '/auth/role': typeof AuthRoleRoute
+  '/auth/sign-up': typeof AuthSignUpRoute
+  '/auth/verify-email': typeof AuthVerifyEmailRoute
+  '/auth/verify-phone': typeof AuthVerifyPhoneRoute
+  '/candidate/agent': typeof CandidateAgentRoute
+  '/candidate/applications': typeof CandidateApplicationsRoute
+  '/candidate/apply-for-me': typeof CandidateApplyForMeRoute
+  '/candidate/assessments': typeof CandidateAssessmentsRoute
+  '/candidate/career-tools': typeof CandidateCareerToolsRoute
+  '/candidate/checkout': typeof CandidateCheckoutRoute
+  '/candidate/command-center': typeof CandidateCommandCenterRoute
+  '/candidate/community': typeof CandidateCommunityRoute
+  '/candidate/cv-distribution': typeof CandidateCvDistributionRoute
+  '/candidate/diagnosis': typeof CandidateDiagnosisRoute
+  '/candidate/earn': typeof CandidateEarnRoute
+  '/candidate/gigs': typeof CandidateGigsRoute
+  '/candidate/interview': typeof CandidateInterviewRoute
+  '/candidate/jobs': typeof CandidateJobsRoute
+  '/candidate/membership': typeof CandidateMembershipRoute
+  '/candidate/notifications': typeof CandidateNotificationsRoute
+  '/candidate/passport': typeof CandidatePassportRoute
+  '/candidate/radar': typeof CandidateRadarRoute
+  '/candidate/rejection-recovery': typeof CandidateRejectionRecoveryRoute
+  '/candidate/resume': typeof CandidateResumeRoute
+  '/candidate/safety': typeof CandidateSafetyRoute
+  '/candidate/salary': typeof CandidateSalaryRoute
+  '/candidate/saved': typeof CandidateSavedRoute
+  '/candidate/settings': typeof CandidateSettingsRoute
+  '/candidate/wallet': typeof CandidateWalletRoute
+  '/companies/$companyId': typeof CompaniesCompanyIdRoute
+  '/consultancy/activity': typeof ConsultancyActivityRoute
+  '/consultancy/candidates': typeof ConsultancyCandidatesRoute
+  '/consultancy/interviews': typeof ConsultancyInterviewsRoute
+  '/consultancy/placements': typeof ConsultancyPlacementsRoute
+  '/consultancy/profile': typeof ConsultancyProfileRoute
+  '/consultancy/requirements': typeof ConsultancyRequirementsRoute
+  '/consultancy/settings': typeof ConsultancySettingsRoute
+  '/employer/analytics': typeof EmployerAnalyticsRoute
+  '/employer/applications': typeof EmployerApplicationsRoute
+  '/employer/billing': typeof EmployerBillingRoute
+  '/employer/candidates': typeof EmployerCandidatesRoute
+  '/employer/company': typeof EmployerCompanyRoute
+  '/employer/gigs': typeof EmployerGigsRoute
+  '/employer/interviews': typeof EmployerInterviewsRoute
+  '/employer/jobs': typeof EmployerJobsRoute
+  '/employer/pipeline': typeof EmployerPipelineRoute
+  '/employer/post-job': typeof EmployerPostJobRoute
+  '/employer/settings': typeof EmployerSettingsRoute
+  '/employer/shortlisted': typeof EmployerShortlistedRoute
+  '/gigs/$gigId': typeof GigsGigIdRoute
+  '/jobs/$jobId': typeof JobsJobIdRoute
+  '/publisher/create': typeof PublisherCreateRoute
+  '/publisher/disputes': typeof PublisherDisputesRoute
+  '/publisher/expenses': typeof PublisherExpensesRoute
+  '/publisher/settings': typeof PublisherSettingsRoute
+  '/publisher/submissions': typeof PublisherSubmissionsRoute
+  '/publisher/tasks': typeof PublisherTasksRoute
+  '/admin/': typeof AdminIndexRoute
+  '/candidate/': typeof CandidateIndexRoute
+  '/consultancy/': typeof ConsultancyIndexRoute
+  '/employer/': typeof EmployerIndexRoute
+  '/gigs/': typeof GigsIndexRoute
+  '/jobs/': typeof JobsIndexRoute
+  '/publisher/': typeof PublisherIndexRoute
+  '/candidate/opportunities/$opportunityId': typeof CandidateOpportunitiesOpportunityIdRoute
+  '/candidate/tasks/$taskId': typeof CandidateTasksTaskIdRoute
+  '/candidate/opportunities/': typeof CandidateOpportunitiesIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/about': typeof AboutRoute
+  '/blog': typeof BlogRoute
+  '/career-tools': typeof CareerToolsRoute
+  '/community': typeof CommunityRoute
+  '/contact': typeof ContactRoute
+  '/employers': typeof EmployersRoute
+  '/faq': typeof FaqRoute
+  '/how-it-works': typeof HowItWorksRoute
+  '/onboarding': typeof OnboardingRoute
+  '/preview': typeof PreviewRoute
+  '/pricing': typeof PricingRoute
+  '/privacy': typeof PrivacyRoute
+  '/recruitment-partners': typeof RecruitmentPartnersRoute
+  '/refund-policy': typeof RefundPolicyRoute
+  '/success-stories': typeof SuccessStoriesRoute
+  '/terms': typeof TermsRoute
+  '/admin/admin-team': typeof AdminAdminTeamRoute
+  '/admin/ads': typeof AdminAdsRoute
+  '/admin/ai': typeof AdminAiRoute
+  '/admin/analytics': typeof AdminAnalyticsRoute
+  '/admin/applications': typeof AdminApplicationsRoute
+  '/admin/audit-log': typeof AdminAuditLogRoute
+  '/admin/candidates': typeof AdminCandidatesRoute
+  '/admin/community': typeof AdminCommunityRoute
+  '/admin/consultancies': typeof AdminConsultanciesRoute
+  '/admin/cv-distribution': typeof AdminCvDistributionRoute
+  '/admin/employers': typeof AdminEmployersRoute
+  '/admin/gigs': typeof AdminGigsRoute
+  '/admin/jobs': typeof AdminJobsRoute
+  '/admin/memberships': typeof AdminMembershipsRoute
+  '/admin/microtasks': typeof AdminMicrotasksRoute
+  '/admin/notifications': typeof AdminNotificationsRoute
+  '/admin/opportunities': typeof AdminOpportunitiesRoute
+  '/admin/payments': typeof AdminPaymentsRoute
+  '/admin/payouts': typeof AdminPayoutsRoute
+  '/admin/recruiter-outreach': typeof AdminRecruiterOutreachRoute
+  '/admin/referrals': typeof AdminReferralsRoute
+  '/admin/reports': typeof AdminReportsRoute
+  '/admin/settings': typeof AdminSettingsRoute
+  '/admin/support': typeof AdminSupportRoute
+  '/admin/task-submissions': typeof AdminTaskSubmissionsRoute
+  '/admin/wallet': typeof AdminWalletRoute
+  '/auth/forgot-password': typeof AuthForgotPasswordRoute
+  '/auth/login': typeof AuthLoginRoute
+  '/auth/reset-password': typeof AuthResetPasswordRoute
+  '/auth/role': typeof AuthRoleRoute
+  '/auth/sign-up': typeof AuthSignUpRoute
+  '/auth/verify-email': typeof AuthVerifyEmailRoute
+  '/auth/verify-phone': typeof AuthVerifyPhoneRoute
+  '/candidate/agent': typeof CandidateAgentRoute
+  '/candidate/applications': typeof CandidateApplicationsRoute
+  '/candidate/apply-for-me': typeof CandidateApplyForMeRoute
+  '/candidate/assessments': typeof CandidateAssessmentsRoute
+  '/candidate/career-tools': typeof CandidateCareerToolsRoute
+  '/candidate/checkout': typeof CandidateCheckoutRoute
+  '/candidate/command-center': typeof CandidateCommandCenterRoute
+  '/candidate/community': typeof CandidateCommunityRoute
+  '/candidate/cv-distribution': typeof CandidateCvDistributionRoute
+  '/candidate/diagnosis': typeof CandidateDiagnosisRoute
+  '/candidate/earn': typeof CandidateEarnRoute
+  '/candidate/gigs': typeof CandidateGigsRoute
+  '/candidate/interview': typeof CandidateInterviewRoute
+  '/candidate/jobs': typeof CandidateJobsRoute
+  '/candidate/membership': typeof CandidateMembershipRoute
+  '/candidate/notifications': typeof CandidateNotificationsRoute
+  '/candidate/passport': typeof CandidatePassportRoute
+  '/candidate/radar': typeof CandidateRadarRoute
+  '/candidate/rejection-recovery': typeof CandidateRejectionRecoveryRoute
+  '/candidate/resume': typeof CandidateResumeRoute
+  '/candidate/safety': typeof CandidateSafetyRoute
+  '/candidate/salary': typeof CandidateSalaryRoute
+  '/candidate/saved': typeof CandidateSavedRoute
+  '/candidate/settings': typeof CandidateSettingsRoute
+  '/candidate/wallet': typeof CandidateWalletRoute
+  '/companies/$companyId': typeof CompaniesCompanyIdRoute
+  '/consultancy/activity': typeof ConsultancyActivityRoute
+  '/consultancy/candidates': typeof ConsultancyCandidatesRoute
+  '/consultancy/interviews': typeof ConsultancyInterviewsRoute
+  '/consultancy/placements': typeof ConsultancyPlacementsRoute
+  '/consultancy/profile': typeof ConsultancyProfileRoute
+  '/consultancy/requirements': typeof ConsultancyRequirementsRoute
+  '/consultancy/settings': typeof ConsultancySettingsRoute
+  '/employer/analytics': typeof EmployerAnalyticsRoute
+  '/employer/applications': typeof EmployerApplicationsRoute
+  '/employer/billing': typeof EmployerBillingRoute
+  '/employer/candidates': typeof EmployerCandidatesRoute
+  '/employer/company': typeof EmployerCompanyRoute
+  '/employer/gigs': typeof EmployerGigsRoute
+  '/employer/interviews': typeof EmployerInterviewsRoute
+  '/employer/jobs': typeof EmployerJobsRoute
+  '/employer/pipeline': typeof EmployerPipelineRoute
+  '/employer/post-job': typeof EmployerPostJobRoute
+  '/employer/settings': typeof EmployerSettingsRoute
+  '/employer/shortlisted': typeof EmployerShortlistedRoute
+  '/gigs/$gigId': typeof GigsGigIdRoute
+  '/jobs/$jobId': typeof JobsJobIdRoute
+  '/publisher/create': typeof PublisherCreateRoute
+  '/publisher/disputes': typeof PublisherDisputesRoute
+  '/publisher/expenses': typeof PublisherExpensesRoute
+  '/publisher/settings': typeof PublisherSettingsRoute
+  '/publisher/submissions': typeof PublisherSubmissionsRoute
+  '/publisher/tasks': typeof PublisherTasksRoute
+  '/admin': typeof AdminIndexRoute
+  '/candidate': typeof CandidateIndexRoute
+  '/consultancy': typeof ConsultancyIndexRoute
+  '/employer': typeof EmployerIndexRoute
+  '/gigs': typeof GigsIndexRoute
+  '/jobs': typeof JobsIndexRoute
+  '/publisher': typeof PublisherIndexRoute
+  '/candidate/opportunities/$opportunityId': typeof CandidateOpportunitiesOpportunityIdRoute
+  '/candidate/tasks/$taskId': typeof CandidateTasksTaskIdRoute
+  '/candidate/opportunities': typeof CandidateOpportunitiesIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/about': typeof AboutRoute
+  '/admin': typeof AdminRouteWithChildren
+  '/blog': typeof BlogRoute
+  '/candidate': typeof CandidateRouteWithChildren
+  '/career-tools': typeof CareerToolsRoute
+  '/community': typeof CommunityRoute
+  '/consultancy': typeof ConsultancyRouteWithChildren
+  '/contact': typeof ContactRoute
+  '/employer': typeof EmployerRouteWithChildren
+  '/employers': typeof EmployersRoute
+  '/faq': typeof FaqRoute
+  '/how-it-works': typeof HowItWorksRoute
+  '/onboarding': typeof OnboardingRoute
+  '/preview': typeof PreviewRoute
+  '/pricing': typeof PricingRoute
+  '/privacy': typeof PrivacyRoute
+  '/publisher': typeof PublisherRouteWithChildren
+  '/recruitment-partners': typeof RecruitmentPartnersRoute
+  '/refund-policy': typeof RefundPolicyRoute
+  '/success-stories': typeof SuccessStoriesRoute
+  '/terms': typeof TermsRoute
+  '/admin/admin-team': typeof AdminAdminTeamRoute
+  '/admin/ads': typeof AdminAdsRoute
+  '/admin/ai': typeof AdminAiRoute
+  '/admin/analytics': typeof AdminAnalyticsRoute
+  '/admin/applications': typeof AdminApplicationsRoute
+  '/admin/audit-log': typeof AdminAuditLogRoute
+  '/admin/candidates': typeof AdminCandidatesRoute
+  '/admin/community': typeof AdminCommunityRoute
+  '/admin/consultancies': typeof AdminConsultanciesRoute
+  '/admin/cv-distribution': typeof AdminCvDistributionRoute
+  '/admin/employers': typeof AdminEmployersRoute
+  '/admin/gigs': typeof AdminGigsRoute
+  '/admin/jobs': typeof AdminJobsRoute
+  '/admin/memberships': typeof AdminMembershipsRoute
+  '/admin/microtasks': typeof AdminMicrotasksRoute
+  '/admin/notifications': typeof AdminNotificationsRoute
+  '/admin/opportunities': typeof AdminOpportunitiesRoute
+  '/admin/payments': typeof AdminPaymentsRoute
+  '/admin/payouts': typeof AdminPayoutsRoute
+  '/admin/recruiter-outreach': typeof AdminRecruiterOutreachRoute
+  '/admin/referrals': typeof AdminReferralsRoute
+  '/admin/reports': typeof AdminReportsRoute
+  '/admin/settings': typeof AdminSettingsRoute
+  '/admin/support': typeof AdminSupportRoute
+  '/admin/task-submissions': typeof AdminTaskSubmissionsRoute
+  '/admin/wallet': typeof AdminWalletRoute
+  '/auth/forgot-password': typeof AuthForgotPasswordRoute
+  '/auth/login': typeof AuthLoginRoute
+  '/auth/reset-password': typeof AuthResetPasswordRoute
+  '/auth/role': typeof AuthRoleRoute
+  '/auth/sign-up': typeof AuthSignUpRoute
+  '/auth/verify-email': typeof AuthVerifyEmailRoute
+  '/auth/verify-phone': typeof AuthVerifyPhoneRoute
+  '/candidate/agent': typeof CandidateAgentRoute
+  '/candidate/applications': typeof CandidateApplicationsRoute
+  '/candidate/apply-for-me': typeof CandidateApplyForMeRoute
+  '/candidate/assessments': typeof CandidateAssessmentsRoute
+  '/candidate/career-tools': typeof CandidateCareerToolsRoute
+  '/candidate/checkout': typeof CandidateCheckoutRoute
+  '/candidate/command-center': typeof CandidateCommandCenterRoute
+  '/candidate/community': typeof CandidateCommunityRoute
+  '/candidate/cv-distribution': typeof CandidateCvDistributionRoute
+  '/candidate/diagnosis': typeof CandidateDiagnosisRoute
+  '/candidate/earn': typeof CandidateEarnRoute
+  '/candidate/gigs': typeof CandidateGigsRoute
+  '/candidate/interview': typeof CandidateInterviewRoute
+  '/candidate/jobs': typeof CandidateJobsRoute
+  '/candidate/membership': typeof CandidateMembershipRoute
+  '/candidate/notifications': typeof CandidateNotificationsRoute
+  '/candidate/passport': typeof CandidatePassportRoute
+  '/candidate/radar': typeof CandidateRadarRoute
+  '/candidate/rejection-recovery': typeof CandidateRejectionRecoveryRoute
+  '/candidate/resume': typeof CandidateResumeRoute
+  '/candidate/safety': typeof CandidateSafetyRoute
+  '/candidate/salary': typeof CandidateSalaryRoute
+  '/candidate/saved': typeof CandidateSavedRoute
+  '/candidate/settings': typeof CandidateSettingsRoute
+  '/candidate/wallet': typeof CandidateWalletRoute
+  '/companies/$companyId': typeof CompaniesCompanyIdRoute
+  '/consultancy/activity': typeof ConsultancyActivityRoute
+  '/consultancy/candidates': typeof ConsultancyCandidatesRoute
+  '/consultancy/interviews': typeof ConsultancyInterviewsRoute
+  '/consultancy/placements': typeof ConsultancyPlacementsRoute
+  '/consultancy/profile': typeof ConsultancyProfileRoute
+  '/consultancy/requirements': typeof ConsultancyRequirementsRoute
+  '/consultancy/settings': typeof ConsultancySettingsRoute
+  '/employer/analytics': typeof EmployerAnalyticsRoute
+  '/employer/applications': typeof EmployerApplicationsRoute
+  '/employer/billing': typeof EmployerBillingRoute
+  '/employer/candidates': typeof EmployerCandidatesRoute
+  '/employer/company': typeof EmployerCompanyRoute
+  '/employer/gigs': typeof EmployerGigsRoute
+  '/employer/interviews': typeof EmployerInterviewsRoute
+  '/employer/jobs': typeof EmployerJobsRoute
+  '/employer/pipeline': typeof EmployerPipelineRoute
+  '/employer/post-job': typeof EmployerPostJobRoute
+  '/employer/settings': typeof EmployerSettingsRoute
+  '/employer/shortlisted': typeof EmployerShortlistedRoute
+  '/gigs/$gigId': typeof GigsGigIdRoute
+  '/jobs/$jobId': typeof JobsJobIdRoute
+  '/publisher/create': typeof PublisherCreateRoute
+  '/publisher/disputes': typeof PublisherDisputesRoute
+  '/publisher/expenses': typeof PublisherExpensesRoute
+  '/publisher/settings': typeof PublisherSettingsRoute
+  '/publisher/submissions': typeof PublisherSubmissionsRoute
+  '/publisher/tasks': typeof PublisherTasksRoute
+  '/admin/': typeof AdminIndexRoute
+  '/candidate/': typeof CandidateIndexRoute
+  '/consultancy/': typeof ConsultancyIndexRoute
+  '/employer/': typeof EmployerIndexRoute
+  '/gigs/': typeof GigsIndexRoute
+  '/jobs/': typeof JobsIndexRoute
+  '/publisher/': typeof PublisherIndexRoute
+  '/candidate/opportunities/$opportunityId': typeof CandidateOpportunitiesOpportunityIdRoute
+  '/candidate/tasks/$taskId': typeof CandidateTasksTaskIdRoute
+  '/candidate/opportunities/': typeof CandidateOpportunitiesIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths:
+    | '/'
+    | '/about'
+    | '/admin'
+    | '/blog'
+    | '/candidate'
+    | '/career-tools'
+    | '/community'
+    | '/consultancy'
+    | '/contact'
+    | '/employer'
+    | '/employers'
+    | '/faq'
+    | '/how-it-works'
+    | '/onboarding'
+    | '/preview'
+    | '/pricing'
+    | '/privacy'
+    | '/publisher'
+    | '/recruitment-partners'
+    | '/refund-policy'
+    | '/success-stories'
+    | '/terms'
+    | '/admin/admin-team'
+    | '/admin/ads'
+    | '/admin/ai'
+    | '/admin/analytics'
+    | '/admin/applications'
+    | '/admin/audit-log'
+    | '/admin/candidates'
+    | '/admin/community'
+    | '/admin/consultancies'
+    | '/admin/cv-distribution'
+    | '/admin/employers'
+    | '/admin/gigs'
+    | '/admin/jobs'
+    | '/admin/memberships'
+    | '/admin/microtasks'
+    | '/admin/notifications'
+    | '/admin/opportunities'
+    | '/admin/payments'
+    | '/admin/payouts'
+    | '/admin/recruiter-outreach'
+    | '/admin/referrals'
+    | '/admin/reports'
+    | '/admin/settings'
+    | '/admin/support'
+    | '/admin/task-submissions'
+    | '/admin/wallet'
+    | '/auth/forgot-password'
+    | '/auth/login'
+    | '/auth/reset-password'
+    | '/auth/role'
+    | '/auth/sign-up'
+    | '/auth/verify-email'
+    | '/auth/verify-phone'
+    | '/candidate/agent'
+    | '/candidate/applications'
+    | '/candidate/apply-for-me'
+    | '/candidate/assessments'
+    | '/candidate/career-tools'
+    | '/candidate/checkout'
+    | '/candidate/command-center'
+    | '/candidate/community'
+    | '/candidate/cv-distribution'
+    | '/candidate/diagnosis'
+    | '/candidate/earn'
+    | '/candidate/gigs'
+    | '/candidate/interview'
+    | '/candidate/jobs'
+    | '/candidate/membership'
+    | '/candidate/notifications'
+    | '/candidate/passport'
+    | '/candidate/radar'
+    | '/candidate/rejection-recovery'
+    | '/candidate/resume'
+    | '/candidate/safety'
+    | '/candidate/salary'
+    | '/candidate/saved'
+    | '/candidate/settings'
+    | '/candidate/wallet'
+    | '/companies/$companyId'
+    | '/consultancy/activity'
+    | '/consultancy/candidates'
+    | '/consultancy/interviews'
+    | '/consultancy/placements'
+    | '/consultancy/profile'
+    | '/consultancy/requirements'
+    | '/consultancy/settings'
+    | '/employer/analytics'
+    | '/employer/applications'
+    | '/employer/billing'
+    | '/employer/candidates'
+    | '/employer/company'
+    | '/employer/gigs'
+    | '/employer/interviews'
+    | '/employer/jobs'
+    | '/employer/pipeline'
+    | '/employer/post-job'
+    | '/employer/settings'
+    | '/employer/shortlisted'
+    | '/gigs/$gigId'
+    | '/jobs/$jobId'
+    | '/publisher/create'
+    | '/publisher/disputes'
+    | '/publisher/expenses'
+    | '/publisher/settings'
+    | '/publisher/submissions'
+    | '/publisher/tasks'
+    | '/admin/'
+    | '/candidate/'
+    | '/consultancy/'
+    | '/employer/'
+    | '/gigs/'
+    | '/jobs/'
+    | '/publisher/'
+    | '/candidate/opportunities/$opportunityId'
+    | '/candidate/tasks/$taskId'
+    | '/candidate/opportunities/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to:
+    | '/'
+    | '/about'
+    | '/blog'
+    | '/career-tools'
+    | '/community'
+    | '/contact'
+    | '/employers'
+    | '/faq'
+    | '/how-it-works'
+    | '/onboarding'
+    | '/preview'
+    | '/pricing'
+    | '/privacy'
+    | '/recruitment-partners'
+    | '/refund-policy'
+    | '/success-stories'
+    | '/terms'
+    | '/admin/admin-team'
+    | '/admin/ads'
+    | '/admin/ai'
+    | '/admin/analytics'
+    | '/admin/applications'
+    | '/admin/audit-log'
+    | '/admin/candidates'
+    | '/admin/community'
+    | '/admin/consultancies'
+    | '/admin/cv-distribution'
+    | '/admin/employers'
+    | '/admin/gigs'
+    | '/admin/jobs'
+    | '/admin/memberships'
+    | '/admin/microtasks'
+    | '/admin/notifications'
+    | '/admin/opportunities'
+    | '/admin/payments'
+    | '/admin/payouts'
+    | '/admin/recruiter-outreach'
+    | '/admin/referrals'
+    | '/admin/reports'
+    | '/admin/settings'
+    | '/admin/support'
+    | '/admin/task-submissions'
+    | '/admin/wallet'
+    | '/auth/forgot-password'
+    | '/auth/login'
+    | '/auth/reset-password'
+    | '/auth/role'
+    | '/auth/sign-up'
+    | '/auth/verify-email'
+    | '/auth/verify-phone'
+    | '/candidate/agent'
+    | '/candidate/applications'
+    | '/candidate/apply-for-me'
+    | '/candidate/assessments'
+    | '/candidate/career-tools'
+    | '/candidate/checkout'
+    | '/candidate/command-center'
+    | '/candidate/community'
+    | '/candidate/cv-distribution'
+    | '/candidate/diagnosis'
+    | '/candidate/earn'
+    | '/candidate/gigs'
+    | '/candidate/interview'
+    | '/candidate/jobs'
+    | '/candidate/membership'
+    | '/candidate/notifications'
+    | '/candidate/passport'
+    | '/candidate/radar'
+    | '/candidate/rejection-recovery'
+    | '/candidate/resume'
+    | '/candidate/safety'
+    | '/candidate/salary'
+    | '/candidate/saved'
+    | '/candidate/settings'
+    | '/candidate/wallet'
+    | '/companies/$companyId'
+    | '/consultancy/activity'
+    | '/consultancy/candidates'
+    | '/consultancy/interviews'
+    | '/consultancy/placements'
+    | '/consultancy/profile'
+    | '/consultancy/requirements'
+    | '/consultancy/settings'
+    | '/employer/analytics'
+    | '/employer/applications'
+    | '/employer/billing'
+    | '/employer/candidates'
+    | '/employer/company'
+    | '/employer/gigs'
+    | '/employer/interviews'
+    | '/employer/jobs'
+    | '/employer/pipeline'
+    | '/employer/post-job'
+    | '/employer/settings'
+    | '/employer/shortlisted'
+    | '/gigs/$gigId'
+    | '/jobs/$jobId'
+    | '/publisher/create'
+    | '/publisher/disputes'
+    | '/publisher/expenses'
+    | '/publisher/settings'
+    | '/publisher/submissions'
+    | '/publisher/tasks'
+    | '/admin'
+    | '/candidate'
+    | '/consultancy'
+    | '/employer'
+    | '/gigs'
+    | '/jobs'
+    | '/publisher'
+    | '/candidate/opportunities/$opportunityId'
+    | '/candidate/tasks/$taskId'
+    | '/candidate/opportunities'
+  id:
+    | '__root__'
+    | '/'
+    | '/about'
+    | '/admin'
+    | '/blog'
+    | '/candidate'
+    | '/career-tools'
+    | '/community'
+    | '/consultancy'
+    | '/contact'
+    | '/employer'
+    | '/employers'
+    | '/faq'
+    | '/how-it-works'
+    | '/onboarding'
+    | '/preview'
+    | '/pricing'
+    | '/privacy'
+    | '/publisher'
+    | '/recruitment-partners'
+    | '/refund-policy'
+    | '/success-stories'
+    | '/terms'
+    | '/admin/admin-team'
+    | '/admin/ads'
+    | '/admin/ai'
+    | '/admin/analytics'
+    | '/admin/applications'
+    | '/admin/audit-log'
+    | '/admin/candidates'
+    | '/admin/community'
+    | '/admin/consultancies'
+    | '/admin/cv-distribution'
+    | '/admin/employers'
+    | '/admin/gigs'
+    | '/admin/jobs'
+    | '/admin/memberships'
+    | '/admin/microtasks'
+    | '/admin/notifications'
+    | '/admin/opportunities'
+    | '/admin/payments'
+    | '/admin/payouts'
+    | '/admin/recruiter-outreach'
+    | '/admin/referrals'
+    | '/admin/reports'
+    | '/admin/settings'
+    | '/admin/support'
+    | '/admin/task-submissions'
+    | '/admin/wallet'
+    | '/auth/forgot-password'
+    | '/auth/login'
+    | '/auth/reset-password'
+    | '/auth/role'
+    | '/auth/sign-up'
+    | '/auth/verify-email'
+    | '/auth/verify-phone'
+    | '/candidate/agent'
+    | '/candidate/applications'
+    | '/candidate/apply-for-me'
+    | '/candidate/assessments'
+    | '/candidate/career-tools'
+    | '/candidate/checkout'
+    | '/candidate/command-center'
+    | '/candidate/community'
+    | '/candidate/cv-distribution'
+    | '/candidate/diagnosis'
+    | '/candidate/earn'
+    | '/candidate/gigs'
+    | '/candidate/interview'
+    | '/candidate/jobs'
+    | '/candidate/membership'
+    | '/candidate/notifications'
+    | '/candidate/passport'
+    | '/candidate/radar'
+    | '/candidate/rejection-recovery'
+    | '/candidate/resume'
+    | '/candidate/safety'
+    | '/candidate/salary'
+    | '/candidate/saved'
+    | '/candidate/settings'
+    | '/candidate/wallet'
+    | '/companies/$companyId'
+    | '/consultancy/activity'
+    | '/consultancy/candidates'
+    | '/consultancy/interviews'
+    | '/consultancy/placements'
+    | '/consultancy/profile'
+    | '/consultancy/requirements'
+    | '/consultancy/settings'
+    | '/employer/analytics'
+    | '/employer/applications'
+    | '/employer/billing'
+    | '/employer/candidates'
+    | '/employer/company'
+    | '/employer/gigs'
+    | '/employer/interviews'
+    | '/employer/jobs'
+    | '/employer/pipeline'
+    | '/employer/post-job'
+    | '/employer/settings'
+    | '/employer/shortlisted'
+    | '/gigs/$gigId'
+    | '/jobs/$jobId'
+    | '/publisher/create'
+    | '/publisher/disputes'
+    | '/publisher/expenses'
+    | '/publisher/settings'
+    | '/publisher/submissions'
+    | '/publisher/tasks'
+    | '/admin/'
+    | '/candidate/'
+    | '/consultancy/'
+    | '/employer/'
+    | '/gigs/'
+    | '/jobs/'
+    | '/publisher/'
+    | '/candidate/opportunities/$opportunityId'
+    | '/candidate/tasks/$taskId'
+    | '/candidate/opportunities/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AboutRoute: typeof AboutRoute
+  AdminRoute: typeof AdminRouteWithChildren
+  BlogRoute: typeof BlogRoute
+  CandidateRoute: typeof CandidateRouteWithChildren
+  CareerToolsRoute: typeof CareerToolsRoute
+  CommunityRoute: typeof CommunityRoute
+  ConsultancyRoute: typeof ConsultancyRouteWithChildren
+  ContactRoute: typeof ContactRoute
+  EmployerRoute: typeof EmployerRouteWithChildren
+  EmployersRoute: typeof EmployersRoute
+  FaqRoute: typeof FaqRoute
+  HowItWorksRoute: typeof HowItWorksRoute
+  OnboardingRoute: typeof OnboardingRoute
+  PreviewRoute: typeof PreviewRoute
+  PricingRoute: typeof PricingRoute
+  PrivacyRoute: typeof PrivacyRoute
+  PublisherRoute: typeof PublisherRouteWithChildren
+  RecruitmentPartnersRoute: typeof RecruitmentPartnersRoute
+  RefundPolicyRoute: typeof RefundPolicyRoute
+  SuccessStoriesRoute: typeof SuccessStoriesRoute
+  TermsRoute: typeof TermsRoute
+  AuthForgotPasswordRoute: typeof AuthForgotPasswordRoute
+  AuthLoginRoute: typeof AuthLoginRoute
+  AuthResetPasswordRoute: typeof AuthResetPasswordRoute
+  AuthRoleRoute: typeof AuthRoleRoute
+  AuthSignUpRoute: typeof AuthSignUpRoute
+  AuthVerifyEmailRoute: typeof AuthVerifyEmailRoute
+  AuthVerifyPhoneRoute: typeof AuthVerifyPhoneRoute
+  CompaniesCompanyIdRoute: typeof CompaniesCompanyIdRoute
+  GigsGigIdRoute: typeof GigsGigIdRoute
+  JobsJobIdRoute: typeof JobsJobIdRoute
+  GigsIndexRoute: typeof GigsIndexRoute
+  JobsIndexRoute: typeof JobsIndexRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -48,11 +1482,1080 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/about': {
+      id: '/about'
+      path: '/about'
+      fullPath: '/about'
+      preLoaderRoute: typeof AboutRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin': {
+      id: '/admin'
+      path: '/admin'
+      fullPath: '/admin'
+      preLoaderRoute: typeof AdminRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/blog': {
+      id: '/blog'
+      path: '/blog'
+      fullPath: '/blog'
+      preLoaderRoute: typeof BlogRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/candidate': {
+      id: '/candidate'
+      path: '/candidate'
+      fullPath: '/candidate'
+      preLoaderRoute: typeof CandidateRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/career-tools': {
+      id: '/career-tools'
+      path: '/career-tools'
+      fullPath: '/career-tools'
+      preLoaderRoute: typeof CareerToolsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/community': {
+      id: '/community'
+      path: '/community'
+      fullPath: '/community'
+      preLoaderRoute: typeof CommunityRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/consultancy': {
+      id: '/consultancy'
+      path: '/consultancy'
+      fullPath: '/consultancy'
+      preLoaderRoute: typeof ConsultancyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/contact': {
+      id: '/contact'
+      path: '/contact'
+      fullPath: '/contact'
+      preLoaderRoute: typeof ContactRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/employer': {
+      id: '/employer'
+      path: '/employer'
+      fullPath: '/employer'
+      preLoaderRoute: typeof EmployerRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/employers': {
+      id: '/employers'
+      path: '/employers'
+      fullPath: '/employers'
+      preLoaderRoute: typeof EmployersRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/faq': {
+      id: '/faq'
+      path: '/faq'
+      fullPath: '/faq'
+      preLoaderRoute: typeof FaqRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/how-it-works': {
+      id: '/how-it-works'
+      path: '/how-it-works'
+      fullPath: '/how-it-works'
+      preLoaderRoute: typeof HowItWorksRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/onboarding': {
+      id: '/onboarding'
+      path: '/onboarding'
+      fullPath: '/onboarding'
+      preLoaderRoute: typeof OnboardingRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/preview': {
+      id: '/preview'
+      path: '/preview'
+      fullPath: '/preview'
+      preLoaderRoute: typeof PreviewRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/pricing': {
+      id: '/pricing'
+      path: '/pricing'
+      fullPath: '/pricing'
+      preLoaderRoute: typeof PricingRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/privacy': {
+      id: '/privacy'
+      path: '/privacy'
+      fullPath: '/privacy'
+      preLoaderRoute: typeof PrivacyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/publisher': {
+      id: '/publisher'
+      path: '/publisher'
+      fullPath: '/publisher'
+      preLoaderRoute: typeof PublisherRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/recruitment-partners': {
+      id: '/recruitment-partners'
+      path: '/recruitment-partners'
+      fullPath: '/recruitment-partners'
+      preLoaderRoute: typeof RecruitmentPartnersRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/refund-policy': {
+      id: '/refund-policy'
+      path: '/refund-policy'
+      fullPath: '/refund-policy'
+      preLoaderRoute: typeof RefundPolicyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/success-stories': {
+      id: '/success-stories'
+      path: '/success-stories'
+      fullPath: '/success-stories'
+      preLoaderRoute: typeof SuccessStoriesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/terms': {
+      id: '/terms'
+      path: '/terms'
+      fullPath: '/terms'
+      preLoaderRoute: typeof TermsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin/': {
+      id: '/admin/'
+      path: '/'
+      fullPath: '/admin/'
+      preLoaderRoute: typeof AdminIndexRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/admin-team': {
+      id: '/admin/admin-team'
+      path: '/admin-team'
+      fullPath: '/admin/admin-team'
+      preLoaderRoute: typeof AdminAdminTeamRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/ads': {
+      id: '/admin/ads'
+      path: '/ads'
+      fullPath: '/admin/ads'
+      preLoaderRoute: typeof AdminAdsRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/ai': {
+      id: '/admin/ai'
+      path: '/ai'
+      fullPath: '/admin/ai'
+      preLoaderRoute: typeof AdminAiRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/analytics': {
+      id: '/admin/analytics'
+      path: '/analytics'
+      fullPath: '/admin/analytics'
+      preLoaderRoute: typeof AdminAnalyticsRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/applications': {
+      id: '/admin/applications'
+      path: '/applications'
+      fullPath: '/admin/applications'
+      preLoaderRoute: typeof AdminApplicationsRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/audit-log': {
+      id: '/admin/audit-log'
+      path: '/audit-log'
+      fullPath: '/admin/audit-log'
+      preLoaderRoute: typeof AdminAuditLogRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/candidates': {
+      id: '/admin/candidates'
+      path: '/candidates'
+      fullPath: '/admin/candidates'
+      preLoaderRoute: typeof AdminCandidatesRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/community': {
+      id: '/admin/community'
+      path: '/community'
+      fullPath: '/admin/community'
+      preLoaderRoute: typeof AdminCommunityRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/consultancies': {
+      id: '/admin/consultancies'
+      path: '/consultancies'
+      fullPath: '/admin/consultancies'
+      preLoaderRoute: typeof AdminConsultanciesRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/cv-distribution': {
+      id: '/admin/cv-distribution'
+      path: '/cv-distribution'
+      fullPath: '/admin/cv-distribution'
+      preLoaderRoute: typeof AdminCvDistributionRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/employers': {
+      id: '/admin/employers'
+      path: '/employers'
+      fullPath: '/admin/employers'
+      preLoaderRoute: typeof AdminEmployersRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/gigs': {
+      id: '/admin/gigs'
+      path: '/gigs'
+      fullPath: '/admin/gigs'
+      preLoaderRoute: typeof AdminGigsRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/jobs': {
+      id: '/admin/jobs'
+      path: '/jobs'
+      fullPath: '/admin/jobs'
+      preLoaderRoute: typeof AdminJobsRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/memberships': {
+      id: '/admin/memberships'
+      path: '/memberships'
+      fullPath: '/admin/memberships'
+      preLoaderRoute: typeof AdminMembershipsRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/microtasks': {
+      id: '/admin/microtasks'
+      path: '/microtasks'
+      fullPath: '/admin/microtasks'
+      preLoaderRoute: typeof AdminMicrotasksRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/notifications': {
+      id: '/admin/notifications'
+      path: '/notifications'
+      fullPath: '/admin/notifications'
+      preLoaderRoute: typeof AdminNotificationsRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/opportunities': {
+      id: '/admin/opportunities'
+      path: '/opportunities'
+      fullPath: '/admin/opportunities'
+      preLoaderRoute: typeof AdminOpportunitiesRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/payments': {
+      id: '/admin/payments'
+      path: '/payments'
+      fullPath: '/admin/payments'
+      preLoaderRoute: typeof AdminPaymentsRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/payouts': {
+      id: '/admin/payouts'
+      path: '/payouts'
+      fullPath: '/admin/payouts'
+      preLoaderRoute: typeof AdminPayoutsRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/recruiter-outreach': {
+      id: '/admin/recruiter-outreach'
+      path: '/recruiter-outreach'
+      fullPath: '/admin/recruiter-outreach'
+      preLoaderRoute: typeof AdminRecruiterOutreachRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/referrals': {
+      id: '/admin/referrals'
+      path: '/referrals'
+      fullPath: '/admin/referrals'
+      preLoaderRoute: typeof AdminReferralsRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/reports': {
+      id: '/admin/reports'
+      path: '/reports'
+      fullPath: '/admin/reports'
+      preLoaderRoute: typeof AdminReportsRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/settings': {
+      id: '/admin/settings'
+      path: '/settings'
+      fullPath: '/admin/settings'
+      preLoaderRoute: typeof AdminSettingsRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/support': {
+      id: '/admin/support'
+      path: '/support'
+      fullPath: '/admin/support'
+      preLoaderRoute: typeof AdminSupportRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/task-submissions': {
+      id: '/admin/task-submissions'
+      path: '/task-submissions'
+      fullPath: '/admin/task-submissions'
+      preLoaderRoute: typeof AdminTaskSubmissionsRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/wallet': {
+      id: '/admin/wallet'
+      path: '/wallet'
+      fullPath: '/admin/wallet'
+      preLoaderRoute: typeof AdminWalletRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/auth/forgot-password': {
+      id: '/auth/forgot-password'
+      path: '/auth/forgot-password'
+      fullPath: '/auth/forgot-password'
+      preLoaderRoute: typeof AuthForgotPasswordRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/auth/login': {
+      id: '/auth/login'
+      path: '/auth/login'
+      fullPath: '/auth/login'
+      preLoaderRoute: typeof AuthLoginRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/auth/reset-password': {
+      id: '/auth/reset-password'
+      path: '/auth/reset-password'
+      fullPath: '/auth/reset-password'
+      preLoaderRoute: typeof AuthResetPasswordRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/auth/role': {
+      id: '/auth/role'
+      path: '/auth/role'
+      fullPath: '/auth/role'
+      preLoaderRoute: typeof AuthRoleRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/auth/sign-up': {
+      id: '/auth/sign-up'
+      path: '/auth/sign-up'
+      fullPath: '/auth/sign-up'
+      preLoaderRoute: typeof AuthSignUpRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/auth/verify-email': {
+      id: '/auth/verify-email'
+      path: '/auth/verify-email'
+      fullPath: '/auth/verify-email'
+      preLoaderRoute: typeof AuthVerifyEmailRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/auth/verify-phone': {
+      id: '/auth/verify-phone'
+      path: '/auth/verify-phone'
+      fullPath: '/auth/verify-phone'
+      preLoaderRoute: typeof AuthVerifyPhoneRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/candidate/': {
+      id: '/candidate/'
+      path: '/'
+      fullPath: '/candidate/'
+      preLoaderRoute: typeof CandidateIndexRouteImport
+      parentRoute: typeof CandidateRoute
+    }
+    '/candidate/agent': {
+      id: '/candidate/agent'
+      path: '/agent'
+      fullPath: '/candidate/agent'
+      preLoaderRoute: typeof CandidateAgentRouteImport
+      parentRoute: typeof CandidateRoute
+    }
+    '/candidate/applications': {
+      id: '/candidate/applications'
+      path: '/applications'
+      fullPath: '/candidate/applications'
+      preLoaderRoute: typeof CandidateApplicationsRouteImport
+      parentRoute: typeof CandidateRoute
+    }
+    '/candidate/apply-for-me': {
+      id: '/candidate/apply-for-me'
+      path: '/apply-for-me'
+      fullPath: '/candidate/apply-for-me'
+      preLoaderRoute: typeof CandidateApplyForMeRouteImport
+      parentRoute: typeof CandidateRoute
+    }
+    '/candidate/assessments': {
+      id: '/candidate/assessments'
+      path: '/assessments'
+      fullPath: '/candidate/assessments'
+      preLoaderRoute: typeof CandidateAssessmentsRouteImport
+      parentRoute: typeof CandidateRoute
+    }
+    '/candidate/career-tools': {
+      id: '/candidate/career-tools'
+      path: '/career-tools'
+      fullPath: '/candidate/career-tools'
+      preLoaderRoute: typeof CandidateCareerToolsRouteImport
+      parentRoute: typeof CandidateRoute
+    }
+    '/candidate/checkout': {
+      id: '/candidate/checkout'
+      path: '/checkout'
+      fullPath: '/candidate/checkout'
+      preLoaderRoute: typeof CandidateCheckoutRouteImport
+      parentRoute: typeof CandidateRoute
+    }
+    '/candidate/command-center': {
+      id: '/candidate/command-center'
+      path: '/command-center'
+      fullPath: '/candidate/command-center'
+      preLoaderRoute: typeof CandidateCommandCenterRouteImport
+      parentRoute: typeof CandidateRoute
+    }
+    '/candidate/community': {
+      id: '/candidate/community'
+      path: '/community'
+      fullPath: '/candidate/community'
+      preLoaderRoute: typeof CandidateCommunityRouteImport
+      parentRoute: typeof CandidateRoute
+    }
+    '/candidate/cv-distribution': {
+      id: '/candidate/cv-distribution'
+      path: '/cv-distribution'
+      fullPath: '/candidate/cv-distribution'
+      preLoaderRoute: typeof CandidateCvDistributionRouteImport
+      parentRoute: typeof CandidateRoute
+    }
+    '/candidate/diagnosis': {
+      id: '/candidate/diagnosis'
+      path: '/diagnosis'
+      fullPath: '/candidate/diagnosis'
+      preLoaderRoute: typeof CandidateDiagnosisRouteImport
+      parentRoute: typeof CandidateRoute
+    }
+    '/candidate/earn': {
+      id: '/candidate/earn'
+      path: '/earn'
+      fullPath: '/candidate/earn'
+      preLoaderRoute: typeof CandidateEarnRouteImport
+      parentRoute: typeof CandidateRoute
+    }
+    '/candidate/gigs': {
+      id: '/candidate/gigs'
+      path: '/gigs'
+      fullPath: '/candidate/gigs'
+      preLoaderRoute: typeof CandidateGigsRouteImport
+      parentRoute: typeof CandidateRoute
+    }
+    '/candidate/interview': {
+      id: '/candidate/interview'
+      path: '/interview'
+      fullPath: '/candidate/interview'
+      preLoaderRoute: typeof CandidateInterviewRouteImport
+      parentRoute: typeof CandidateRoute
+    }
+    '/candidate/jobs': {
+      id: '/candidate/jobs'
+      path: '/jobs'
+      fullPath: '/candidate/jobs'
+      preLoaderRoute: typeof CandidateJobsRouteImport
+      parentRoute: typeof CandidateRoute
+    }
+    '/candidate/membership': {
+      id: '/candidate/membership'
+      path: '/membership'
+      fullPath: '/candidate/membership'
+      preLoaderRoute: typeof CandidateMembershipRouteImport
+      parentRoute: typeof CandidateRoute
+    }
+    '/candidate/notifications': {
+      id: '/candidate/notifications'
+      path: '/notifications'
+      fullPath: '/candidate/notifications'
+      preLoaderRoute: typeof CandidateNotificationsRouteImport
+      parentRoute: typeof CandidateRoute
+    }
+    '/candidate/passport': {
+      id: '/candidate/passport'
+      path: '/passport'
+      fullPath: '/candidate/passport'
+      preLoaderRoute: typeof CandidatePassportRouteImport
+      parentRoute: typeof CandidateRoute
+    }
+    '/candidate/radar': {
+      id: '/candidate/radar'
+      path: '/radar'
+      fullPath: '/candidate/radar'
+      preLoaderRoute: typeof CandidateRadarRouteImport
+      parentRoute: typeof CandidateRoute
+    }
+    '/candidate/rejection-recovery': {
+      id: '/candidate/rejection-recovery'
+      path: '/rejection-recovery'
+      fullPath: '/candidate/rejection-recovery'
+      preLoaderRoute: typeof CandidateRejectionRecoveryRouteImport
+      parentRoute: typeof CandidateRoute
+    }
+    '/candidate/resume': {
+      id: '/candidate/resume'
+      path: '/resume'
+      fullPath: '/candidate/resume'
+      preLoaderRoute: typeof CandidateResumeRouteImport
+      parentRoute: typeof CandidateRoute
+    }
+    '/candidate/safety': {
+      id: '/candidate/safety'
+      path: '/safety'
+      fullPath: '/candidate/safety'
+      preLoaderRoute: typeof CandidateSafetyRouteImport
+      parentRoute: typeof CandidateRoute
+    }
+    '/candidate/salary': {
+      id: '/candidate/salary'
+      path: '/salary'
+      fullPath: '/candidate/salary'
+      preLoaderRoute: typeof CandidateSalaryRouteImport
+      parentRoute: typeof CandidateRoute
+    }
+    '/candidate/saved': {
+      id: '/candidate/saved'
+      path: '/saved'
+      fullPath: '/candidate/saved'
+      preLoaderRoute: typeof CandidateSavedRouteImport
+      parentRoute: typeof CandidateRoute
+    }
+    '/candidate/settings': {
+      id: '/candidate/settings'
+      path: '/settings'
+      fullPath: '/candidate/settings'
+      preLoaderRoute: typeof CandidateSettingsRouteImport
+      parentRoute: typeof CandidateRoute
+    }
+    '/candidate/wallet': {
+      id: '/candidate/wallet'
+      path: '/wallet'
+      fullPath: '/candidate/wallet'
+      preLoaderRoute: typeof CandidateWalletRouteImport
+      parentRoute: typeof CandidateRoute
+    }
+    '/companies/$companyId': {
+      id: '/companies/$companyId'
+      path: '/companies/$companyId'
+      fullPath: '/companies/$companyId'
+      preLoaderRoute: typeof CompaniesCompanyIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/consultancy/': {
+      id: '/consultancy/'
+      path: '/'
+      fullPath: '/consultancy/'
+      preLoaderRoute: typeof ConsultancyIndexRouteImport
+      parentRoute: typeof ConsultancyRoute
+    }
+    '/consultancy/activity': {
+      id: '/consultancy/activity'
+      path: '/activity'
+      fullPath: '/consultancy/activity'
+      preLoaderRoute: typeof ConsultancyActivityRouteImport
+      parentRoute: typeof ConsultancyRoute
+    }
+    '/consultancy/candidates': {
+      id: '/consultancy/candidates'
+      path: '/candidates'
+      fullPath: '/consultancy/candidates'
+      preLoaderRoute: typeof ConsultancyCandidatesRouteImport
+      parentRoute: typeof ConsultancyRoute
+    }
+    '/consultancy/interviews': {
+      id: '/consultancy/interviews'
+      path: '/interviews'
+      fullPath: '/consultancy/interviews'
+      preLoaderRoute: typeof ConsultancyInterviewsRouteImport
+      parentRoute: typeof ConsultancyRoute
+    }
+    '/consultancy/placements': {
+      id: '/consultancy/placements'
+      path: '/placements'
+      fullPath: '/consultancy/placements'
+      preLoaderRoute: typeof ConsultancyPlacementsRouteImport
+      parentRoute: typeof ConsultancyRoute
+    }
+    '/consultancy/profile': {
+      id: '/consultancy/profile'
+      path: '/profile'
+      fullPath: '/consultancy/profile'
+      preLoaderRoute: typeof ConsultancyProfileRouteImport
+      parentRoute: typeof ConsultancyRoute
+    }
+    '/consultancy/requirements': {
+      id: '/consultancy/requirements'
+      path: '/requirements'
+      fullPath: '/consultancy/requirements'
+      preLoaderRoute: typeof ConsultancyRequirementsRouteImport
+      parentRoute: typeof ConsultancyRoute
+    }
+    '/consultancy/settings': {
+      id: '/consultancy/settings'
+      path: '/settings'
+      fullPath: '/consultancy/settings'
+      preLoaderRoute: typeof ConsultancySettingsRouteImport
+      parentRoute: typeof ConsultancyRoute
+    }
+    '/employer/': {
+      id: '/employer/'
+      path: '/'
+      fullPath: '/employer/'
+      preLoaderRoute: typeof EmployerIndexRouteImport
+      parentRoute: typeof EmployerRoute
+    }
+    '/employer/analytics': {
+      id: '/employer/analytics'
+      path: '/analytics'
+      fullPath: '/employer/analytics'
+      preLoaderRoute: typeof EmployerAnalyticsRouteImport
+      parentRoute: typeof EmployerRoute
+    }
+    '/employer/applications': {
+      id: '/employer/applications'
+      path: '/applications'
+      fullPath: '/employer/applications'
+      preLoaderRoute: typeof EmployerApplicationsRouteImport
+      parentRoute: typeof EmployerRoute
+    }
+    '/employer/billing': {
+      id: '/employer/billing'
+      path: '/billing'
+      fullPath: '/employer/billing'
+      preLoaderRoute: typeof EmployerBillingRouteImport
+      parentRoute: typeof EmployerRoute
+    }
+    '/employer/candidates': {
+      id: '/employer/candidates'
+      path: '/candidates'
+      fullPath: '/employer/candidates'
+      preLoaderRoute: typeof EmployerCandidatesRouteImport
+      parentRoute: typeof EmployerRoute
+    }
+    '/employer/company': {
+      id: '/employer/company'
+      path: '/company'
+      fullPath: '/employer/company'
+      preLoaderRoute: typeof EmployerCompanyRouteImport
+      parentRoute: typeof EmployerRoute
+    }
+    '/employer/gigs': {
+      id: '/employer/gigs'
+      path: '/gigs'
+      fullPath: '/employer/gigs'
+      preLoaderRoute: typeof EmployerGigsRouteImport
+      parentRoute: typeof EmployerRoute
+    }
+    '/employer/interviews': {
+      id: '/employer/interviews'
+      path: '/interviews'
+      fullPath: '/employer/interviews'
+      preLoaderRoute: typeof EmployerInterviewsRouteImport
+      parentRoute: typeof EmployerRoute
+    }
+    '/employer/jobs': {
+      id: '/employer/jobs'
+      path: '/jobs'
+      fullPath: '/employer/jobs'
+      preLoaderRoute: typeof EmployerJobsRouteImport
+      parentRoute: typeof EmployerRoute
+    }
+    '/employer/pipeline': {
+      id: '/employer/pipeline'
+      path: '/pipeline'
+      fullPath: '/employer/pipeline'
+      preLoaderRoute: typeof EmployerPipelineRouteImport
+      parentRoute: typeof EmployerRoute
+    }
+    '/employer/post-job': {
+      id: '/employer/post-job'
+      path: '/post-job'
+      fullPath: '/employer/post-job'
+      preLoaderRoute: typeof EmployerPostJobRouteImport
+      parentRoute: typeof EmployerRoute
+    }
+    '/employer/settings': {
+      id: '/employer/settings'
+      path: '/settings'
+      fullPath: '/employer/settings'
+      preLoaderRoute: typeof EmployerSettingsRouteImport
+      parentRoute: typeof EmployerRoute
+    }
+    '/employer/shortlisted': {
+      id: '/employer/shortlisted'
+      path: '/shortlisted'
+      fullPath: '/employer/shortlisted'
+      preLoaderRoute: typeof EmployerShortlistedRouteImport
+      parentRoute: typeof EmployerRoute
+    }
+    '/gigs/': {
+      id: '/gigs/'
+      path: '/gigs'
+      fullPath: '/gigs/'
+      preLoaderRoute: typeof GigsIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/gigs/$gigId': {
+      id: '/gigs/$gigId'
+      path: '/gigs/$gigId'
+      fullPath: '/gigs/$gigId'
+      preLoaderRoute: typeof GigsGigIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/jobs/': {
+      id: '/jobs/'
+      path: '/jobs'
+      fullPath: '/jobs/'
+      preLoaderRoute: typeof JobsIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/jobs/$jobId': {
+      id: '/jobs/$jobId'
+      path: '/jobs/$jobId'
+      fullPath: '/jobs/$jobId'
+      preLoaderRoute: typeof JobsJobIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/publisher/': {
+      id: '/publisher/'
+      path: '/'
+      fullPath: '/publisher/'
+      preLoaderRoute: typeof PublisherIndexRouteImport
+      parentRoute: typeof PublisherRoute
+    }
+    '/publisher/create': {
+      id: '/publisher/create'
+      path: '/create'
+      fullPath: '/publisher/create'
+      preLoaderRoute: typeof PublisherCreateRouteImport
+      parentRoute: typeof PublisherRoute
+    }
+    '/publisher/disputes': {
+      id: '/publisher/disputes'
+      path: '/disputes'
+      fullPath: '/publisher/disputes'
+      preLoaderRoute: typeof PublisherDisputesRouteImport
+      parentRoute: typeof PublisherRoute
+    }
+    '/publisher/expenses': {
+      id: '/publisher/expenses'
+      path: '/expenses'
+      fullPath: '/publisher/expenses'
+      preLoaderRoute: typeof PublisherExpensesRouteImport
+      parentRoute: typeof PublisherRoute
+    }
+    '/publisher/settings': {
+      id: '/publisher/settings'
+      path: '/settings'
+      fullPath: '/publisher/settings'
+      preLoaderRoute: typeof PublisherSettingsRouteImport
+      parentRoute: typeof PublisherRoute
+    }
+    '/publisher/submissions': {
+      id: '/publisher/submissions'
+      path: '/submissions'
+      fullPath: '/publisher/submissions'
+      preLoaderRoute: typeof PublisherSubmissionsRouteImport
+      parentRoute: typeof PublisherRoute
+    }
+    '/publisher/tasks': {
+      id: '/publisher/tasks'
+      path: '/tasks'
+      fullPath: '/publisher/tasks'
+      preLoaderRoute: typeof PublisherTasksRouteImport
+      parentRoute: typeof PublisherRoute
+    }
+    '/candidate/opportunities/': {
+      id: '/candidate/opportunities/'
+      path: '/opportunities'
+      fullPath: '/candidate/opportunities/'
+      preLoaderRoute: typeof CandidateOpportunitiesIndexRouteImport
+      parentRoute: typeof CandidateRoute
+    }
+    '/candidate/opportunities/$opportunityId': {
+      id: '/candidate/opportunities/$opportunityId'
+      path: '/opportunities/$opportunityId'
+      fullPath: '/candidate/opportunities/$opportunityId'
+      preLoaderRoute: typeof CandidateOpportunitiesOpportunityIdRouteImport
+      parentRoute: typeof CandidateRoute
+    }
+    '/candidate/tasks/$taskId': {
+      id: '/candidate/tasks/$taskId'
+      path: '/tasks/$taskId'
+      fullPath: '/candidate/tasks/$taskId'
+      preLoaderRoute: typeof CandidateTasksTaskIdRouteImport
+      parentRoute: typeof CandidateRoute
+    }
   }
 }
 
+interface AdminRouteChildren {
+  AdminAdminTeamRoute: typeof AdminAdminTeamRoute
+  AdminAdsRoute: typeof AdminAdsRoute
+  AdminAiRoute: typeof AdminAiRoute
+  AdminAnalyticsRoute: typeof AdminAnalyticsRoute
+  AdminApplicationsRoute: typeof AdminApplicationsRoute
+  AdminAuditLogRoute: typeof AdminAuditLogRoute
+  AdminCandidatesRoute: typeof AdminCandidatesRoute
+  AdminCommunityRoute: typeof AdminCommunityRoute
+  AdminConsultanciesRoute: typeof AdminConsultanciesRoute
+  AdminCvDistributionRoute: typeof AdminCvDistributionRoute
+  AdminEmployersRoute: typeof AdminEmployersRoute
+  AdminGigsRoute: typeof AdminGigsRoute
+  AdminJobsRoute: typeof AdminJobsRoute
+  AdminMembershipsRoute: typeof AdminMembershipsRoute
+  AdminMicrotasksRoute: typeof AdminMicrotasksRoute
+  AdminNotificationsRoute: typeof AdminNotificationsRoute
+  AdminOpportunitiesRoute: typeof AdminOpportunitiesRoute
+  AdminPaymentsRoute: typeof AdminPaymentsRoute
+  AdminPayoutsRoute: typeof AdminPayoutsRoute
+  AdminRecruiterOutreachRoute: typeof AdminRecruiterOutreachRoute
+  AdminReferralsRoute: typeof AdminReferralsRoute
+  AdminReportsRoute: typeof AdminReportsRoute
+  AdminSettingsRoute: typeof AdminSettingsRoute
+  AdminSupportRoute: typeof AdminSupportRoute
+  AdminTaskSubmissionsRoute: typeof AdminTaskSubmissionsRoute
+  AdminWalletRoute: typeof AdminWalletRoute
+  AdminIndexRoute: typeof AdminIndexRoute
+}
+
+const AdminRouteChildren: AdminRouteChildren = {
+  AdminAdminTeamRoute: AdminAdminTeamRoute,
+  AdminAdsRoute: AdminAdsRoute,
+  AdminAiRoute: AdminAiRoute,
+  AdminAnalyticsRoute: AdminAnalyticsRoute,
+  AdminApplicationsRoute: AdminApplicationsRoute,
+  AdminAuditLogRoute: AdminAuditLogRoute,
+  AdminCandidatesRoute: AdminCandidatesRoute,
+  AdminCommunityRoute: AdminCommunityRoute,
+  AdminConsultanciesRoute: AdminConsultanciesRoute,
+  AdminCvDistributionRoute: AdminCvDistributionRoute,
+  AdminEmployersRoute: AdminEmployersRoute,
+  AdminGigsRoute: AdminGigsRoute,
+  AdminJobsRoute: AdminJobsRoute,
+  AdminMembershipsRoute: AdminMembershipsRoute,
+  AdminMicrotasksRoute: AdminMicrotasksRoute,
+  AdminNotificationsRoute: AdminNotificationsRoute,
+  AdminOpportunitiesRoute: AdminOpportunitiesRoute,
+  AdminPaymentsRoute: AdminPaymentsRoute,
+  AdminPayoutsRoute: AdminPayoutsRoute,
+  AdminRecruiterOutreachRoute: AdminRecruiterOutreachRoute,
+  AdminReferralsRoute: AdminReferralsRoute,
+  AdminReportsRoute: AdminReportsRoute,
+  AdminSettingsRoute: AdminSettingsRoute,
+  AdminSupportRoute: AdminSupportRoute,
+  AdminTaskSubmissionsRoute: AdminTaskSubmissionsRoute,
+  AdminWalletRoute: AdminWalletRoute,
+  AdminIndexRoute: AdminIndexRoute,
+}
+
+const AdminRouteWithChildren = AdminRoute._addFileChildren(AdminRouteChildren)
+
+interface CandidateRouteChildren {
+  CandidateAgentRoute: typeof CandidateAgentRoute
+  CandidateApplicationsRoute: typeof CandidateApplicationsRoute
+  CandidateApplyForMeRoute: typeof CandidateApplyForMeRoute
+  CandidateAssessmentsRoute: typeof CandidateAssessmentsRoute
+  CandidateCareerToolsRoute: typeof CandidateCareerToolsRoute
+  CandidateCheckoutRoute: typeof CandidateCheckoutRoute
+  CandidateCommandCenterRoute: typeof CandidateCommandCenterRoute
+  CandidateCommunityRoute: typeof CandidateCommunityRoute
+  CandidateCvDistributionRoute: typeof CandidateCvDistributionRoute
+  CandidateDiagnosisRoute: typeof CandidateDiagnosisRoute
+  CandidateEarnRoute: typeof CandidateEarnRoute
+  CandidateGigsRoute: typeof CandidateGigsRoute
+  CandidateInterviewRoute: typeof CandidateInterviewRoute
+  CandidateJobsRoute: typeof CandidateJobsRoute
+  CandidateMembershipRoute: typeof CandidateMembershipRoute
+  CandidateNotificationsRoute: typeof CandidateNotificationsRoute
+  CandidatePassportRoute: typeof CandidatePassportRoute
+  CandidateRadarRoute: typeof CandidateRadarRoute
+  CandidateRejectionRecoveryRoute: typeof CandidateRejectionRecoveryRoute
+  CandidateResumeRoute: typeof CandidateResumeRoute
+  CandidateSafetyRoute: typeof CandidateSafetyRoute
+  CandidateSalaryRoute: typeof CandidateSalaryRoute
+  CandidateSavedRoute: typeof CandidateSavedRoute
+  CandidateSettingsRoute: typeof CandidateSettingsRoute
+  CandidateWalletRoute: typeof CandidateWalletRoute
+  CandidateIndexRoute: typeof CandidateIndexRoute
+  CandidateOpportunitiesOpportunityIdRoute: typeof CandidateOpportunitiesOpportunityIdRoute
+  CandidateTasksTaskIdRoute: typeof CandidateTasksTaskIdRoute
+  CandidateOpportunitiesIndexRoute: typeof CandidateOpportunitiesIndexRoute
+}
+
+const CandidateRouteChildren: CandidateRouteChildren = {
+  CandidateAgentRoute: CandidateAgentRoute,
+  CandidateApplicationsRoute: CandidateApplicationsRoute,
+  CandidateApplyForMeRoute: CandidateApplyForMeRoute,
+  CandidateAssessmentsRoute: CandidateAssessmentsRoute,
+  CandidateCareerToolsRoute: CandidateCareerToolsRoute,
+  CandidateCheckoutRoute: CandidateCheckoutRoute,
+  CandidateCommandCenterRoute: CandidateCommandCenterRoute,
+  CandidateCommunityRoute: CandidateCommunityRoute,
+  CandidateCvDistributionRoute: CandidateCvDistributionRoute,
+  CandidateDiagnosisRoute: CandidateDiagnosisRoute,
+  CandidateEarnRoute: CandidateEarnRoute,
+  CandidateGigsRoute: CandidateGigsRoute,
+  CandidateInterviewRoute: CandidateInterviewRoute,
+  CandidateJobsRoute: CandidateJobsRoute,
+  CandidateMembershipRoute: CandidateMembershipRoute,
+  CandidateNotificationsRoute: CandidateNotificationsRoute,
+  CandidatePassportRoute: CandidatePassportRoute,
+  CandidateRadarRoute: CandidateRadarRoute,
+  CandidateRejectionRecoveryRoute: CandidateRejectionRecoveryRoute,
+  CandidateResumeRoute: CandidateResumeRoute,
+  CandidateSafetyRoute: CandidateSafetyRoute,
+  CandidateSalaryRoute: CandidateSalaryRoute,
+  CandidateSavedRoute: CandidateSavedRoute,
+  CandidateSettingsRoute: CandidateSettingsRoute,
+  CandidateWalletRoute: CandidateWalletRoute,
+  CandidateIndexRoute: CandidateIndexRoute,
+  CandidateOpportunitiesOpportunityIdRoute:
+    CandidateOpportunitiesOpportunityIdRoute,
+  CandidateTasksTaskIdRoute: CandidateTasksTaskIdRoute,
+  CandidateOpportunitiesIndexRoute: CandidateOpportunitiesIndexRoute,
+}
+
+const CandidateRouteWithChildren = CandidateRoute._addFileChildren(
+  CandidateRouteChildren,
+)
+
+interface ConsultancyRouteChildren {
+  ConsultancyActivityRoute: typeof ConsultancyActivityRoute
+  ConsultancyCandidatesRoute: typeof ConsultancyCandidatesRoute
+  ConsultancyInterviewsRoute: typeof ConsultancyInterviewsRoute
+  ConsultancyPlacementsRoute: typeof ConsultancyPlacementsRoute
+  ConsultancyProfileRoute: typeof ConsultancyProfileRoute
+  ConsultancyRequirementsRoute: typeof ConsultancyRequirementsRoute
+  ConsultancySettingsRoute: typeof ConsultancySettingsRoute
+  ConsultancyIndexRoute: typeof ConsultancyIndexRoute
+}
+
+const ConsultancyRouteChildren: ConsultancyRouteChildren = {
+  ConsultancyActivityRoute: ConsultancyActivityRoute,
+  ConsultancyCandidatesRoute: ConsultancyCandidatesRoute,
+  ConsultancyInterviewsRoute: ConsultancyInterviewsRoute,
+  ConsultancyPlacementsRoute: ConsultancyPlacementsRoute,
+  ConsultancyProfileRoute: ConsultancyProfileRoute,
+  ConsultancyRequirementsRoute: ConsultancyRequirementsRoute,
+  ConsultancySettingsRoute: ConsultancySettingsRoute,
+  ConsultancyIndexRoute: ConsultancyIndexRoute,
+}
+
+const ConsultancyRouteWithChildren = ConsultancyRoute._addFileChildren(
+  ConsultancyRouteChildren,
+)
+
+interface EmployerRouteChildren {
+  EmployerAnalyticsRoute: typeof EmployerAnalyticsRoute
+  EmployerApplicationsRoute: typeof EmployerApplicationsRoute
+  EmployerBillingRoute: typeof EmployerBillingRoute
+  EmployerCandidatesRoute: typeof EmployerCandidatesRoute
+  EmployerCompanyRoute: typeof EmployerCompanyRoute
+  EmployerGigsRoute: typeof EmployerGigsRoute
+  EmployerInterviewsRoute: typeof EmployerInterviewsRoute
+  EmployerJobsRoute: typeof EmployerJobsRoute
+  EmployerPipelineRoute: typeof EmployerPipelineRoute
+  EmployerPostJobRoute: typeof EmployerPostJobRoute
+  EmployerSettingsRoute: typeof EmployerSettingsRoute
+  EmployerShortlistedRoute: typeof EmployerShortlistedRoute
+  EmployerIndexRoute: typeof EmployerIndexRoute
+}
+
+const EmployerRouteChildren: EmployerRouteChildren = {
+  EmployerAnalyticsRoute: EmployerAnalyticsRoute,
+  EmployerApplicationsRoute: EmployerApplicationsRoute,
+  EmployerBillingRoute: EmployerBillingRoute,
+  EmployerCandidatesRoute: EmployerCandidatesRoute,
+  EmployerCompanyRoute: EmployerCompanyRoute,
+  EmployerGigsRoute: EmployerGigsRoute,
+  EmployerInterviewsRoute: EmployerInterviewsRoute,
+  EmployerJobsRoute: EmployerJobsRoute,
+  EmployerPipelineRoute: EmployerPipelineRoute,
+  EmployerPostJobRoute: EmployerPostJobRoute,
+  EmployerSettingsRoute: EmployerSettingsRoute,
+  EmployerShortlistedRoute: EmployerShortlistedRoute,
+  EmployerIndexRoute: EmployerIndexRoute,
+}
+
+const EmployerRouteWithChildren = EmployerRoute._addFileChildren(
+  EmployerRouteChildren,
+)
+
+interface PublisherRouteChildren {
+  PublisherCreateRoute: typeof PublisherCreateRoute
+  PublisherDisputesRoute: typeof PublisherDisputesRoute
+  PublisherExpensesRoute: typeof PublisherExpensesRoute
+  PublisherSettingsRoute: typeof PublisherSettingsRoute
+  PublisherSubmissionsRoute: typeof PublisherSubmissionsRoute
+  PublisherTasksRoute: typeof PublisherTasksRoute
+  PublisherIndexRoute: typeof PublisherIndexRoute
+}
+
+const PublisherRouteChildren: PublisherRouteChildren = {
+  PublisherCreateRoute: PublisherCreateRoute,
+  PublisherDisputesRoute: PublisherDisputesRoute,
+  PublisherExpensesRoute: PublisherExpensesRoute,
+  PublisherSettingsRoute: PublisherSettingsRoute,
+  PublisherSubmissionsRoute: PublisherSubmissionsRoute,
+  PublisherTasksRoute: PublisherTasksRoute,
+  PublisherIndexRoute: PublisherIndexRoute,
+}
+
+const PublisherRouteWithChildren = PublisherRoute._addFileChildren(
+  PublisherRouteChildren,
+)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AboutRoute: AboutRoute,
+  AdminRoute: AdminRouteWithChildren,
+  BlogRoute: BlogRoute,
+  CandidateRoute: CandidateRouteWithChildren,
+  CareerToolsRoute: CareerToolsRoute,
+  CommunityRoute: CommunityRoute,
+  ConsultancyRoute: ConsultancyRouteWithChildren,
+  ContactRoute: ContactRoute,
+  EmployerRoute: EmployerRouteWithChildren,
+  EmployersRoute: EmployersRoute,
+  FaqRoute: FaqRoute,
+  HowItWorksRoute: HowItWorksRoute,
+  OnboardingRoute: OnboardingRoute,
+  PreviewRoute: PreviewRoute,
+  PricingRoute: PricingRoute,
+  PrivacyRoute: PrivacyRoute,
+  PublisherRoute: PublisherRouteWithChildren,
+  RecruitmentPartnersRoute: RecruitmentPartnersRoute,
+  RefundPolicyRoute: RefundPolicyRoute,
+  SuccessStoriesRoute: SuccessStoriesRoute,
+  TermsRoute: TermsRoute,
+  AuthForgotPasswordRoute: AuthForgotPasswordRoute,
+  AuthLoginRoute: AuthLoginRoute,
+  AuthResetPasswordRoute: AuthResetPasswordRoute,
+  AuthRoleRoute: AuthRoleRoute,
+  AuthSignUpRoute: AuthSignUpRoute,
+  AuthVerifyEmailRoute: AuthVerifyEmailRoute,
+  AuthVerifyPhoneRoute: AuthVerifyPhoneRoute,
+  CompaniesCompanyIdRoute: CompaniesCompanyIdRoute,
+  GigsGigIdRoute: GigsGigIdRoute,
+  JobsJobIdRoute: JobsJobIdRoute,
+  GigsIndexRoute: GigsIndexRoute,
+  JobsIndexRoute: JobsIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

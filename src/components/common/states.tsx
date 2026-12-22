@@ -15,7 +15,7 @@ export function EmptyState({ icon: Icon = Inbox, title, description, action }: {
   );
 }
 
-export function ErrorState({ message, onRetry }: { message?: string; onRetry?: () => void }) {
+export function ErrorState({ message, onRetry }: { message?: string | undefined; onRetry?: () => void }) {
   return (
     <div role="alert" className="flex flex-col items-center rounded-2xl border border-destructive/30 bg-destructive/5 px-6 py-10 text-center">
       <AlertTriangle className="size-8 text-destructive" />

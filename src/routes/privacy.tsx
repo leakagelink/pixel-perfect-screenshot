@@ -1,0 +1,12 @@
+import { createFileRoute } from "@tanstack/react-router";
+import { LegalPage } from "@/features/public/info-pages";
+import { pageHead } from "@/utils/seo";
+
+export const Route = createFileRoute("/privacy")({
+  head: () => pageHead("Privacy Policy", "How personal information is handled."),
+  component: RoutePage,
+});
+
+function RoutePage() {
+  return <LegalPage kind="privacy" />;
+}
