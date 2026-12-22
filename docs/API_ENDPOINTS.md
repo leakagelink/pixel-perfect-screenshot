@@ -1,0 +1,58 @@
+# Required API endpoints (proposed)
+
+Relative to `VITE_API_BASE_URL`. Each row maps one method of a service contract (`src/services/api/contracts.ts`) to a suggested endpoint (`src/services/api/endpoints.ts`). Response types are in `src/types`.
+
+| Service method | Method | Path | Returns |
+| --- | --- | --- | --- |
+| jobs.list | GET | /jobs | Job[] |
+| jobs.get | GET | /jobs/:id | Job |
+| jobs.listCompanies / getCompany | GET | /companies, /companies/:id | Company[] / Company |
+| jobs.listApplications | GET | /me/applications | Application[] |
+| jobs.listInterviews | GET | /me/interviews | Interview[] |
+| jobs.listSavedIds / toggleSaved | GET, POST | /me/saved-jobs | string[] |
+| jobs.apply | POST | /jobs/:id/applications | Application |
+| gigs.list / get | GET | /gigs, /gigs/:id | Gig[] / Gig |
+| gigs.acceptGig | POST | /gigs/:id/accept | WorkerTask |
+| gigs.listMyTasks / getMyTask | GET | /me/tasks, /me/tasks/:id | WorkerTask[] / WorkerTask |
+| gigs.submitTask | POST | /me/tasks/:id/submission | WorkerTask |
+| publisher.listTasks / createTask | GET, POST | /publisher/tasks | PublisherTask[] / PublisherTask |
+| publisher.listSubmissions | GET | /publisher/submissions | Submission[] |
+| publisher.reviewSubmission | POST | /publisher/submissions/:id/review | Submission |
+| opportunities.list / get / share | GET, GET, POST | /opportunities, /opportunities/:id | Opportunity[] / Opportunity |
+| opportunities.expressInterest | POST | /opportunities/:id/interest | Opportunity |
+| community.listPosts / createPost | GET, POST | /community/posts | CommunityPost[] / CommunityPost |
+| community.toggleLike / toggleFollow / addComment / report | POST | /community/posts/:id/like, /follow, /comments, /report | CommunityPost |
+| wallet.summary | GET | /me/wallet | WalletSummary |
+| wallet.transactions | GET | /me/wallet/transactions | Transaction[] |
+| wallet.payouts / requestWithdrawal | GET, POST | /me/wallet/payouts | Payout[] / Payout |
+| wallet.earningsSeries | GET | /me/wallet/earnings | SeriesPoint[] |
+| subscription.current | GET | /me/subscription | Subscription |
+| subscription.invoices | GET | /me/invoices | Invoice[] |
+| subscription.checkout | POST | /subscriptions/checkout | payment session |
+| (plan catalogue) | GET | /plans | Plan[] |
+| career.assessments | GET | /me/assessments | Assessment[] |
+| career.diagnosis | GET | /me/career-diagnosis | DiagnosisFactor[] |
+| career.salaryBenchmarks | GET | /salary-benchmarks | SalaryBenchmark[] |
+| career.cvDistribution | GET | /me/cv-distribution | CvDistributionItem[] |
+| career.rejections | GET | /me/rejections | Rejection[] |
+| career.passport | GET | /me/passport | CareerPassport |
+| career.interviewQuestions | GET | /interview-questions | InterviewQuestion[] |
+| career.weeklyActivity | GET | /me/activity/weekly | SeriesPoint[] |
+| safety.reports / submitReport | GET, POST | /me/safety-reports | SafetyReport[] / SafetyReport |
+| safety.alerts | GET | /safety-alerts | ScamAlert[] |
+| notifications.list | GET | /me/notifications | NotificationItem[] |
+| notifications.markRead / markAllRead | POST | /me/notifications/:id/read, /me/notifications/read-all | NotificationItem[] |
+| recruitment.candidates | GET | /recruitment/candidates | CandidateProfile[] |
+| recruitment.setStage | PATCH | /recruitment/candidates/:id/stage | CandidateProfile |
+| admin.metrics | GET | /admin/metrics | AdminMetric[] |
+| admin.dataset(section) | GET | /admin/:section | AdminDataset |
+| admin.growthSeries | GET | /admin/analytics/growth | SeriesPoint[] |
+| agent.history / send / clear | GET, POST, DELETE | /me/agent/messages | AgentMessage[] |
+| auth.signIn / signUp | POST | /auth/sign-in, /auth/sign-up | session |
+| auth.requestPasswordReset / resetPassword | POST | /auth/forgot-password, /auth/reset-password | — |
+| auth.verifyOtp | POST | /auth/verify-otp | — |
+| auth.signInWithGoogle | POST | /auth/google | session |
+
+Not yet covered by a service contract (screens show a "needs the backend" notice): saving profile/settings, bank details, job posting, employer billing, interview scheduling, admin status changes, plan/ad/AI configuration, contact form, file uploads, PDF resume download.
+
+Lists are currently filtered, sorted and paginated in the browser (`src/utils/filters.ts`, `DataTable`). For large data sets, move these to query parameters on the list endpoints.

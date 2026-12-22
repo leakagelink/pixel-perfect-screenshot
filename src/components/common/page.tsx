@@ -40,11 +40,11 @@ export function StatCard({ label, value, hint, icon: Icon, tone = "primary" }: {
   return (
     <div className="surface flex items-start justify-between gap-3 p-4">
       <div className="min-w-0">
-        <p className="truncate text-xs font-medium text-muted-foreground">{label}</p>
+        <p className="text-xs font-medium leading-tight text-muted-foreground">{label}</p>
         <p className="mt-1 font-display text-2xl font-bold text-foreground">{value}</p>
         {hint && <p className="mt-0.5 truncate text-xs text-muted-foreground">{hint}</p>}
       </div>
-      {Icon && <span className={cn("grid size-10 shrink-0 place-items-center rounded-xl", toneClass)}><Icon className="size-5" /></span>}
+      {Icon && <span className={cn("grid size-9 shrink-0 place-items-center rounded-xl", toneClass)}><Icon className="size-4" /></span>}
     </div>
   );
 }

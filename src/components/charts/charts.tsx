@@ -31,8 +31,8 @@ export function TrendChart({ data, label, secondaryLabel, height = 240 }: Series
         <XAxis dataKey="label" tickLine={false} axisLine={false} tickMargin={8} />
         <YAxis tickLine={false} axisLine={false} width={44} />
         <ChartTooltip content={<ChartTooltipContent />} />
-        <Area dataKey="value" type="monotone" stroke="var(--chart-1)" strokeWidth={2} fill="url(#fillValue)" />
-        {secondaryLabel && <Area dataKey="secondary" type="monotone" stroke="var(--chart-2)" strokeWidth={2} fill="transparent" />}
+        <Area isAnimationActive={false} dataKey="value" type="monotone" stroke="var(--chart-1)" strokeWidth={2} fill="url(#fillValue)" />
+        {secondaryLabel && <Area isAnimationActive={false} dataKey="secondary" type="monotone" stroke="var(--chart-2)" strokeWidth={2} fill="transparent" />}
       </AreaChart>
     </ChartContainer>
   );
@@ -46,8 +46,8 @@ export function BarsChart({ data, label, secondaryLabel, height = 240 }: SeriesC
         <XAxis dataKey="label" tickLine={false} axisLine={false} tickMargin={8} interval={0} tick={{ fontSize: 11 }} />
         <YAxis tickLine={false} axisLine={false} width={44} />
         <ChartTooltip content={<ChartTooltipContent />} />
-        <Bar dataKey="value" fill="var(--chart-1)" radius={[6, 6, 0, 0]} />
-        {secondaryLabel && <Bar dataKey="secondary" fill="var(--chart-2)" radius={[6, 6, 0, 0]} />}
+        <Bar isAnimationActive={false} dataKey="value" fill="var(--chart-1)" radius={[6, 6, 0, 0]} />
+        {secondaryLabel && <Bar isAnimationActive={false} dataKey="secondary" fill="var(--chart-2)" radius={[6, 6, 0, 0]} />}
       </BarChart>
     </ChartContainer>
   );
@@ -60,7 +60,7 @@ export function DonutChart({ data, height = 220 }: { data: SeriesPoint[]; height
       <ChartContainer config={config} className="aspect-auto w-full" style={{ height }}>
         <PieChart>
           <ChartTooltip content={<ChartTooltipContent nameKey="label" hideLabel />} />
-          <Pie data={data} dataKey="value" nameKey="label" innerRadius="58%" outerRadius="88%" paddingAngle={2} strokeWidth={0}>
+          <Pie isAnimationActive={false} data={data} dataKey="value" nameKey="label" innerRadius="58%" outerRadius="88%" paddingAngle={2} strokeWidth={0}>
             {data.map((point, i) => <Cell key={point.label} fill={colorAt(i)} />)}
           </Pie>
         </PieChart>
