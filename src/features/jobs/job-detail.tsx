@@ -1,0 +1,100 @@
+import { useQuery } from "@tanstack/react-query";
+import { Link } from "@tanstack/react-router";
+import { Bookmark, BookmarkCheck, CalendarClock, ShieldAlert } from "lucide-react";
+import { Pill, VerifiedBadge, DemoBadge } from "@/components/common/badges";
+import { DetailList, InitialsAvatar, Panel } from "@/components/common/page";
+import { Async, EmptyState } from "@/components/common/states";
+import { PublicLayout } from "@/components/layout/public-layout";
+import { ConfirmDialog } from "@/components/modals/confirm-dialog";
+import { Button } from "@/components/ui/button";
+import { q } from "@/hooks/queries";
+import { useAction } from "@/hooks/use-action";
+import { useSavedJobs } from "@/hooks/use-saved-jobs";
+import { ReportDialog } from "@/features/safety/report-dialog";
+import { services } from "@/services";
+import { daysFromToday, formatDate, formatExperience, formatSalaryRange } from "@/utils/format";
+import { ApplicationTracker } from "./application-status";
+
+export function JobDetailPage({ jobId }: { jobId: string }) {
+  const jobQuery = useQuery(q.job(jobId));
+  const applications = useQuery(q.applications());
+  const saved = useSavedJobs();
+  const apply = useAction(services.jobs.apply, { invalidate: ["applications"], success: "Application recorded" });
+  const application = applications.data?.find((a) => a.jobId === jobId);
+
+  return (
+    <PublicLayout>
+      <div className="mx-auto max-w-5xl px-4 py-8 sm:px-6">
+        <Link to="/jobs" className="text-sm text-muted-foreground hover:text-foreground">← Back to jobs</Link>
+        <div className="mt-4">
+          <Async query={jobQuery} isEmpty={(job) => job === null} empty={<EmptyState title="Job not found" description="This listing may have been removed." action={<Button asChild><Link to="/jobs">Browse jobs</Link></Button>} />}>
+            {(job) => job && (
+              <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
+                <div className="min-w-0 space-y-6">
+                  <section className="surface p-6">
+                    <div className="grid grid-cols-[auto_minmax(0,1fr)] items-start gap-4">
+                      <InitialsAvatar initials={job.companyInitials} className="size-14 text-base" />
+                      <div className="min-w-0">
+                        <h1 className="text-2xl font-bold text-foreground sm:text-3xl">{job.title}</h1>
+                        <Link to="/companies/$companyId" params={{ companyId: job.companyId }} className="text-sm font-medium text-primary hover:underline">{job.company}</Link>
+                        <div className="mt-3 flex flex-wrap gap-1.5">
+                          <VerifiedBadge verified={job.verified} label="Verified employer" />
+                          <Pill>{job.type}</Pill><Pill>{job.mode}</Pill><Pill tone="info">{job.sector}</Pill><DemoBadge label="Sample listing" />
+                        </div>
+                      </div>
+                    </div>
+                    <div className="mt-6">
+                      <DetailList items={[
+                        ["Location", job.city],
+                        ["Salary", formatSalaryRange(job.salaryMin, job.salaryMax)],
+                        ["Experience", formatExperience(job.experienceMin, job.experienceMax)],
+                        ["Education", job.education],
+                        ["Openings", job.openings],
+                        ["Application deadline", <span key="d" className="inline-flex items-center gap-1.5"><CalendarClock className="size-4 text-muted-foreground" />{formatDate(job.deadline)} ({daysFromToday(job.deadline)} days left)</span>],
+                      ]} />
+                    </div>
+                  </section>
+                  <Panel title="Job description"><p className="text-sm leading-relaxed text-muted-foreground">{job.description}</p></Panel>
+                  <Panel title="Responsibilities">
+                    <ul className="list-disc space-y-2 pl-5 text-sm text-muted-foreground">{job.responsibilities.map((item) => <li key={item}>{item}</li>)}</ul>
+                  </Panel>
+                  <Panel title="Skills"><div className="flex flex-wrap gap-2">{job.skills.map((skill) => <Pill key={skill} tone="info">{skill}</Pill>)}</div></Panel>
+                  <Panel title="About the company" action={<Button asChild variant="outline" size="sm"><Link to="/companies/$companyId" params={{ companyId: job.companyId }}>View trust profile</Link></Button>}>
+                    <p className="text-sm text-muted-foreground">{job.company} · {job.industry}. See the company page for verification details and trust indicators.</p>
+                  </Panel>
+                </div>
+                <aside className="space-y-4 lg:sticky lg:top-24 lg:h-fit">
+                  <section className="surface space-y-4 p-5">
+                    {application ? (
+                      <>
+                        <h2 className="text-sm font-semibold text-foreground">Your application</h2>
+                        <ApplicationTracker status={application.status} />
+                        <p className="text-xs text-muted-foreground">Applied on {formatDate(application.appliedOn)}</p>
+                      </>
+                    ) : (
+                      <ConfirmDialog
+                        trigger={<Button size="lg" className="w-full" disabled={apply.isPending}>Apply now</Button>}
+                        title={`Apply to ${job.title}?`}
+                        description="Your profile and resume will be shared with this employer. In this preview the application is only recorded locally."
+                        confirmLabel="Submit application"
+                        onConfirm={() => apply.mutate(job.id)}
+                      />
+                    )}
+                    <Button variant="outline" className="w-full" aria-pressed={saved.isSaved(job.id)} onClick={() => saved.toggle(job.id)}>
+                      {saved.isSaved(job.id) ? <><BookmarkCheck />Saved</> : <><Bookmark />Save job</>}
+                    </Button>
+                    <ReportDialog subject={`${job.title} at ${job.company}`} triggerLabel="Report this job" />
+                  </section>
+                  <section className="flex gap-3 rounded-xl bg-warning/10 p-4 text-sm text-warning">
+                    <ShieldAlert className="mt-0.5 size-5 shrink-0" />
+                    <p>Never pay anyone for a job, interview or offer letter. Report any request for money.</p>
+                  </section>
+                </aside>
+              </div>
+            )}
+          </Async>
+        </div>
+      </div>
+    </PublicLayout>
+  );
+}
