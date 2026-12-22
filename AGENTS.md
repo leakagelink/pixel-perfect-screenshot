@@ -28,3 +28,11 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Project rules
+- Frontend only: no backend, database or auth code here; a separate backend replaces the mock layer. Why: the user builds the backend in Cursor.
+- Data flows UI -> hooks in `src/hooks` (React Query, client-side `useQuery` with skeletons) -> `services` from `src/services` -> mock or HTTP implementation of the contracts in `src/services/api/contracts.ts`. Components never import `src/services/mock/*`. Why: mocks must be swappable without touching UI.
+- Routes in `src/routes` stay thin (head + component import); screens live in `src/features/<module>`, shared UI in `src/components/<kind>`. Why: TanStack file routing replaces the requested `src/pages`/React Router.
+- Business rules (filters, formatting, plan config, navigation) live in `src/utils` and `src/constants`, not in components.
+- Mock data is deterministic: no `Math.random()`/`Date.now()` at module scope; dates derive from `DEMO_TODAY`. Why: SSR and worker runtime.
+- Update `docs/` (routes, endpoints, components) when adding a route, service method or shared component.
