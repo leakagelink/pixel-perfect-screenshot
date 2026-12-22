@@ -41,7 +41,7 @@ export function InterviewSimulatorPage() {
     <div className="space-y-6">
       <PageHeader title="AI Interview Simulator" description="Practise with a timer, answer by typing or speaking, and see where to improve." />
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <Tabs value={track} onValueChange={(v) => restart(v as Track)}><TabsList>{TRACKS.map((t) => <TabsTrigger key={t} value={t}>{t} interview</TabsTrigger>)}</TabsList></Tabs>
+        <Tabs className="min-w-0" value={track} onValueChange={(v) => restart(v as Track)}><TabsList className="no-scrollbar h-auto max-w-full justify-start overflow-x-auto">{TRACKS.map((t) => <TabsTrigger key={t} value={t}>{t} interview</TabsTrigger>)}</TabsList></Tabs>
         <div className="flex gap-2" role="group" aria-label="Answer mode">
           <Button size="sm" variant={mode === "text" ? "default" : "outline"} aria-pressed={mode === "text"} onClick={() => setMode("text")}><Keyboard />Text</Button>
           <Button size="sm" variant={mode === "voice" ? "default" : "outline"} aria-pressed={mode === "voice"} onClick={() => setMode("voice")}><Mic />Voice</Button>
@@ -57,7 +57,7 @@ export function InterviewSimulatorPage() {
 
           if (finished) {
             return (
-              <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
+              <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
                 <Panel title="Interview readiness score">
                   <div className="flex items-center gap-5"><ProgressRing value={readiness} size={112} label="Interview readiness" /><p className="text-sm text-muted-foreground">{answered.length} of {set.length} questions answered in enough detail.</p></div>
                   <Button className="mt-5 w-full" onClick={() => restart()}>Practise again</Button>
@@ -84,8 +84,8 @@ export function InterviewSimulatorPage() {
           }
 
           return (
-            <div className="grid gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
-              <section className="surface p-6">
+            <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+              <section className="surface min-w-0 p-6">
                 <div className="flex items-center justify-between gap-3">
                   <p className="text-sm text-muted-foreground">Question {index + 1} of {set.length}</p>
                   <p className={cn("inline-flex items-center gap-1.5 rounded-full px-3 py-1 font-display text-sm font-bold", secondsLeft <= 20 ? "bg-destructive/10 text-destructive" : "bg-accent text-accent-foreground")} aria-label={`Time left ${clock(secondsLeft)}`}><Timer className="size-4" />{clock(secondsLeft)}</p>

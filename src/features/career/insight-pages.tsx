@@ -118,7 +118,7 @@ export function RejectionRecoveryPage() {
               {list.map((r) => (
                 <li key={r.id} className="surface p-5">
                   <div className="flex flex-wrap items-start justify-between gap-2"><div><h3 className="font-semibold text-foreground">{r.jobTitle}</h3><p className="text-sm text-muted-foreground">{r.company} · {formatDate(r.date)}</p></div><Pill tone="neutral">Stopped at: {r.stage}</Pill></div>
-                  <div className="mt-4 grid gap-4 md:grid-cols-3">
+                  <div className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-3">
                     <div><h4 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Employer feedback</h4><p className="mt-1.5 text-sm text-foreground">{r.feedback ?? "The employer did not share feedback."}</p></div>
                     <div><h4 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Suggested improvements</h4><ul className="mt-1.5 list-disc space-y-1 pl-5 text-sm text-foreground">{r.improvements.map((i) => <li key={i}>{i}</li>)}</ul></div>
                     <div><h4 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Skill recommendations</h4><div className="mt-1.5 flex flex-wrap gap-1.5">{r.skills.map((s) => <Pill key={s} tone="info">{s}</Pill>)}</div></div>
@@ -126,9 +126,9 @@ export function RejectionRecoveryPage() {
                 </li>
               ))}
             </ul>
-            <div className="grid gap-6 lg:grid-cols-2">
-              <Panel title="Alternative jobs" description="Similar roles that are still open">
-                <ul className="divide-y divide-border">{(jobs.data ?? []).filter((j) => j.level === "Fresher").slice(0, 5).map((j) => <li key={j.id} className="flex items-center justify-between gap-3 py-2.5 text-sm"><Link to="/jobs/$jobId" params={{ jobId: j.id }} className="truncate font-medium text-foreground hover:text-primary">{j.title} · {j.company}</Link><span className="shrink-0 text-muted-foreground">{j.city}</span></li>)}</ul>
+            <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+              <Panel className="min-w-0" title="Alternative jobs" description="Similar roles that are still open">
+                <ul className="divide-y divide-border">{(jobs.data ?? []).filter((j) => j.level === "Fresher").slice(0, 5).map((j) => <li key={j.id} className="flex items-center justify-between gap-3 py-2.5 text-sm"><Link to="/jobs/$jobId" params={{ jobId: j.id }} className="min-w-0 truncate font-medium text-foreground hover:text-primary">{j.title} · {j.company}</Link><span className="shrink-0 text-muted-foreground">{j.city}</span></li>)}</ul>
               </Panel>
               <Panel title="Interview preparation" description="Most of your rejections were after the first conversation.">
                 <p className="text-sm text-muted-foreground">Practise answering out loud with a timer, then review the feedback for each question.</p>

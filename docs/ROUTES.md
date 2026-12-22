@@ -65,7 +65,7 @@ Layout files `candidate.tsx`, `employer.tsx`, `consultancy.tsx`, `publisher.tsx`
 | `/candidate/jobs` | Find Jobs | `src/routes/candidate.jobs.tsx` |
 | `/candidate/membership` | Membership | `src/routes/candidate.membership.tsx` |
 | `/candidate/notifications` | Notifications | `src/routes/candidate.notifications.tsx` |
-| `/candidate/opportunities.index` | Opportunity Exchange | `src/routes/candidate.opportunities.index.tsx` |
+| `/candidate/opportunities` | Opportunity Exchange | `src/routes/candidate.opportunities.index.tsx` |
 | `/candidate/opportunities/$opportunityId` | Opportunity Details | `src/routes/candidate.opportunities.$opportunityId.tsx` |
 | `/candidate/passport` | Career Passport | `src/routes/candidate.passport.tsx` |
 | `/candidate/radar` | Nearby Job Radar | `src/routes/candidate.radar.tsx` |

@@ -66,7 +66,7 @@ export function AssessmentsPage() {
               <Panel title="Matching job opportunities" description="Roles that use your strongest skills">
                 <ul className="divide-y divide-border">
                   {(jobs.data ?? []).filter((j) => j.skills.some((s) => /excel|communication|tally/i.test(s))).slice(0, 4).map((j) => (
-                    <li key={j.id} className="flex items-center justify-between gap-3 py-2.5 text-sm"><Link to="/jobs/$jobId" params={{ jobId: j.id }} className="truncate font-medium text-foreground hover:text-primary">{j.title} · {j.company}</Link><span className="shrink-0 text-muted-foreground">{j.city}</span></li>
+                    <li key={j.id} className="flex items-center justify-between gap-3 py-2.5 text-sm"><Link to="/jobs/$jobId" params={{ jobId: j.id }} className="min-w-0 truncate font-medium text-foreground hover:text-primary">{j.title} · {j.company}</Link><span className="shrink-0 text-muted-foreground">{j.city}</span></li>
                   ))}
                 </ul>
               </Panel>

@@ -63,9 +63,9 @@ export function InterviewsPage() {
         {(all) => {
           const visible = all.filter((i) => status === ALL || i.status === status);
           return visible.length === 0 ? <EmptyState icon={CalendarClock} title="No interviews with this status" /> : (
-            <ul className="grid gap-4 md:grid-cols-2">
+            <ul className="grid grid-cols-1 gap-4 md:grid-cols-2">
               {visible.map((i) => (
-                <li key={i.id} className="surface p-5">
+                <li key={i.id} className="surface min-w-0 p-5">
                   <div className="flex items-start justify-between gap-3"><div className="min-w-0"><p className="truncate font-semibold text-foreground">{i.candidate}</p><p className="truncate text-sm text-muted-foreground">{i.jobTitle} · {i.round}</p></div><StatusBadge status={i.status} /></div>
                   <p className="mt-3 flex items-center gap-2 text-sm text-foreground"><CalendarClock className="size-4 text-muted-foreground" />{formatDate(i.date)}, {i.time} · {i.mode}</p>
                   {i.status !== "Completed" && <div className="mt-4 flex gap-2"><Button size="sm" variant="outline" onClick={() => notifyBackendNeeded("Rescheduling interviews")}>Reschedule</Button><Button size="sm" variant="ghost" onClick={() => notifyBackendNeeded("Sending reminders")}>Send reminder</Button></div>}
