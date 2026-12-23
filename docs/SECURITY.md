@@ -1,0 +1,14 @@
+# Security
+
+- Sign-up and login use a Comnexa SMS OTP. The Comnexa API key stays on the server and is never returned in full to the admin UI.
+- Access tokens expire in 15 minutes; refresh tokens rotate and are stored hashed.
+- OTP checks allow 5 attempts and expire after 10 minutes.
+- Helmet, CORS allow-list, request throttling and validation pipes are enabled.
+- Role checks run on the server. Frontend role switching is preview-only.
+- Resumes are stored as private files.
+- CV access for consultancies requires verification and candidate consent.
+- Payment webhooks are idempotent and signature-checked.
+- Wallet credits use idempotency keys and only happen after task approval.
+- Account deletion anonymises the user and revokes sessions.
+- Legal documents in the database are drafts until counsel review.
+- Follow Indian DPDP expectations: consent records, export/deletion path, and no secret values in the repository.

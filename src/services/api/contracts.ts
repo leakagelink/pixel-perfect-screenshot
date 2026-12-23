@@ -4,11 +4,40 @@
  * interfaces over HTTP (see `http-services.ts` for the reference implementation of `jobs`).
  */
 import type {
-  AdminDataset, AdminMetric, AgentMessage, Application, Assessment, CandidateProfile, CareerPassport,
-  CommunityPost, Company, CvDistributionItem, DiagnosisFactor, Gig, Interview, InterviewQuestion, Invoice,
-  Job, NotificationItem, Opportunity, OpportunityDraft, Payout, PlanId, PostCategory, PublisherTask, Rejection,
-  SafetyReport, SalaryBenchmark, ScamAlert, SeriesPoint, Submission, Subscription, TaskDraft, Transaction,
-  WalletSummary, WorkerTask,
+  AdminDataset,
+  AdminMetric,
+  AgentMessage,
+  Application,
+  Assessment,
+  CandidateProfile,
+  CareerPassport,
+  CommunityPost,
+  Company,
+  CvDistributionItem,
+  DiagnosisFactor,
+  Gig,
+  Interview,
+  InterviewQuestion,
+  Invoice,
+  Job,
+  NotificationItem,
+  Opportunity,
+  OpportunityDraft,
+  Payout,
+  PlanId,
+  PostCategory,
+  PublisherTask,
+  Rejection,
+  SafetyReport,
+  SalaryBenchmark,
+  ScamAlert,
+  SeriesPoint,
+  Submission,
+  Subscription,
+  TaskDraft,
+  Transaction,
+  WalletSummary,
+  WorkerTask,
 } from "@/types";
 
 /** Thrown by actions that cannot work until the real backend exists. */
@@ -45,7 +74,11 @@ export interface PublisherService {
   listTasks(): Promise<PublisherTask[]>;
   createTask(draft: TaskDraft): Promise<PublisherTask>;
   listSubmissions(): Promise<Submission[]>;
-  reviewSubmission(input: { id: string; decision: "Approved" | "Rejected" | "Disputed"; feedback: string }): Promise<Submission>;
+  reviewSubmission(input: {
+    id: string;
+    decision: "Approved" | "Rejected" | "Disputed";
+    feedback: string;
+  }): Promise<Submission>;
 }
 
 export interface OpportunityService {
@@ -76,7 +109,7 @@ export interface SubscriptionService {
   current(): Promise<Subscription>;
   invoices(): Promise<Invoice[]>;
   /** Real payment processing lives on the backend. */
-  checkout(planId: PlanId): Promise<never>;
+  checkout(planId: PlanId): Promise<unknown>;
 }
 
 export interface CareerService {
@@ -107,10 +140,25 @@ export interface RecruitmentService {
   setStage(input: { id: string; stage: CandidateProfile["stage"] }): Promise<CandidateProfile>;
 }
 
+export interface ComnexaSettings {
+  enabled: boolean;
+  channel: "sms" | "whatsapp" | "voice";
+  baseUrl: string;
+  apiKeySet: boolean;
+  apiKeyHint: string;
+}
+
 export interface AdminService {
   metrics(): Promise<AdminMetric[]>;
   dataset(section: string): Promise<AdminDataset | null>;
   growthSeries(): Promise<SeriesPoint[]>;
+  getComnexaSettings(): Promise<ComnexaSettings>;
+  updateComnexaSettings(input: {
+    apiKey?: string;
+    channel?: ComnexaSettings["channel"];
+    enabled?: boolean;
+    baseUrl?: string;
+  }): Promise<ComnexaSettings>;
 }
 
 export interface AgentService {
@@ -120,12 +168,18 @@ export interface AgentService {
 }
 
 export interface AuthService {
-  signIn(input: { email: string; password: string }): Promise<never>;
-  signUp(input: { name: string; email: string; phone: string; password: string }): Promise<never>;
-  requestPasswordReset(email: string): Promise<never>;
-  resetPassword(password: string): Promise<never>;
-  verifyOtp(code: string): Promise<never>;
-  signInWithGoogle(): Promise<never>;
+  sendOtp(input: {
+    phone: string;
+    intent: "login" | "signup";
+    name?: string;
+  }): Promise<{ ok: true; phone: string; previewCode?: string }>;
+  verifyOtp(input: {
+    phone: string;
+    code: string;
+    intent: "login" | "signup";
+    name?: string;
+  }): Promise<unknown>;
+  signInWithGoogle(): Promise<unknown>;
 }
 
 export interface Services {

@@ -48,10 +48,10 @@ Relative to `VITE_API_BASE_URL`. Each row maps one method of a service contract 
 | admin.dataset(section) | GET | /admin/:section | AdminDataset |
 | admin.growthSeries | GET | /admin/analytics/growth | SeriesPoint[] |
 | agent.history / send / clear | GET, POST, DELETE | /me/agent/messages | AgentMessage[] |
-| auth.signIn / signUp | POST | /auth/sign-in, /auth/sign-up | session |
-| auth.requestPasswordReset / resetPassword | POST | /auth/forgot-password, /auth/reset-password | — |
-| auth.verifyOtp | POST | /auth/verify-otp | — |
+| auth.sendOtp | POST | /auth/otp/send | — |
+| auth.verifyOtp | POST | /auth/otp/verify | session |
 | auth.signInWithGoogle | POST | /auth/google | session |
+| admin.getComnexaSettings / updateComnexaSettings | GET, PUT | /admin/integrations/comnexa | ComnexaSettings |
 
 Not yet covered by a service contract (screens show a "needs the backend" notice): saving profile/settings, bank details, job posting, employer billing, interview scheduling, admin status changes, plan/ad/AI configuration, contact form, file uploads, PDF resume download.
 

@@ -35,7 +35,7 @@ Suggested paths are in `src/services/api/endpoints.ts` and listed in `API_ENDPOI
 
 ## Authentication
 
-- `AuthService` in the mock layer always rejects with `BackendNotConnectedError`; the auth screens validate input and then say sign-in is not connected.
+- `AuthService` uses mobile OTP. Preview mode accepts `123456`. Live mode calls `/auth/otp/send` and `/auth/otp/verify`, which send and check the code through Comnexa on the server.
 - Call `setAuthTokenProvider()` (in `http-client.ts`) once the backend issues sessions, so every request carries the token.
 - Role switching (`src/app/app-state.tsx`, the role switcher and `/preview`) is a development preview. Replace it with the signed-in user's real role and enforce permissions on the server.
 
@@ -53,7 +53,7 @@ Actions that do change demo data (save job, apply, like, comment, withdraw, revi
 - AI replies (`AgentService`), assessment scoring, interview feedback and career diagnosis.
 - File uploads (resume, task proof): the UI only keeps file names.
 - CV consent enforcement: consultancies must never receive a CV without consent.
-- Ads: web shows labelled placeholders (`src/components/advertising/ad-slot.tsx`, with `data-ad-slot` ids). AdMob runs in the native Android app.
+- Ads: web shows labelled placeholders (`src/components/advertising/ad-slot.tsx`, with `data-ad-slot` ids). AdMob runs in the native Android app. Unit IDs are in `src/constants/ads.ts`. App-close ads are not used.
 
 ## Technology notes
 

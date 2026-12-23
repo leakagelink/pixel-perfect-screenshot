@@ -151,6 +151,7 @@
   }
   html {
     scroll-behavior: smooth;
+    -webkit-tap-highlight-color: transparent;
   }
   body {
     background-color: var(--color-background);
@@ -158,6 +159,12 @@
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
     overflow-x: hidden;
+    min-height: 100dvh;
+  }
+  button,
+  a,
+  [role="button"] {
+    touch-action: manipulation;
   }
   h1,
   h2,
@@ -199,5 +206,17 @@
   scrollbar-width: none;
   &::-webkit-scrollbar {
     display: none;
+  }
+}
+@utility app-pad {
+  padding-bottom: calc(5.25rem + env(safe-area-inset-bottom));
+}
+@utility tap-card {
+  transition:
+    transform 160ms ease,
+    box-shadow 160ms ease,
+    border-color 160ms ease;
+  &:active {
+    transform: scale(0.985);
   }
 }

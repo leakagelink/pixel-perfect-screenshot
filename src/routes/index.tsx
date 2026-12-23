@@ -6,9 +6,9 @@ import { HomePage } from "@/features/public/home-page";
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: `${BRAND.name} — Jobs, career tools and gigs for India` },
+      { title: BRAND.fullName },
       { name: "description", content: BRAND.description },
-      { property: "og:title", content: `${BRAND.name} — Jobs, career tools and gigs for India` },
+      { property: "og:title", content: BRAND.fullName },
       { property: "og:description", content: BRAND.description },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },

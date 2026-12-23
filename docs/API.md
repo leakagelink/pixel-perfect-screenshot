@@ -1,0 +1,21 @@
+# API
+
+Base path: `/api/v1`. Interactive docs: `/api/docs`.
+
+## Auth
+
+| Method | Path | Notes |
+| --- | --- | --- |
+| POST | `/auth/otp/send` | Sends a Comnexa OTP to a 10-digit Indian mobile for login or signup |
+| POST | `/auth/otp/verify` | Checks the OTP and returns a session |
+| POST | `/auth/refresh` | Rotates the refresh token |
+| POST | `/auth/google` | Requires `GOOGLE_CLIENT_ID` |
+| GET | `/auth/me` | Current user |
+| GET | `/admin/integrations/comnexa` | Masked Comnexa settings for admins |
+| PUT | `/admin/integrations/comnexa` | Updates Comnexa API key, channel, base URL and enabled flag |
+
+## Frontend contracts
+
+The existing service methods map to the paths in `src/services/api/endpoints.ts`. Additional authenticated routes include `/me/profile`, `/me/onboarding`, `/me/resume`, `/employer/jobs`, `/subscriptions/confirm` and `/payments/razorpay/webhook`.
+
+Errors use `{ statusCode, message }`. Protected routes require `Authorization: Bearer <accessToken>`.

@@ -2,7 +2,7 @@
 
 | Workflow | Where | Notes for the backend |
 | --- | --- | --- |
-| Sign up → verify email → verify phone (OTP) → choose role → onboarding (9 steps) | `/auth/*`, `/onboarding` | Forms validate with Zod. Step rules: `src/features/onboarding/onboarding-rules.ts`. Nothing is saved. |
+| Sign up or log in with mobile OTP → choose role → onboarding (9 steps) | `/auth/*`, `/onboarding` | Email and password screens are removed. OTP is sent through Comnexa. Preview mode accepts `123456`. |
 | Search jobs → job details → apply / save / report | `/jobs`, `/jobs/:id` | Filters live in the URL. Apply and save update demo data. Application status tracker reads `Application.status`. |
 | AI Job Agent chat | `/candidate/agent` | Replies are scripted in the mock `AgentService`. |
 | Apply For Me | `/candidate/apply-for-me` | Recommend → review → explicit approval checkbox → record. Never submit without approval. |

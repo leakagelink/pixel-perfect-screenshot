@@ -1,9 +1,10 @@
 /** Single place to rename the product. */
 export const BRAND = {
-  name: "KaamSetu",
-  tagline: "India's employment, career and gig ecosystem",
+  name: "NearKaam",
+  fullName: "NearKaam: Jobs Near You",
+  tagline: "Jobs Near You",
   description:
-    "Discover jobs, connect with employers, grow your skills and earn through gigs and microtasks — all in one place.",
+    "Find jobs near you, connect with employers, grow your skills and earn through gigs and microtasks — all in one place.",
   supportEmail: "support@example.com",
 } as const;
 

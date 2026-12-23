@@ -9,8 +9,10 @@
 | `src/components/forms` | `TextField`, `TextAreaField` (React Hook Form friendly, with error text) |
 | `src/components/modals` | `ConfirmDialog` |
 | `src/components/layout` | `PublicLayout`, `PublicPage`, `PortalLayout`, `AuthLayout` |
-| `src/components/navigation` | `RoleSwitcher`, `ThemeToggle` |
+| `src/components/navigation` | `RoleSwitcher`, `ThemeToggle`, `AppTabBar` (phone bottom tabs) |
 | `src/components/advertising` | `AdSlot` (banner, native, interstitial placeholders), `RewardedAdCard` |
+
+AdMob unit IDs live in `src/constants/ads.ts`. Native ads appear in job, gig and community lists. Interstitials are reserved for after a successful application, never on app close.
 
 Shared feature pieces: `JobSearch`, `GigSearch`, `ApplicationTracker`, `ReportDialog`, `ResumeSheet`, `MapPlaceholder` (replaceable with a real map provider), `CandidateManagementPage`, `ScheduleInterviewDialog`, `PlanComparison`, `AdminSectionPage` (generic admin table + detail drawer).
 

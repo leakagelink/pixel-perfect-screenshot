@@ -1,37 +1,52 @@
-# KaamSetu — employment, career and gig ecosystem (frontend)
+# KaamSetu — employment, career and gig ecosystem
 
-A complete frontend for a multi-role Indian employment platform: public website, sign-in screens, and workspaces for job seekers, employers, recruitment consultancies, task publishers and administrators. It runs entirely on demo data; the backend is built separately.
+KaamSetu keeps the existing Lovable frontend and adds a NestJS + PostgreSQL API in `backend/`.
 
-## Run
+## Frontend preview
 
 ```bash
 bun install
 bun run dev        # http://localhost:8080
-bunx vitest run    # business-rule tests
 ```
 
-## Handover documents
+By default the UI still uses mock services (`VITE_USE_MOCKS=true`).
 
-- `docs/API_INTEGRATION_GUIDE.md` — how to replace mock services with real API calls
-- `docs/API_ENDPOINTS.md` — endpoints the frontend expects
-- `docs/ROUTES.md` — every URL and its route file
-- `docs/MOCK_DATA.md` — demo data and its structures
-- `docs/COMPONENTS.md` — component inventory and conventions
-- `docs/ROLE_NAVIGATION.md` — menus per role
-- `docs/WORKFLOWS.md` — key user flows
+## Full stack (local)
 
-## Folder structure
+1. Install PostgreSQL and create database `kaamsetu`.
+2. Copy `backend/.env.example` to `backend/.env` and set secrets.
+3. Start the API:
 
-```text
-src/
-  app/          preview state (role, plan, theme)
-  components/   ui, common, cards, charts, forms, modals, layout, navigation, advertising
-  features/     one folder per module (jobs, gigs, ai-career, wallet, admin, …)
-  routes/       one thin file per URL
-  services/     api (contracts, endpoints, HTTP client) and mock (demo data)
-  hooks/        queries, actions, saved jobs, pagination
-  types/        data models
-  constants/    brand, plans, navigation, roles, catalog, content
-  utils/        formatting, filters, status colours, pipeline maths
-  config/       environment
+```bash
+cd backend
+npm install
+npx prisma migrate dev
+npx prisma db seed
+npm run start:dev    # http://localhost:3001/api/v1
 ```
+
+4. Point the frontend at the API:
+
+```bash
+# .env
+VITE_API_BASE_URL=http://localhost:3001/api/v1
+VITE_USE_MOCKS=false
+```
+
+Swagger: `http://localhost:3001/api/docs`
+
+## MilesWeb
+
+See `docs/DEPLOYMENT.md`. Production hosts are `https://nearkaam.online` and `https://api.nearkaam.online`.
+
+## Documents
+
+- `docs/ARCHITECTURE.md`
+- `docs/DATABASE.md`
+- `docs/API.md`
+- `docs/DEPLOYMENT.md`
+- `docs/INTEGRATIONS.md`
+- `docs/SECURITY.md`
+- `docs/IMPLEMENTATION_STATUS.md`
+- `docs/API_INTEGRATION_GUIDE.md`
+- `docs/ROUTES.md`

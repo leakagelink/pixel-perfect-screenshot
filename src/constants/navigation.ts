@@ -1,8 +1,45 @@
 import {
-  Activity, BadgeIndianRupee, BarChart3, Bell, Bookmark, Bot, Briefcase, Building2, CalendarClock, ClipboardCheck,
-  ClipboardList, Compass, CreditCard, FileBadge, FileText, Flag, Gauge, GitBranch, Handshake, IdCard, LayoutDashboard,
-  LifeBuoy, ListChecks, Megaphone, MessagesSquare, PlusCircle, Radar, Receipt, ScrollText, Search, Send, Settings,
-  ShieldAlert, Sparkles, Star, Users, UsersRound, Wallet, Wrench, Zap, type LucideIcon,
+  Activity,
+  BadgeIndianRupee,
+  BarChart3,
+  Bell,
+  Bookmark,
+  Bot,
+  Briefcase,
+  Building2,
+  CalendarClock,
+  ClipboardCheck,
+  ClipboardList,
+  Compass,
+  CreditCard,
+  FileBadge,
+  FileText,
+  Flag,
+  Gauge,
+  GitBranch,
+  Handshake,
+  IdCard,
+  LayoutDashboard,
+  LifeBuoy,
+  ListChecks,
+  Megaphone,
+  MessagesSquare,
+  PlusCircle,
+  Radar,
+  Receipt,
+  ScrollText,
+  Search,
+  Send,
+  Settings,
+  ShieldAlert,
+  Sparkles,
+  Star,
+  Users,
+  UsersRound,
+  Wallet,
+  Wrench,
+  Zap,
+  type LucideIcon,
 } from "lucide-react";
 import type { Role } from "@/types";
 import type { AppPath } from "@/types/routes";
@@ -110,42 +147,65 @@ const ADMIN: NavGroup[] = [
   { label: null, items: [item("Overview", "/admin", LayoutDashboard)] },
   {
     label: "People",
-    items: [item("Candidates", "/admin/candidates", Users), item("Employers", "/admin/employers", Building2), item("Consultancies", "/admin/consultancies", Briefcase)],
+    items: [
+      item("Candidates", "/admin/candidates", Users),
+      item("Employers", "/admin/employers", Building2),
+      item("Consultancies", "/admin/consultancies", Briefcase),
+    ],
   },
   {
     label: "Hiring",
     items: [
-      item("Jobs", "/admin/jobs", Search), item("Applications", "/admin/applications", ClipboardCheck),
-      item("Opportunities", "/admin/opportunities", Handshake), item("Referrals", "/admin/referrals", UsersRound),
+      item("Jobs", "/admin/jobs", Search),
+      item("Applications", "/admin/applications", ClipboardCheck),
+      item("Opportunities", "/admin/opportunities", Handshake),
+      item("Referrals", "/admin/referrals", UsersRound),
     ],
   },
   {
     label: "Gig marketplace",
-    items: [item("Gigs", "/admin/gigs", Zap), item("Microtasks", "/admin/microtasks", ListChecks), item("Task Submissions", "/admin/task-submissions", ClipboardList)],
+    items: [
+      item("Gigs", "/admin/gigs", Zap),
+      item("Microtasks", "/admin/microtasks", ListChecks),
+      item("Task Submissions", "/admin/task-submissions", ClipboardList),
+    ],
   },
   {
     label: "Money",
     items: [
-      item("Wallet", "/admin/wallet", Wallet), item("Payouts", "/admin/payouts", BadgeIndianRupee),
-      item("Memberships", "/admin/memberships", Star), item("Payments", "/admin/payments", CreditCard),
+      item("Wallet", "/admin/wallet", Wallet),
+      item("Payouts", "/admin/payouts", BadgeIndianRupee),
+      item("Memberships", "/admin/memberships", Star),
+      item("Payments", "/admin/payments", CreditCard),
     ],
   },
   {
     label: "Career services",
-    items: [item("CV Distribution", "/admin/cv-distribution", Send), item("Recruiter Outreach", "/admin/recruiter-outreach", Compass)],
+    items: [
+      item("CV Distribution", "/admin/cv-distribution", Send),
+      item("Recruiter Outreach", "/admin/recruiter-outreach", Compass),
+    ],
   },
   {
     label: "Operations",
     items: [
-      item("Community", "/admin/community", MessagesSquare), item("Reports", "/admin/reports", Flag), item("Support", "/admin/support", LifeBuoy),
-      item("Notifications", "/admin/notifications", Bell), item("Ad Management", "/admin/ads", Megaphone), item("AI Management", "/admin/ai", Sparkles),
-      item("Analytics", "/admin/analytics", BarChart3), item("Settings", "/admin/settings", Settings),
+      item("Community", "/admin/community", MessagesSquare),
+      item("Reports", "/admin/reports", Flag),
+      item("Support", "/admin/support", LifeBuoy),
+      item("Notifications", "/admin/notifications", Bell),
+      item("Ad Management", "/admin/ads", Megaphone),
+      item("AI Management", "/admin/ai", Sparkles),
+      item("Analytics", "/admin/analytics", BarChart3),
+      item("Settings", "/admin/settings", Settings),
     ],
   },
   {
     label: "Super administrator",
     onlyFor: "superadmin",
-    items: [item("Admin Team", "/admin/admin-team", UsersRound), item("Audit Log", "/admin/audit-log", ScrollText)],
+    items: [
+      item("Admin Team", "/admin/admin-team", UsersRound),
+      item("Audit Log", "/admin/audit-log", ScrollText),
+    ],
   },
 ];
 
@@ -158,7 +218,8 @@ export const ROLE_NAV: Record<Role, NavGroup[]> = {
   superadmin: ADMIN,
 };
 
-export const navFor = (role: Role): NavGroup[] => ROLE_NAV[role].filter((group) => !group.onlyFor || group.onlyFor === role);
+export const navFor = (role: Role): NavGroup[] =>
+  ROLE_NAV[role].filter((group) => !group.onlyFor || group.onlyFor === role);
 
 /** Bottom tab bar on phones for job seekers. */
 export const CANDIDATE_TABS: NavItem[] = [
@@ -167,6 +228,47 @@ export const CANDIDATE_TABS: NavItem[] = [
   item("Gigs", "/candidate/gigs", Zap),
   item("Agent", "/candidate/agent", Bot),
 ];
+
+export const PUBLIC_TABS: NavItem[] = [
+  item("Home", "/", LayoutDashboard),
+  item("Jobs", "/jobs", Search),
+  item("Gigs", "/gigs", Zap),
+  item("Community", "/community", MessagesSquare),
+];
+
+export const PORTAL_TABS: Record<Role, NavItem[]> = {
+  candidate: CANDIDATE_TABS,
+  employer: [
+    item("Home", "/employer", LayoutDashboard),
+    item("Jobs", "/employer/jobs", Briefcase),
+    item("People", "/employer/candidates", Users),
+    item("Pipeline", "/employer/pipeline", GitBranch),
+  ],
+  consultancy: [
+    item("Home", "/consultancy", LayoutDashboard),
+    item("Roles", "/consultancy/requirements", ListChecks),
+    item("People", "/consultancy/candidates", Users),
+    item("Interviews", "/consultancy/interviews", CalendarClock),
+  ],
+  publisher: [
+    item("Home", "/publisher", LayoutDashboard),
+    item("Create", "/publisher/create", PlusCircle),
+    item("Tasks", "/publisher/tasks", ClipboardList),
+    item("Review", "/publisher/submissions", ClipboardCheck),
+  ],
+  admin: [
+    item("Home", "/admin", LayoutDashboard),
+    item("Jobs", "/admin/jobs", Search),
+    item("People", "/admin/candidates", Users),
+    item("Money", "/admin/payouts", BadgeIndianRupee),
+  ],
+  superadmin: [
+    item("Home", "/admin", LayoutDashboard),
+    item("Jobs", "/admin/jobs", Search),
+    item("People", "/admin/candidates", Users),
+    item("Money", "/admin/payouts", BadgeIndianRupee),
+  ],
+};
 
 export const PUBLIC_NAV: { label: string; to: AppPath }[] = [
   { label: "Find Jobs", to: "/jobs" },

@@ -35,13 +35,13 @@ Layout files `candidate.tsx`, `employer.tsx`, `consultancy.tsx`, `publisher.tsx`
 
 | URL | Screen | Route file |
 | --- | --- | --- |
-| `/auth/forgot-password` | Forgot Password | `src/routes/auth.forgot-password.tsx` |
-| `/auth/login` | Log In | `src/routes/auth.login.tsx` |
-| `/auth/reset-password` | Reset Password | `src/routes/auth.reset-password.tsx` |
+| `/auth/forgot-password` | Redirects to mobile login | `src/routes/auth.forgot-password.tsx` |
+| `/auth/login` | Mobile OTP log in | `src/routes/auth.login.tsx` |
+| `/auth/reset-password` | Redirects to mobile login | `src/routes/auth.reset-password.tsx` |
 | `/auth/role` | Choose Your Role | `src/routes/auth.role.tsx` |
-| `/auth/sign-up` | Sign Up | `src/routes/auth.sign-up.tsx` |
-| `/auth/verify-email` | Verify Email | `src/routes/auth.verify-email.tsx` |
-| `/auth/verify-phone` | Verify Phone | `src/routes/auth.verify-phone.tsx` |
+| `/auth/sign-up` | Mobile OTP sign up | `src/routes/auth.sign-up.tsx` |
+| `/auth/verify-email` | Redirects to mobile sign up | `src/routes/auth.verify-email.tsx` |
+| `/auth/verify-phone` | Verify mobile OTP | `src/routes/auth.verify-phone.tsx` |
 | `/onboarding` | Profile Setup | `src/routes/onboarding.tsx` |
 
 ## Job Seeker

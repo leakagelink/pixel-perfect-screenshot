@@ -20,6 +20,21 @@ dist-ssr
 .wrangler/
 .dev.vars
 
+# Backend
+backend/node_modules
+backend/dist
+backend/storage
+backend/.pgdata
+backend/.pgdata-local
+backend/.env
+backend/coverage
+backend/*.tsbuildinfo
+backend/tsconfig.build.tsbuildinfo
+
+# Local env files with secrets
+.env
+backend/.env
+
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json

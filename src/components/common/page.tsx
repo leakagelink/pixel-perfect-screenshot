@@ -3,24 +3,48 @@ import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
 import { DemoBadge } from "./badges";
 
-export function PageHeader({ title, description, actions, demo = true }: { title: string; description?: string; actions?: ReactNode; demo?: boolean }) {
+export function PageHeader({
+  title,
+  description,
+  actions,
+  demo = true,
+}: {
+  title: string;
+  description?: string;
+  actions?: ReactNode;
+  demo?: boolean;
+}) {
   return (
-    <header className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+    <header className="mb-5 flex flex-col gap-3 sm:mb-6 sm:flex-row sm:items-end sm:justify-between">
       <div className="min-w-0">
         <div className="flex flex-wrap items-center gap-2">
-          <h1 className="text-2xl font-bold text-foreground sm:text-3xl">{title}</h1>
+          <h1 className="text-[1.35rem] font-bold text-foreground sm:text-3xl">{title}</h1>
           {demo && <DemoBadge />}
         </div>
-        {description && <p className="mt-1.5 max-w-2xl text-sm text-muted-foreground">{description}</p>}
+        {description && (
+          <p className="mt-1.5 max-w-2xl text-sm text-muted-foreground">{description}</p>
+        )}
       </div>
       {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
     </header>
   );
 }
 
-export function Panel({ title, description, action, children, className }: { title?: string; description?: string; action?: ReactNode; children: ReactNode; className?: string }) {
+export function Panel({
+  title,
+  description,
+  action,
+  children,
+  className,
+}: {
+  title?: string;
+  description?: string;
+  action?: ReactNode;
+  children: ReactNode;
+  className?: string;
+}) {
   return (
-    <section className={cn("surface p-5", className)}>
+    <section className={cn("surface p-4 sm:p-5", className)}>
       {(title || action) && (
         <div className="mb-4 flex items-start justify-between gap-3">
           <div className="min-w-0">
@@ -35,16 +59,37 @@ export function Panel({ title, description, action, children, className }: { tit
   );
 }
 
-export function StatCard({ label, value, hint, icon: Icon, tone = "primary" }: { label: string; value: string | number; hint?: string | undefined; icon?: LucideIcon; tone?: "primary" | "teal" | "success" | "warning" }) {
-  const toneClass = { primary: "bg-primary/10 text-primary", teal: "bg-teal/15 text-teal-ink", success: "bg-success/12 text-success", warning: "bg-warning/15 text-warning" }[tone];
+export function StatCard({
+  label,
+  value,
+  hint,
+  icon: Icon,
+  tone = "primary",
+}: {
+  label: string;
+  value: string | number;
+  hint?: string | undefined;
+  icon?: LucideIcon;
+  tone?: "primary" | "teal" | "success" | "warning";
+}) {
+  const toneClass = {
+    primary: "bg-primary/10 text-primary",
+    teal: "bg-teal/15 text-teal-ink",
+    success: "bg-success/12 text-success",
+    warning: "bg-warning/15 text-warning",
+  }[tone];
   return (
     <div className="surface flex items-start justify-between gap-3 p-4">
       <div className="min-w-0">
         <p className="text-xs font-medium leading-tight text-muted-foreground">{label}</p>
-        <p className="mt-1 font-display text-2xl font-bold text-foreground">{value}</p>
+        <p className="mt-1 font-display text-xl font-bold text-foreground sm:text-2xl">{value}</p>
         {hint && <p className="mt-0.5 truncate text-xs text-muted-foreground">{hint}</p>}
       </div>
-      {Icon && <span className={cn("grid size-9 shrink-0 place-items-center rounded-xl", toneClass)}><Icon className="size-4" /></span>}
+      {Icon && (
+        <span className={cn("grid size-9 shrink-0 place-items-center rounded-xl", toneClass)}>
+          <Icon className="size-4" />
+        </span>
+      )}
     </div>
   );
 }
@@ -54,7 +99,17 @@ export function StatGrid({ children, className }: { children: ReactNode; classNa
 }
 
 export function InitialsAvatar({ initials, className }: { initials: string; className?: string }) {
-  return <span className={cn("grid size-11 shrink-0 place-items-center rounded-xl bg-accent font-display text-sm font-bold text-accent-foreground", className)} aria-hidden="true">{initials}</span>;
+  return (
+    <span
+      className={cn(
+        "grid size-11 shrink-0 place-items-center rounded-xl bg-accent font-display text-sm font-bold text-accent-foreground",
+        className,
+      )}
+      aria-hidden="true"
+    >
+      {initials}
+    </span>
+  );
 }
 
 export function DetailList({ items }: { items: [string, ReactNode][] }) {
