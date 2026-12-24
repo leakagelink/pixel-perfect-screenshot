@@ -292,5 +292,7 @@ export const PUBLIC_MORE: { label: string; to: AppPath }[] = [
 export const LEGAL_NAV: { label: string; to: AppPath }[] = [
   { label: "Privacy Policy", to: "/privacy" },
   { label: "Terms of Service", to: "/terms" },
+  { label: "Ads Policy", to: "/ads-policy" },
   { label: "Refund Policy", to: "/refund-policy" },
+  { label: "Delete account", to: "/delete-account" },
 ];

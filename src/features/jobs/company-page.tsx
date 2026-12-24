@@ -7,6 +7,7 @@ import { DetailList, InitialsAvatar, Panel } from "@/components/common/page";
 import { Async, EmptyState } from "@/components/common/states";
 import { PublicLayout } from "@/components/layout/public-layout";
 import { Button } from "@/components/ui/button";
+import { env } from "@/config/env";
 import { q } from "@/hooks/queries";
 import { useSavedJobs } from "@/hooks/use-saved-jobs";
 import { ReportDialog } from "@/features/safety/report-dialog";
@@ -33,7 +34,7 @@ export function CompanyPage({ companyId }: { companyId: string }) {
                   <div className="min-w-0">
                     <h1 className="text-2xl font-bold text-foreground sm:text-3xl">{company.name}</h1>
                     <p className="text-sm text-muted-foreground">{company.industry} · {company.city}</p>
-                    <div className="mt-3 flex flex-wrap gap-1.5"><VerifiedBadge verified={company.verified} label="Verified business" /><DemoBadge label="Sample company" /></div>
+                    <div className="mt-3 flex flex-wrap gap-1.5"><VerifiedBadge verified={company.verified} label="Verified business" />{env.useMocks && <DemoBadge label="Sample company" />}</div>
                   </div>
                 </div>
                 <p className="mt-5 text-sm leading-relaxed text-muted-foreground">{company.about}</p>

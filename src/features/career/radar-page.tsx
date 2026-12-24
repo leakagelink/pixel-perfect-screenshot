@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Slider } from "@/components/ui/slider";
 import { CITIES } from "@/constants/catalog";
+import { env } from "@/config/env";
 import { q } from "@/hooks/queries";
 import { cn } from "@/lib/utils";
 import { formatINR, formatSalaryRange } from "@/utils/format";
@@ -64,7 +65,7 @@ export function RadarPage() {
   return (
     <div className="space-y-6">
       <PageHeader title="Nearby Job Radar" description="Jobs, local gigs and employers around you, by distance." />
-      <IllustrativeNote>Distances and positions are sample values. Live location and a real map are added with the backend.</IllustrativeNote>
+      <IllustrativeNote>{env.useMocks ? "Distances and positions are sample values. Live location and a real map are added with the backend." : "This radar groups listings by city. The Android app does not use your device location."}</IllustrativeNote>
       <div className="surface grid gap-4 p-4 sm:grid-cols-[14rem_minmax(0,1fr)_auto] sm:items-end">
         <FilterSelect label="Location search" includeAll={false} value={city} options={CITIES} onChange={(v) => { setCity(v); setActiveId(null); }} />
         <div><Label className="mb-2 flex justify-between text-xs text-muted-foreground"><span>Distance</span><span>Within {radius} km</span></Label><Slider aria-label="Distance" min={5} max={50} step={5} value={[radius]} onValueChange={([v]) => setRadius(v ?? 25)} /></div>

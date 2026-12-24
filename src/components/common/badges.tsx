@@ -63,7 +63,7 @@ export function VerifiedBadge({
 /** Marks sample content so it is never mistaken for real data. */
 export function DemoBadge({ label = "Demo data" }: { label?: string }) {
   return (
-    <Pill tone="warning" className="max-sm:hidden">
+    <Pill tone="warning">
       <FlaskConical className="size-3.5" />
       {label}
     </Pill>
@@ -81,7 +81,7 @@ export function AdFreeBadge() {
 
 export function IllustrativeNote({ children }: { children?: ReactNode }) {
   return (
-    <p className="flex items-start gap-2 rounded-lg bg-warning/10 px-3 py-2 text-xs text-warning max-sm:hidden">
+    <p className="flex items-start gap-2 rounded-lg bg-warning/10 px-3 py-2 text-xs text-warning">
       <FlaskConical className="mt-0.5 size-3.5 shrink-0" />
       <span>{children ?? "Illustrative sample data for design preview — not real figures."}</span>
     </p>

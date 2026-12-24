@@ -9,12 +9,11 @@ import {
   ShieldCheck,
   Sparkles,
   UserCheck,
-  Wallet,
 } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import { GigCard } from "@/components/cards/gig-card";
 import { PlanCard } from "@/components/cards/plan-card";
-import { DemoBadge, IllustrativeNote, VerifiedBadge } from "@/components/common/badges";
+import { IllustrativeNote, VerifiedBadge } from "@/components/common/badges";
 import { InitialsAvatar } from "@/components/common/page";
 import { Async, LoadingCards } from "@/components/common/states";
 import { PublicLayout } from "@/components/layout/public-layout";
@@ -33,6 +32,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { env } from "@/config/env";
 import { BRAND } from "@/constants/brand";
 import { CITIES, JOB_CATEGORIES } from "@/constants/catalog";
 import { FAQS, HOW_IT_WORKS, SUCCESS_STORIES } from "@/constants/content";
@@ -178,8 +178,8 @@ export function HomePage() {
             <div className="mt-4 max-w-2xl sm:mt-8">
               <HeroSearch />
             </div>
-            <div className="mt-4 flex gap-2 overflow-x-auto pb-1 no-scrollbar sm:mt-7 sm:flex-wrap sm:gap-3 sm:overflow-visible">
-              <Button asChild size="lg" className="h-11 shrink-0 px-5 sm:h-12 sm:px-6">
+            <div className="mt-4 grid grid-cols-2 gap-2 sm:mt-7 sm:flex sm:flex-wrap sm:gap-3">
+              <Button asChild size="lg" className="h-11 w-full px-3 sm:h-12 sm:w-auto sm:px-6">
                 <Link to="/jobs">
                   Find jobs <ArrowRight />
                 </Link>
@@ -188,7 +188,7 @@ export function HomePage() {
                 asChild
                 size="lg"
                 variant="outline"
-                className="h-11 shrink-0 bg-card px-5 sm:h-12 sm:px-6"
+                className="h-11 w-full bg-card px-3 sm:h-12 sm:w-auto sm:px-6"
               >
                 <Link to="/gigs">Explore gigs</Link>
               </Button>
@@ -196,7 +196,7 @@ export function HomePage() {
                 asChild
                 size="lg"
                 variant="secondary"
-                className="h-11 shrink-0 px-5 sm:hidden"
+                className="col-span-2 h-11 w-full px-3 sm:hidden"
               >
                 <Link to="/auth/sign-up">Join free</Link>
               </Button>
@@ -204,41 +204,18 @@ export function HomePage() {
           </div>
           <div className="relative hidden lg:block" aria-hidden="true">
             <div className="glass rounded-3xl p-5">
-              <div className="flex items-center justify-between">
-                <p className="text-sm font-semibold text-foreground">Today for you</p>
-                <DemoBadge label="Sample" />
-              </div>
+              <p className="text-sm font-semibold text-foreground">On NearKaam you can</p>
               <div className="mt-4 space-y-3">
                 {[
-                  { t: "Senior Accountant", c: "Konkan Fintech · Mumbai", m: "92% match" },
-                  { t: "Data entry — quick batch", c: "Microtask · Online", m: "₹15 per task" },
-                  { t: "Interview practice", c: "HR round · 15 min", m: "Due today" },
+                  { t: "Search nearby jobs", c: "Filter by city, role and work type" },
+                  { t: "Take gigs and microtasks", c: "Earn after the publisher approves the work" },
+                  { t: "Prepare with career tools", c: "Resume, interviews and skill practice" },
                 ].map((row) => (
-                  <div
-                    key={row.t}
-                    className="flex items-center justify-between gap-3 rounded-2xl bg-card p-4 shadow-soft"
-                  >
-                    <div className="min-w-0">
-                      <p className="truncate text-sm font-semibold text-foreground">{row.t}</p>
-                      <p className="truncate text-xs text-muted-foreground">{row.c}</p>
-                    </div>
-                    <span className="shrink-0 rounded-full bg-accent px-2.5 py-1 text-xs font-medium text-accent-foreground">
-                      {row.m}
-                    </span>
+                  <div key={row.t} className="rounded-2xl bg-card p-4 shadow-soft">
+                    <p className="text-sm font-semibold text-foreground">{row.t}</p>
+                    <p className="mt-1 text-xs text-muted-foreground">{row.c}</p>
                   </div>
                 ))}
-              </div>
-              <div className="mt-4 grid grid-cols-2 gap-3">
-                <div className="rounded-2xl bg-navy p-4 text-navy-foreground">
-                  <Wallet className="size-5" />
-                  <p className="mt-3 text-xs opacity-70">Wallet (sample)</p>
-                  <p className="font-display text-xl font-bold">₹3,480</p>
-                </div>
-                <div className="rounded-2xl bg-card p-4 shadow-soft">
-                  <UserCheck className="size-5 text-success" />
-                  <p className="mt-3 text-xs text-muted-foreground">Profile strength (sample)</p>
-                  <p className="font-display text-xl font-bold text-foreground">78%</p>
-                </div>
               </div>
             </div>
           </div>
@@ -250,16 +227,16 @@ export function HomePage() {
           <SectionHeading eyebrow="Job categories" title="Start from what you're looking for" />
           <ul
             id="categories"
-            className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 sm:mx-0 sm:grid sm:grid-cols-3 sm:gap-3 sm:overflow-visible sm:px-0 lg:grid-cols-6"
+            className="grid grid-cols-2 gap-2 sm:grid-cols-3 sm:gap-3 lg:grid-cols-6"
           >
             {JOB_CATEGORIES.map((category) => (
-              <li key={category.label} className="shrink-0 sm:shrink">
+              <li key={category.label} className="min-w-0">
                 <Link
                   to="/jobs"
                   search={category.filter}
-                  className="surface tap-card flex h-full items-center justify-between gap-2 rounded-full px-4 py-2.5 text-sm font-semibold text-foreground transition-colors hover:border-primary hover:text-primary sm:rounded-xl sm:p-4"
+                  className="surface tap-card flex h-full min-h-11 items-center justify-between gap-2 rounded-xl px-3 py-2.5 text-sm font-semibold text-foreground transition-colors hover:border-primary hover:text-primary sm:p-4"
                 >
-                  {category.label}
+                  <span className="min-w-0 leading-snug">{category.label}</span>
                   <ArrowRight className="hidden size-4 shrink-0 opacity-50 sm:block" />
                 </Link>
               </li>
@@ -280,7 +257,7 @@ export function HomePage() {
           />
           <Async query={jobs} loading={<LoadingCards count={3} />}>
             {(all) => (
-              <div className="no-scrollbar -mx-4 flex gap-3 overflow-x-auto px-4 md:mx-0 md:grid md:grid-cols-3 md:gap-4 md:overflow-visible md:px-0">
+              <div className="no-scrollbar -mx-4 flex max-w-[100vw] gap-3 overflow-x-auto px-4 md:mx-0 md:grid md:max-w-none md:grid-cols-3 md:gap-4 md:overflow-visible md:px-0">
                 {[...all]
                   .filter((j) => j.distanceKm > 0)
                   .sort((a, b) => a.distanceKm - b.distanceKm)
@@ -301,7 +278,8 @@ export function HomePage() {
                       </div>
                       <p className="mt-4 flex items-center gap-1.5 text-sm text-muted-foreground">
                         <MapPin className="size-4" />
-                        {job.city} · {job.distanceKm} km away (sample)
+                        {job.city}
+                        {env.useMocks ? ` · ${job.distanceKm} km away (sample)` : ""}
                       </p>
                       <p className="mt-1 text-sm font-medium text-foreground">
                         {formatSalaryRange(job.salaryMin, job.salaryMax)}
@@ -326,7 +304,7 @@ export function HomePage() {
           />
           <Async query={gigs} loading={<LoadingCards count={3} />}>
             {(all) => (
-              <div className="no-scrollbar -mx-4 flex gap-3 overflow-x-auto px-4 md:mx-0 md:grid md:grid-cols-3 md:gap-4 md:overflow-visible md:px-0">
+              <div className="no-scrollbar -mx-4 flex max-w-[100vw] gap-3 overflow-x-auto px-4 md:mx-0 md:grid md:max-w-none md:grid-cols-3 md:gap-4 md:overflow-visible md:px-0">
                 {all
                   .filter((g) => g.popular)
                   .slice(0, 3)
@@ -402,11 +380,13 @@ export function HomePage() {
               </ul>
             )}
           </Async>
-          <div className="mt-4">
-            <IllustrativeNote>
-              Companies shown are fictional samples used to illustrate the employer network.
-            </IllustrativeNote>
-          </div>
+          {env.useMocks && (
+            <div className="mt-4">
+              <IllustrativeNote>
+                Companies shown are fictional samples used to illustrate the employer network.
+              </IllustrativeNote>
+            </div>
+          )}
         </section>
 
         <section>
@@ -434,28 +414,21 @@ export function HomePage() {
 
         <section>
           <SectionHeading
-            eyebrow="Candidate success stories"
-            title="What a good outcome looks like"
+            eyebrow="How people use NearKaam"
+            title="What you can do on the platform"
             action={
               <Button asChild variant="outline">
-                <Link to="/success-stories">More stories</Link>
+                <Link to="/success-stories">See more</Link>
               </Button>
             }
           />
           <div className="grid gap-4 md:grid-cols-3">
             {SUCCESS_STORIES.slice(0, 3).map((story) => (
-              <figure key={story.name} className="surface p-6">
-                <blockquote className="text-foreground">“{story.quote}”</blockquote>
-                <figcaption className="mt-4 text-sm text-muted-foreground">
-                  <span className="font-semibold text-foreground">{story.name}</span> · {story.role}
-                </figcaption>
-              </figure>
+              <article key={story.title} className="surface p-6">
+                <h3 className="text-base font-semibold text-foreground">{story.title}</h3>
+                <p className="mt-2 text-sm text-muted-foreground">{story.body}</p>
+              </article>
             ))}
-          </div>
-          <div className="mt-4">
-            <IllustrativeNote>
-              Illustrative stories written for this design preview — not real testimonials.
-            </IllustrativeNote>
           </div>
         </section>
 

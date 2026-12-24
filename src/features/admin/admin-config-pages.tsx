@@ -14,6 +14,7 @@ import { Label } from "@/components/ui/label";
 import { Slider } from "@/components/ui/slider";
 import { Switch } from "@/components/ui/switch";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { env } from "@/config/env";
 import { PLANS } from "@/constants/plans";
 import { q } from "@/hooks/queries";
 import { notifyBackendNeeded, useAction } from "@/hooks/use-action";
@@ -68,10 +69,12 @@ export function AdminMembershipsPage() {
         title="Memberships"
         description="Edit plans, prices, validity and features, and see who is subscribed."
       />
-      <IllustrativeNote>
-        Subscriber counts are samples. Edits apply to this screen only until the backend stores plan
-        configuration.
-      </IllustrativeNote>
+      {env.useMocks && (
+        <IllustrativeNote>
+          Subscriber counts are samples. Edits apply to this screen only until the backend stores plan
+          configuration.
+        </IllustrativeNote>
+      )}
       <section aria-label="Subscription overview">
         <StatGrid>
           {plans.map((p) => (
@@ -233,9 +236,11 @@ export function AdminCvDistributionPage() {
         title="CV Distribution"
         description="Campaigns that share paid members' CVs with target companies and consultancies."
       />
-      <IllustrativeNote>
-        Sample campaigns only. No CV has been distributed from this preview.
-      </IllustrativeNote>
+      {env.useMocks && (
+        <IllustrativeNote>
+          Sample campaigns only. No CV has been distributed from this preview.
+        </IllustrativeNote>
+      )}
       <Tabs defaultValue="campaigns">
         <TabsList className="no-scrollbar h-auto max-w-full justify-start overflow-x-auto">
           <TabsTrigger value="campaigns">Distribution campaigns</TabsTrigger>
@@ -528,10 +533,12 @@ export function AdminAiPage() {
         title="AI Management"
         description="Choose the AI provider and model, set usage limits and watch usage and cost."
       />
-      <IllustrativeNote>
-        Configuration interface only. No AI provider is connected, and usage and cost figures are
-        samples.
-      </IllustrativeNote>
+      {env.useMocks && (
+        <IllustrativeNote>
+          Configuration interface only. No AI provider is connected, and usage and cost figures are
+          samples.
+        </IllustrativeNote>
+      )}
       <div className="grid gap-6 lg:grid-cols-2">
         <Panel title="AI provider settings">
           <div className="grid gap-4 sm:grid-cols-2">
@@ -645,7 +652,7 @@ export function AdminAnalyticsPage() {
         title="Analytics"
         description="Growth, hiring outcomes, gig activity and revenue."
       />
-      <IllustrativeNote>Illustrative sample analytics, not live data.</IllustrativeNote>
+      {env.useMocks && <IllustrativeNote>Illustrative sample analytics, not live data.</IllustrativeNote>}
       <div className="grid gap-6 lg:grid-cols-2">
         <Panel title="Users and paid members">
           <Async query={growth} loading={<LoadingRows count={4} />}>

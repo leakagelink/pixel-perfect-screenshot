@@ -11,6 +11,7 @@ import { Input } from "@/components/ui/input";
 import { q } from "@/hooks/queries";
 import { useAction } from "@/hooks/use-action";
 import { cn } from "@/lib/utils";
+import { env } from "@/config/env";
 import { services } from "@/services";
 import type { AgentMessage, Job } from "@/types";
 import { formatSalaryRange } from "@/utils/format";
@@ -28,7 +29,7 @@ function Bubble({ message, jobs }: { message: AgentMessage; jobs: Job[] }) {
         {recommended.map((job) => (
           <Link key={job.id} to="/jobs/$jobId" params={{ jobId: job.id }} className="block rounded-xl border border-border bg-card p-3 text-sm hover:border-primary">
             <span className="font-medium text-foreground">{job.title}</span>
-            <span className="block text-xs text-muted-foreground">{job.company} · {job.city} · {formatSalaryRange(job.salaryMin, job.salaryMax)} · {job.matchScore}% match (sample)</span>
+            <span className="block text-xs text-muted-foreground">{job.company} · {job.city} · {formatSalaryRange(job.salaryMin, job.salaryMax)} · {job.matchScore}% match{env.useMocks ? " (sample)" : ""}</span>
           </Link>
         ))}
       </div>
@@ -98,14 +99,16 @@ export function AgentPage() {
               {(p) => <ul className="space-y-2 text-sm text-muted-foreground"><li><span className="font-medium text-foreground">{p.name}</span> · {p.city}</li><li>{p.headline}</li><li>Skills: {p.skills.join(", ")}</li></ul>}
             </Async>
           </Panel>
-          <Panel title="Job matching insights">
-            <ul className="space-y-2 text-sm text-muted-foreground">
-              <li>Strongest match: accounts and operations roles in your city.</li>
-              <li>Most requested skill you're missing: GST filing.</li>
-              <li>Roles asking for 2+ years lower your match score.</li>
-            </ul>
-            <div className="mt-3"><IllustrativeNote>Example insights, not a real assessment.</IllustrativeNote></div>
-          </Panel>
+          {env.useMocks && (
+            <Panel title="Job matching insights">
+              <ul className="space-y-2 text-sm text-muted-foreground">
+                <li>Strongest match: accounts and operations roles in your city.</li>
+                <li>Most requested skill you're missing: GST filing.</li>
+                <li>Roles asking for 2+ years lower your match score.</li>
+              </ul>
+              <div className="mt-3"><IllustrativeNote>Example insights, not a real assessment.</IllustrativeNote></div>
+            </Panel>
+          )}
           <Panel title="Daily career tasks" description={`${done.length} of ${DAILY_TASKS.length} done`}>
             <ul className="space-y-2.5">
               {DAILY_TASKS.map((task) => (

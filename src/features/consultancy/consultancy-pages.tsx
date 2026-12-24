@@ -11,14 +11,15 @@ import { Timeline } from "@/components/common/timeline";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { Textarea } from "@/components/ui/textarea";
-import { DEMO_TODAY } from "@/constants/brand";
+import { env } from "@/config/env";
+import { BRAND, DEMO_TODAY } from "@/constants/brand";
 import { RecentApplicantsPanel } from "@/features/recruitment/pipeline-pages";
 import { q } from "@/hooks/queries";
 import { notifyBackendNeeded } from "@/hooks/use-action";
 import type { Job, TimelineEntry } from "@/types";
 import { formatDate, formatLPA, formatSalaryRange } from "@/utils/format";
 
-const requirementStatus = (job: Job): string => (job.openings > 4 ? "Active" : job.openings > 2 ? "In progress" : "Closed");
+const requirementStatus = (job: Job): string => (job.openings > 0 ? "Open" : "Closed");
 
 export function ConsultancyOverviewPage() {
   const jobs = useQuery(q.jobs());
@@ -28,7 +29,7 @@ export function ConsultancyOverviewPage() {
   return (
     <div className="space-y-6">
       <PageHeader title="Consultancy Overview" description="Client requirements, candidates and placements at a glance." />
-      <IllustrativeNote />
+      {env.useMocks && <IllustrativeNote />}
       <StatGrid>
         <StatCard label="Open requirements" value={jobs.data?.filter((j) => requirementStatus(j) !== "Closed").length ?? "–"} icon={ListChecks} />
         <StatCard label="Candidates in database" value={all.length} icon={Users} tone="teal" />
@@ -61,8 +62,12 @@ export function ConsultancyProfilePage() {
     <div className="space-y-6">
       <PageHeader title="Consultancy Profile" description="Your public profile and verification status." />
       <div className="grid gap-6 lg:grid-cols-2">
-        <Panel title="TalentBridge Consultants (sample)" action={<VerifiedBadge verified={false} />}>
-          <DetailList items={[["Specialisation", "Finance, sales and support hiring"], ["Head office", "Indore"], ["Recruiters", "8"], ["Operating since", "2014"], ["Cities served", "Indore, Bhopal, Pune, Mumbai"], ["Contact", "Placeholder contact"]]} />
+        <Panel title={env.useMocks ? "TalentBridge Consultants (sample)" : "Consultancy profile"} action={<VerifiedBadge verified={false} />}>
+          {env.useMocks ? (
+            <DetailList items={[["Specialisation", "Finance, sales and support hiring"], ["Head office", "Indore"], ["Recruiters", "8"], ["Operating since", "2014"], ["Cities served", "Indore, Bhopal, Pune, Mumbai"], ["Contact", "Placeholder contact"]]} />
+          ) : (
+            <p className="text-sm text-muted-foreground">Your consultancy details appear here after the profile is saved. Email {BRAND.supportEmail} if you need help updating them.</p>
+          )}
           <Button variant="outline" className="mt-5" onClick={() => notifyBackendNeeded("Editing the consultancy profile")}>Edit profile</Button>
         </Panel>
         <Panel title="Verification" description={`${done} of ${VERIFICATION.length} steps complete`}>
@@ -128,7 +133,7 @@ export function PlacementsPage() {
           return placed.length === 0 ? <EmptyState icon={FileBadge} title="No placements yet" /> : (
             <ul className="grid gap-4 md:grid-cols-2">
               {placed.map((c, i) => {
-                const reached = c.stage === "Hired" ? 3 : i % 3;
+                const reached = c.stage === "Hired" ? 3 : 0;
                 return (
                   <li key={c.id} className="surface p-5">
                     <div className="flex items-start justify-between gap-3"><div className="min-w-0"><p className="truncate font-semibold text-foreground">{c.name}</p><p className="truncate text-sm text-muted-foreground">{c.appliedFor} · {formatLPA(c.expectedSalary)}</p></div><StatusBadge status={c.stage} /></div>
@@ -163,7 +168,7 @@ export function ActivityPage() {
     <div className="space-y-5">
       <PageHeader title="Notes & Activity" description="Recruiter notes and the activity trail for your candidates." />
       <div className="grid gap-6 lg:grid-cols-2">
-        <Panel title="Recruiter notes" description="Notes are kept only in this preview.">
+        <Panel title="Recruiter notes" description={env.useMocks ? "Notes are kept only in this preview." : "Notes stay on this device until consultancy notes are saved on the server."}>
           <form className="space-y-3" onSubmit={add}>
             <FilterSelect label="Candidate" includeAll={false} value={candidate} options={names} onChange={setCandidate} />
             <Textarea aria-label="Note" rows={3} placeholder="Write a note (at least 5 characters)" value={note} onChange={(e) => setNote(e.target.value)} />

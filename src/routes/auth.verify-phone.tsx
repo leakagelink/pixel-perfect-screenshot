@@ -7,6 +7,7 @@ const searchSchema = z.object({
   phone: z.union([z.string(), z.number()]).optional().transform((value) => (value == null ? "" : String(value))),
   intent: z.enum(["login", "signup"]).optional().default("login"),
   name: z.string().optional(),
+  redirect: z.string().optional(),
 });
 
 export const Route = createFileRoute("/auth/verify-phone")({
@@ -16,6 +17,13 @@ export const Route = createFileRoute("/auth/verify-phone")({
 });
 
 function RoutePage() {
-  const { phone, intent, name } = Route.useSearch();
-  return <VerifyPhonePage phone={phone} intent={intent} {...(name ? { name } : {})} />;
+  const { phone, intent, name, redirect } = Route.useSearch();
+  return (
+    <VerifyPhonePage
+      phone={phone}
+      intent={intent}
+      {...(name ? { name } : {})}
+      {...(redirect ? { redirect } : {})}
+    />
+  );
 }

@@ -199,7 +199,7 @@ export function JobSearch({ search, onSearchChange }: JobSearchProps) {
       </div>
 
       <div
-        className="no-scrollbar -mx-4 mt-4 flex gap-2 overflow-x-auto px-4 sm:mx-0 sm:flex-wrap sm:px-0"
+        className="mt-4 flex flex-wrap gap-2"
         role="group"
         aria-label="Job categories"
       >
@@ -214,7 +214,7 @@ export function JobSearch({ search, onSearchChange }: JobSearchProps) {
               size="sm"
               variant={active ? "default" : "outline"}
               aria-pressed={active}
-              className="shrink-0 rounded-full"
+              className="rounded-full"
               onClick={() => update(active ? cleared : category.filter)}
             >
               {category.label}

@@ -14,6 +14,8 @@ import { MeterBar } from "@/components/common/progress-ring";
 import { Async, LoadingRows } from "@/components/common/states";
 import { TextAreaField, TextField } from "@/components/forms/fields";
 import { Button } from "@/components/ui/button";
+import { env } from "@/config/env";
+import { BRAND } from "@/constants/brand";
 import { CITIES, EDUCATION_LEVELS } from "@/constants/catalog";
 import { RecentApplicantsPanel } from "@/features/recruitment/pipeline-pages";
 import { q } from "@/hooks/queries";
@@ -34,7 +36,7 @@ export function EmployerOverviewPage() {
   return (
     <div className="space-y-6">
       <PageHeader title="Employer Overview" description="Your open roles, applicants and hiring progress." actions={<Button asChild><Link to="/employer/post-job">Post a job</Link></Button>} />
-      <IllustrativeNote />
+      {env.useMocks && <IllustrativeNote />}
       <StatGrid className="lg:grid-cols-3 xl:grid-cols-6">
         <StatCard label="Active vacancies" value={jobs.data?.filter((j) => j.companyId === EMPLOYER_COMPANY_ID).length ?? "–"} icon={Briefcase} />
         <StatCard label="Total applications" value={all.length} icon={ClipboardCheck} tone="teal" />
@@ -44,7 +46,7 @@ export function EmployerOverviewPage() {
         <StatCard label="Hires" value={stageCount(all, "Hired")} icon={UserCheck} tone="teal" />
       </StatGrid>
       <div className="grid gap-6 xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
-        <Panel title="Applications and shortlists" description="Per week (sample)"><TrendChart data={WEEKS} label="Applications" secondaryLabel="Shortlisted" /></Panel>
+        {env.useMocks ? <Panel title="Applications and shortlists" description="Per week (sample)"><TrendChart data={WEEKS} label="Applications" secondaryLabel="Shortlisted" /></Panel> : <Panel title="Applications and shortlists" description="Open a job to review applicants."><p className="text-sm text-muted-foreground">Weekly hiring charts appear here after applications are recorded.</p></Panel>}
         <RecentApplicantsPanel />
       </div>
     </div>
@@ -162,7 +164,7 @@ export function PostJobPage() {
                 <div className="mt-4"><DetailList items={[["Salary", formatSalaryRange(Number(values.salaryMin), Number(values.salaryMax))], ["Openings", String(values.openings)], ["Qualification", values.education], ["Experience", `${String(values.experience)}+ yrs`], ["Skills", values.skills]]} /></div>
                 <p className="mt-4 text-sm text-muted-foreground">{values.description}</p>
               </div>
-              <IllustrativeNote>Publishing needs the backend. The listing is not saved in this preview.</IllustrativeNote>
+              {env.useMocks ? <IllustrativeNote>Publishing needs the backend. The listing is not saved in this preview.</IllustrativeNote> : <p className="text-sm text-muted-foreground">Publishing a job from this form is not available yet. Email {BRAND.supportEmail} if you need a listing added.</p>}
             </div>
           )}
         </form>
@@ -225,6 +227,19 @@ const EMPLOYER_INVOICES = [
 ];
 
 export function BillingPage() {
+  if (!env.useMocks) {
+    return (
+      <div className="space-y-6">
+        <PageHeader title="Billing" description="Hiring credits, gig budget and invoices." />
+        <Panel title="Employer billing">
+          <p className="text-sm text-muted-foreground">
+            Employer billing is not available in the app yet. Candidate memberships are purchased
+            separately with Google Play. Email {BRAND.supportEmail} for employer billing questions.
+          </p>
+        </Panel>
+      </div>
+    );
+  }
   return (
     <div className="space-y-6">
       <PageHeader title="Billing" description="Hiring credits, gig budget and invoices." />
@@ -252,9 +267,9 @@ export function EmployerAnalyticsPage() {
   return (
     <div className="space-y-6">
       <PageHeader title="Analytics" description="How your hiring is performing." />
-      <IllustrativeNote />
+      {env.useMocks && <IllustrativeNote />}
       <div className="grid gap-6 lg:grid-cols-2">
-        <Panel title="Applications per week"><BarsChart data={WEEKS} label="Applications" secondaryLabel="Shortlisted" /></Panel>
+        {env.useMocks ? <Panel title="Applications per week"><BarsChart data={WEEKS} label="Applications" secondaryLabel="Shortlisted" /></Panel> : <Panel title="Applications per week"><p className="text-sm text-muted-foreground">Weekly application charts appear after candidates apply.</p></Panel>}
         <Panel title="Candidates by stage">
           <Async query={candidates} loading={<LoadingRows count={4} />}>{(all) => <DonutChart data={(["New", "Screening", "Shortlisted", "Interview", "Offer", "Hired", "Rejected"] as const).map((s) => ({ label: s, value: stageCount(all, s) })).filter((p) => p.value > 0)} />}</Async>
         </Panel>

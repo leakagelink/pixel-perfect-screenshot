@@ -5,7 +5,7 @@ import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { useAppState } from "@/app/app-state";
 import { PlanCard } from "@/components/cards/plan-card";
-import { AdFreeBadge, IllustrativeNote, Pill } from "@/components/common/badges";
+import { AdFreeBadge, Pill } from "@/components/common/badges";
 import { Panel } from "@/components/common/page";
 import { TextAreaField, TextField } from "@/components/forms/fields";
 import { PublicPage } from "@/components/layout/public-layout";
@@ -24,11 +24,11 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { ADMOB } from "@/constants/ads";
 import { BRAND } from "@/constants/brand";
 import { BLOG_POSTS, CAREER_TOOLS, FAQS, HOW_IT_WORKS, SUCCESS_STORIES } from "@/constants/content";
 import { PLANS } from "@/constants/plans";
 import { ROLES } from "@/constants/roles";
-import { notifyBackendNeeded } from "@/hooks/use-action";
 
 function FeatureGrid({ items }: { items: { title: string; body: string }[] }) {
   return (
@@ -50,7 +50,7 @@ function CtaBand({
 }: {
   title: string;
   primary: string;
-  to: "/auth/sign-up" | "/preview" | "/contact";
+  to: "/auth/sign-up" | "/auth/login" | "/contact";
 }) {
   return (
     <section className="mt-12 flex flex-col items-start justify-between gap-4 rounded-3xl bg-navy p-8 text-navy-foreground sm:flex-row sm:items-center">
@@ -100,11 +100,7 @@ export function AboutPage() {
           },
         ]}
       />
-      <CtaBand
-        title="See every dashboard in the preview"
-        primary="Preview dashboards"
-        to="/preview"
-      />
+      <CtaBand title="Create your NearKaam account" primary="Sign up" to="/auth/sign-up" />
     </PublicPage>
   );
 }
@@ -118,8 +114,8 @@ export function HowItWorksPage() {
     >
       <ol className="space-y-4">
         {HOW_IT_WORKS.map((step, i) => (
-          <li key={step.title} className="surface grid grid-cols-[auto_minmax(0,1fr)] gap-5 p-6">
-            <span className="font-display text-4xl font-extrabold text-brand">
+          <li key={step.title} className="surface grid grid-cols-[auto_minmax(0,1fr)] gap-3 p-4 sm:gap-5 sm:p-6">
+            <span className="font-display text-3xl font-extrabold text-brand sm:text-4xl">
               {String(i + 1).padStart(2, "0")}
             </span>
             <div>
@@ -143,9 +139,9 @@ export function CareerToolsPublicPage() {
     >
       <FeatureGrid items={CAREER_TOOLS} />
       <CtaBand
-        title="Try the tools in the job seeker dashboard"
-        primary="Preview dashboards"
-        to="/preview"
+        title="Use these tools after you sign in"
+        primary="Log in"
+        to="/auth/login"
       />
     </PublicPage>
   );
@@ -183,7 +179,7 @@ export function EmployersPage() {
           },
         ]}
       />
-      <CtaBand title="See the employer workspace" primary="Preview dashboards" to="/preview" />
+      <CtaBand title="Create an employer account" primary="Sign up" to="/auth/sign-up" />
     </PublicPage>
   );
 }
@@ -220,7 +216,7 @@ export function PartnersPage() {
           },
         ]}
       />
-      <CtaBand title="See the consultancy workspace" primary="Preview dashboards" to="/preview" />
+      <CtaBand title="Create a consultancy account" primary="Sign up" to="/auth/sign-up" />
     </PublicPage>
   );
 }
@@ -228,21 +224,17 @@ export function PartnersPage() {
 const COMPARISON: [string, boolean[]][] = [
   ["Job search, profile and resume", [true, true, true, true]],
   ["Community access", [true, true, true, true]],
+  ["Career tools, assessments and interview practice", [true, true, true, true]],
   ["Ad-free experience", [false, true, true, true]],
-  ["AI resume optimization", [false, true, true, true]],
-  ["Advanced job matching and job alerts", [false, true, true, true]],
-  ["Recruiter outreach and CV distribution", [false, true, true, true]],
-  ["Human CV review", [false, false, true, true]],
-  ["Interview preparation and skill gap analysis", [false, false, true, true]],
-  ["Application assistance and progress reports", [false, false, true, true]],
-  ["Dedicated, human-assisted career support", [false, false, false, true]],
-  ["Targeted employer outreach", [false, false, false, true]],
-  ["Interview scheduling assistance and weekly reports", [false, false, false, true]],
+  ["Higher daily AI career-agent usage", [false, true, true, true]],
+  ["CV distribution with your consent", [false, true, true, true]],
+  ["Career diagnosis and salary comparison", [true, true, true, true]],
+  ["Highest daily AI career-agent usage", [false, false, false, true]],
 ];
 
 export function PlanComparison() {
   return (
-    <div className="surface overflow-x-auto">
+    <div className="surface max-w-full overflow-x-auto">
       <Table>
         <TableHeader>
           <TableRow>
@@ -298,8 +290,8 @@ export function PricingPage() {
                 className="w-full"
                 variant={plan.highlighted ? "default" : "outline"}
                 onClick={() => {
-                  setPlanId(plan.id);
-                  if (plan.price > 0) void navigate({ to: "/candidate/checkout" });
+                  if (plan.price === 0) setPlanId("free");
+                  else void navigate({ to: "/candidate/checkout", search: { plan: plan.id } });
                 }}
               >
                 {plan.id === planId
@@ -313,8 +305,8 @@ export function PricingPage() {
         ))}
       </div>
       <p className="mt-4 flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
-        <AdFreeBadge /> All paid plans remove ad placements. Prices are configurable and shown in
-        INR.
+        <AdFreeBadge /> All paid plans remove ads. Prices are shown in INR. In the Android app,
+        memberships are purchased with Google Play.
       </p>
       <h2 className="mb-4 mt-12 text-2xl font-bold text-foreground">Compare plans</h2>
       <PlanComparison />
@@ -325,23 +317,16 @@ export function PricingPage() {
 export function SuccessStoriesPage() {
   return (
     <PublicPage
-      eyebrow="Success Stories"
-      title="What a good outcome looks like"
-      lead="Examples of the journeys this platform is designed to support."
+      eyebrow="How people use NearKaam"
+      title="What you can do on the platform"
+      lead="These are product outcomes, not testimonials from named members."
     >
-      <div className="mb-6">
-        <IllustrativeNote>
-          Illustrative stories written for this design preview — not real testimonials.
-        </IllustrativeNote>
-      </div>
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
         {SUCCESS_STORIES.map((story) => (
-          <figure key={story.name} className="surface p-6">
-            <blockquote className="text-foreground">“{story.quote}”</blockquote>
-            <figcaption className="mt-4 text-sm text-muted-foreground">
-              <span className="font-semibold text-foreground">{story.name}</span> · {story.role}
-            </figcaption>
-          </figure>
+          <article key={story.title} className="surface p-6">
+            <h2 className="text-lg font-semibold text-foreground">{story.title}</h2>
+            <p className="mt-2 text-sm text-muted-foreground">{story.body}</p>
+          </article>
         ))}
       </div>
     </PublicPage>
@@ -371,7 +356,7 @@ export function CommunityPublicPage() {
           },
         ]}
       />
-      <CtaBand title="Open the community feed" primary="Preview dashboards" to="/preview" />
+      <CtaBand title="Join the community" primary="Sign up" to="/auth/sign-up" />
     </PublicPage>
   );
 }
@@ -402,7 +387,13 @@ export function ContactPage() {
           <form
             className="space-y-4"
             noValidate
-            onSubmit={handleSubmit(() => notifyBackendNeeded("Sending messages"))}
+            onSubmit={handleSubmit((values) => {
+              const subject = encodeURIComponent(`NearKaam support from ${values.name}`);
+              const body = encodeURIComponent(
+                `${values.message}\n\nFrom: ${values.name}\nEmail: ${values.email}`,
+              );
+              window.location.href = `mailto:${BRAND.supportEmail}?subject=${subject}&body=${body}`;
+            })}
           >
             <TextField
               label="Your name"
@@ -431,18 +422,14 @@ export function ContactPage() {
             <li className="flex gap-3">
               <Mail className="size-5 shrink-0 text-primary" />
               <span>
-                {BRAND.supportEmail}
-                <br />
-                <span className="text-xs">Placeholder address</span>
+                <a className="text-primary hover:underline" href={`mailto:${BRAND.supportEmail}`}>
+                  {BRAND.supportEmail}
+                </a>
               </span>
             </li>
             <li className="flex gap-3">
               <MapPin className="size-5 shrink-0 text-primary" />
-              <span>
-                Office address to be added
-                <br />
-                <span className="text-xs">Placeholder</span>
-              </span>
+              <span>NearKaam support is available by email. We reply to messages sent to {BRAND.supportEmail}.</span>
             </li>
           </ul>
         </Panel>
@@ -471,9 +458,9 @@ export function BlogPage() {
     <PublicPage
       eyebrow="Blog"
       title="Career advice and platform guides"
-      lead="Sample article cards — full articles will be published from the content system."
+      lead="Practical guides for resumes, interviews, gig work, referrals and job safety."
     >
-      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+      <div className="grid gap-4 md:grid-cols-2">
         {BLOG_POSTS.map((post) => (
           <article key={post.title} className="surface flex flex-col p-6">
             <div className="flex items-center gap-2">
@@ -481,14 +468,8 @@ export function BlogPage() {
               <span className="text-xs text-muted-foreground">{post.minutes} min read</span>
             </div>
             <h2 className="mt-3 text-lg font-semibold text-foreground">{post.title}</h2>
-            <p className="mt-2 flex-1 text-sm text-muted-foreground">{post.summary}</p>
-            <Button
-              variant="link"
-              className="mt-3 h-auto justify-start p-0"
-              onClick={() => notifyBackendNeeded("Reading full articles")}
-            >
-              Read article
-            </Button>
+            <p className="mt-2 text-sm text-muted-foreground">{post.summary}</p>
+            <p className="mt-3 text-sm leading-relaxed text-foreground">{post.body}</p>
           </article>
         ))}
       </div>
@@ -501,24 +482,40 @@ const LEGAL = {
     title: "Privacy Policy",
     sections: [
       [
+        "Who we are",
+        `NearKaam (${BRAND.fullName}) is a job, career and gig platform for job seekers, employers, consultancies and task publishers. This policy covers the website https://nearkaam.online and the Android app online.nearkaam.app. Contact: ${BRAND.supportEmail}.`,
+      ],
+      [
         "Information we collect",
-        "Profile details you provide (such as name, contact details, education, work history and resume), activity on the platform and device information.",
+        "We collect the mobile number used to sign in, profile details you provide (name, education, work history, skills and resume), job and gig activity, messages you send to support, purchase confirmation from Google Play, and device information needed to run the service. The Android app does not request location permission and does not collect precise GPS location.",
       ],
       [
         "How it is used",
-        "To match you with jobs and gigs, provide career tools, process memberships and payouts, and keep the platform safe.",
+        "To create your account, match you with jobs and gigs, provide career tools, process memberships bought through Google Play, pay approved gig earnings, send service notifications, show ads on the free plan, and keep the platform safe.",
       ],
       [
         "Sharing and consent",
-        "Your CV and profile are shared with employers and consultancies only where you apply or give consent. You can review and withdraw consent in Settings.",
-      ],
-      [
-        "Your choices",
-        "You can update your information, change notification preferences and request account deletion from Settings.",
+        "Your CV and profile are shared with employers and consultancies only where you apply or give consent. You can review and withdraw consent in Settings. We do not sell your personal information. Google processes advertising data as described in the Advertising section and in the Ads Policy.",
       ],
       [
         "Advertising",
-        "The free plan may show ads from Google AdMob in the Android app. Paid plans are ad-free. Ads are labelled and are never required to apply for a job. We do not show ads when you close or leave the app.",
+        `The free plan may show Google AdMob ads in the Android app. Publisher ID: ${ADMOB.publisherId}. App ID: ${ADMOB.appId}. Ad formats used: banner, native, rewarded and interstitial. We do not use app-open or app-close ads, and we do not show ads when you leave or close the app. Paid plans are ad-free. Ads are labelled. Watching an ad is never required to apply for a job. Google may receive the advertising ID, IP address, device information and ad interaction data to deliver and measure ads. You can limit ad personalisation in Android Settings > Google > Ads. Full details are on the Ads Policy page.`,
+      ],
+      [
+        "Payments",
+        "Digital memberships in the Android app are processed by Google Play. We receive the purchase confirmation needed to activate your plan. We do not store your full card or UPI details. Gig wallet payouts are separate from Play membership purchases.",
+      ],
+      [
+        "Your choices",
+        `You can update your information, change notification and consent preferences, limit ad personalisation in Android settings, and delete your account from Settings. Public deletion steps are at https://nearkaam.online/delete-account. You can also email ${BRAND.supportEmail} to request access, correction or deletion.`,
+      ],
+      [
+        "Retention",
+        "We keep account and transaction records while your account is active and as needed for security, disputes and legal obligations. Deleted accounts are anonymised. Google may retain advertising records under Google's own privacy policy.",
+      ],
+      [
+        "Children",
+        "NearKaam is for people who are old enough to work under applicable Indian law. It is not directed at children.",
       ],
     ],
   },
@@ -527,19 +524,66 @@ const LEGAL = {
     sections: [
       [
         "Using the platform",
-        "You agree to provide accurate information and to use the platform lawfully and respectfully.",
+        "You agree to provide accurate information and to use NearKaam lawfully and respectfully. You must be old enough to work under applicable Indian law, or use the platform with a parent or guardian where required.",
       ],
       [
         "Jobs and employers",
-        "Listings are posted by employers and partners. Hiring decisions are made by the employer. Job offers are not transferable.",
+        "Listings are posted by employers and partners. Hiring decisions are made by the employer. Job offers are not transferable. NearKaam does not guarantee a job, interview or salary.",
       ],
       [
-        "Gigs and payments",
-        "Earnings are released after the task publisher approves the work. Disputes are reviewed by the platform team.",
+        "Gigs and wallet",
+        "Earnings are released after the task publisher approves the work. Disputes are reviewed by the platform team. Wallet withdrawals are for approved gig earnings, not for unused membership fees.",
+      ],
+      [
+        "Memberships",
+        "Paid plans unlock digital career features and remove ads for a fixed period. In the Android app, memberships are sold through Google Play Billing. Prices shown in the app must match the Google Play purchase screen. The website does not take card or UPI payments for these digital plans.",
+      ],
+      [
+        "Advertising",
+        "The free plan may show labelled Google AdMob ads in the Android app, including banner, native, rewarded and interstitial ads. Ads are not shown on login, checkout or legal pages, and they are not shown when you close or leave the app. A rewarded ad grants its stated reward only if you watch it to the end. Paid plans remove ads. Invalid clicks, automated traffic and attempts to interfere with ads are not allowed. See the Ads Policy for publisher details and your choices.",
       ],
       [
         "Content and conduct",
-        "Community posts must be genuine and respectful. Content that breaks the rules may be removed.",
+        "Community posts must be genuine and respectful. Do not post fake jobs, ask candidates for money, or share another person's CV without consent. Content that breaks the rules may be removed.",
+      ],
+      [
+        "Contact",
+        `Questions about these terms can be sent to ${BRAND.supportEmail}.`,
+      ],
+    ],
+  },
+  ads: {
+    title: "Ads Policy",
+    sections: [
+      [
+        "Who serves ads",
+        `Ads on the NearKaam Android app are served by Google AdMob. Publisher ID: ${ADMOB.publisherId}. App ID: ${ADMOB.appId}. Authorised seller files: https://nearkaam.online/app-ads.txt and https://nearkaam.online/ads.txt.`,
+      ],
+      [
+        "Ad units",
+        `Banner: ${ADMOB.units.banner}. Native: ${ADMOB.units.native}. Rewarded: ${ADMOB.units.rewarded}. Interstitial: ${ADMOB.units.interstitial}. App-open and app-close units are not used.`,
+      ],
+      [
+        "Where ads appear",
+        "Free-plan users may see a banner or native ad on job, gig and community screens, an interstitial after some successful applications, and an optional rewarded ad that offers one extra job application that day. Ads are not shown on login, membership checkout, privacy, terms, refund, ads policy or delete-account pages. Ads are not shown when you close or leave the app.",
+      ],
+      [
+        "Paid plans",
+        "Career Plus, Career Pro and Career Premium are ad-free for the paid period. After a plan ends, free-plan ads may appear again.",
+      ],
+      [
+        "Rewarded ads",
+        "A rewarded ad is optional. The reward is stated before the ad plays. Closing the ad early, or leaving before it finishes, gives no reward. Applying for jobs does not require watching an ad.",
+      ],
+      [
+        "Data used for ads",
+        "Google may use the advertising ID, IP address, device information and ad interactions to show, frequency-cap and measure ads. NearKaam does not use precise location for ads. The Android app does not request location permission.",
+      ],
+      [
+        "Your choices",
+        "You can limit ad personalisation in Android Settings > Google > Ads, including resetting or deleting the advertising ID. You can also upgrade to a paid plan to remove ads. Questions: " +
+          BRAND.supportEmail +
+          ".",
       ],
     ],
   },
@@ -548,13 +592,28 @@ const LEGAL = {
     sections: [
       [
         "Membership plans",
-        "Paid plans are for a fixed validity period and do not renew without your consent.",
+        "Paid plans are digital memberships for a fixed validity period. They do not renew unless you buy the plan again. Paid plans remove ads for that period.",
       ],
       [
-        "When refunds apply",
-        "Refund eligibility, timelines and the request process will be set out here.",
+        "Google Play purchases",
+        `Memberships bought in the Android app are charged by Google Play. Refund requests for those purchases are handled under Google Play's refund rules. You can also email ${BRAND.supportEmail} with the Play order ID.`,
       ],
-      ["How to request", "Requests are raised from the Membership page or by contacting support."],
+      [
+        "When a membership refund may apply",
+        "If a paid plan was charged but not activated, contact us with the Google Play order ID. We will check the purchase and restore the plan or help you request a Play refund.",
+      ],
+      [
+        "Ads",
+        "Watching an ad is optional and is not a purchase. There is no cash refund for ads. A rewarded-ad bonus is given only after the ad is watched to the end.",
+      ],
+      [
+        "Gig payments",
+        "Gig earnings are not membership fees. A pending gig payment is released only after the publisher approves the work, or after a dispute review.",
+      ],
+      [
+        "How to request",
+        `Email ${BRAND.supportEmail} with your registered mobile number and, for memberships, the Google Play order ID.`,
+      ],
     ],
   },
 } as const;
@@ -564,16 +623,56 @@ export function LegalPage({ kind }: { kind: keyof typeof LEGAL }) {
   return (
     <PublicPage eyebrow="Legal" title={doc.title}>
       <div className="mx-auto max-w-3xl space-y-4">
-        <IllustrativeNote>
-          Placeholder outline. The final legal text must be provided and reviewed by your legal
-          adviser before launch.
-        </IllustrativeNote>
+        <p className="text-sm text-muted-foreground">
+          Last updated 24 December 2026. Contact {BRAND.supportEmail}.
+        </p>
         {doc.sections.map(([heading, body]) => (
           <section key={heading} className="surface p-6">
             <h2 className="text-lg font-semibold text-foreground">{heading}</h2>
             <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{body}</p>
           </section>
         ))}
+      </div>
+    </PublicPage>
+  );
+}
+
+export function DeleteAccountPage() {
+  return (
+    <PublicPage
+      eyebrow="Account"
+      title="Delete your NearKaam account"
+      lead="You can delete your account in the app, or ask us to do it by email."
+    >
+      <div className="mx-auto max-w-3xl space-y-4">
+        <section className="surface p-6">
+          <h2 className="text-lg font-semibold text-foreground">Delete in the app</h2>
+          <ol className="mt-3 list-decimal space-y-2 pl-5 text-sm text-muted-foreground">
+            <li>Log in with your registered mobile number.</li>
+            <li>Open Settings.</li>
+            <li>Choose Delete account, type DELETE, and confirm.</li>
+          </ol>
+          <Button asChild className="mt-5">
+            <Link to="/auth/login">Log in to delete your account</Link>
+          </Button>
+        </section>
+        <section className="surface p-6">
+          <h2 className="text-lg font-semibold text-foreground">Ask us by email</h2>
+          <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+            Send a deletion request from the email you can access to {BRAND.supportEmail}. Include
+            your registered mobile number. We anonymise the account after we confirm the request.
+          </p>
+        </section>
+        <section className="surface p-6">
+          <h2 className="text-lg font-semibold text-foreground">What is removed</h2>
+          <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+            Deletion removes your profile, applications and wallet history from active use. Payment
+            records required for disputes or law may be kept in anonymised form. After deletion we
+            stop using the account for NearKaam ads. Google may keep advertising records under
+            Google's privacy policy. Membership refunds, if eligible, follow the Refund Policy and
+            Google Play rules.
+          </p>
+        </section>
       </div>
     </PublicPage>
   );

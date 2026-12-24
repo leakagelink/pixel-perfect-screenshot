@@ -10,6 +10,7 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
+import { env } from "@/config/env";
 import { q } from "@/hooks/queries";
 import { notifyBackendNeeded, useAction } from "@/hooks/use-action";
 import { services } from "@/services";
@@ -53,7 +54,7 @@ function CandidateDrawer({ candidate, onClose, onSchedule }: { candidate: Candid
           <>
             <SheetHeader><SheetTitle>{candidate.name}</SheetTitle><SheetDescription>{candidate.headline}</SheetDescription></SheetHeader>
             <div className="space-y-5 px-4 pb-8">
-              <div className="flex flex-wrap items-center gap-2"><StatusBadge status={candidate.stage} /><Pill tone="info">{candidate.matchScore}% match (sample)</Pill></div>
+              <div className="flex flex-wrap items-center gap-2"><StatusBadge status={candidate.stage} /><Pill tone="info">{candidate.matchScore}% match{env.useMocks ? " (sample)" : ""}</Pill></div>
               <DetailList items={[["City", candidate.city], ["Experience", `${candidate.experienceYears} yrs`], ["Education", candidate.education], ["Expected salary", formatLPA(candidate.expectedSalary)], ["Applied for", candidate.appliedFor], ["Last active", formatDate(candidate.lastActive)]]} />
               <section><h3 className="text-sm font-semibold text-foreground">Skills</h3><div className="mt-2 flex flex-wrap gap-1.5">{candidate.skills.map((s) => <Pill key={s} tone="info">{s}</Pill>)}</div></section>
               <section>

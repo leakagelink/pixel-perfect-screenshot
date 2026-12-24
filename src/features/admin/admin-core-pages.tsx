@@ -10,6 +10,7 @@ import { Timeline } from "@/components/common/timeline";
 import { ConfirmDialog } from "@/components/modals/confirm-dialog";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
+import { env } from "@/config/env";
 import { q } from "@/hooks/queries";
 import type { AdminColumn, AdminRow } from "@/types";
 import type { AppPath } from "@/types/routes";
@@ -28,18 +29,18 @@ export function AdminOverviewPage() {
   return (
     <div className="space-y-6">
       <PageHeader title="Admin Overview" description="Platform health across users, hiring, gigs and revenue." />
-      <IllustrativeNote>All figures are illustrative samples for the design preview, not live platform statistics.</IllustrativeNote>
+      {env.useMocks && <IllustrativeNote>All figures are illustrative samples for the design preview, not live platform statistics.</IllustrativeNote>}
       <Async query={metrics} loading={<LoadingRows />}>
         {(list) => (
           <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-4">
-            {list.map((m) => <StatCard key={m.label} label={m.label} value={m.format === "inr" ? formatINR(m.value) : formatNumber(m.value)} hint={`${m.change} vs last month (sample)`} />)}
+            {list.map((m) => <StatCard key={m.label} label={m.label} value={m.format === "inr" ? formatINR(m.value) : formatNumber(m.value)} hint={env.useMocks ? `${m.change} vs last month (sample)` : undefined} />)}
           </div>
         )}
       </Async>
       <div className="grid gap-6 xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
-        <Panel title="User growth" description="Total users and paid members by month (sample)"><Async query={growth} loading={<LoadingRows count={4} />}>{(data) => <TrendChart data={data} label="Users" secondaryLabel="Paid members" />}</Async></Panel>
+        <Panel title="User growth" description={env.useMocks ? "Total users and paid members by month (sample)" : "Total users and paid members by month"}><Async query={growth} loading={<LoadingRows count={4} />}>{(data) => <TrendChart data={data} label="Users" secondaryLabel="Paid members" />}</Async></Panel>
         <Panel title="Needs attention">
-          <ul className="space-y-2">{QUEUES.map((queue) => <li key={queue.to}><Link to={queue.to} className="flex items-center justify-between gap-3 rounded-xl border border-border p-3 text-sm hover:border-primary"><span className="text-foreground">{queue.label}</span><span className="rounded-full bg-warning/15 px-2.5 py-0.5 text-xs font-semibold text-warning">{queue.count}</span></Link></li>)}</ul>
+          <ul className="space-y-2">{QUEUES.map((queue) => <li key={queue.to}><Link to={queue.to} className="flex items-center justify-between gap-3 rounded-xl border border-border p-3 text-sm hover:border-primary"><span className="text-foreground">{queue.label}</span>{env.useMocks && <span className="rounded-full bg-warning/15 px-2.5 py-0.5 text-xs font-semibold text-warning">{queue.count}</span>}</Link></li>)}</ul>
         </Panel>
       </div>
     </div>
@@ -90,7 +91,7 @@ export function AdminSectionPage({ section }: { section: string }) {
             <PageHeader title={data.title} description={data.description} />
             <DataTable rows={rows} columns={columns} pageSize={10} searchPlaceholder={`Search ${data.title.toLowerCase()}`} onRowClick={(r) => setOpenId(r.id)}
               {...(statusKey ? { bulkActions: (selected: AdminRow[], clear: () => void) => ACTIONS.map((a) => (
-                <ConfirmDialog key={a.label} trigger={<Button size="sm" variant={a.destructive ? "destructive" : "secondary"}>{a.label}</Button>} title={`${a.label} ${selected.length} ${selected.length === 1 ? "record" : "records"}?`} description="This changes their status in the preview only. The real action will be performed by the backend." confirmLabel={a.label} onConfirm={() => { apply(selected.map((s) => s.id), a.status); clear(); }} />
+                <ConfirmDialog key={a.label} trigger={<Button size="sm" variant={a.destructive ? "destructive" : "secondary"}>{a.label}</Button>} title={`${a.label} ${selected.length} ${selected.length === 1 ? "record" : "records"}?`} description={env.useMocks ? "This changes their status in the preview only. The real action will be performed by the backend." : "This screen cannot change live records yet."} confirmLabel={a.label} onConfirm={() => { apply(selected.map((s) => s.id), a.status); clear(); }} />
               )) } : {})} />
             <Sheet open={open !== null} onOpenChange={(o) => { if (!o) setOpenId(null); }}>
               <SheetContent className="w-full overflow-y-auto sm:max-w-lg">
@@ -100,14 +101,14 @@ export function AdminSectionPage({ section }: { section: string }) {
                     <DetailList items={data.columns.map((c) => [c.label, renderCell(c, open)])} />
                     {statusKey && (
                       <div className="flex flex-wrap gap-2 border-t border-border pt-4">
-                        {ACTIONS.map((a) => <ConfirmDialog key={a.label} trigger={<Button size="sm" variant={a.destructive ? "destructive" : "outline"}>{a.label}</Button>} title={`${a.label} this record?`} description="This changes the status in the preview only." confirmLabel={a.label} onConfirm={() => apply([open.id], a.status)} />)}
+                        {ACTIONS.map((a) => <ConfirmDialog key={a.label} trigger={<Button size="sm" variant={a.destructive ? "destructive" : "outline"}>{a.label}</Button>} title={`${a.label} this record?`} description={env.useMocks ? "This changes the status in the preview only." : "This screen cannot change live records yet."} confirmLabel={a.label} onConfirm={() => apply([open.id], a.status)} />)}
                       </div>
                     )}
                     <section>
                       <h3 className="mb-3 text-sm font-semibold text-foreground">Activity history</h3>
                       <Timeline entries={[
-                        ...(log[open.id] ?? []).map((entry, i) => ({ id: `log-${i}`, title: entry, detail: "By you, in this preview", date: "2026-12-22", tone: "brand" as const })),
-                        { id: "created", title: "Record created", detail: "Sample history entry", date: "2026-11-30", tone: "neutral" as const },
+                        ...(log[open.id] ?? []).map((entry, i) => ({ id: `log-${i}`, title: entry, detail: env.useMocks ? "By you, in this preview" : "By you", date: "2026-12-22", tone: "brand" as const })),
+                        ...(env.useMocks ? [{ id: "created", title: "Record created", detail: "Sample history entry", date: "2026-11-30", tone: "neutral" as const }] : []),
                       ]} />
                     </section>
                   </div>

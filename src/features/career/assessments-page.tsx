@@ -9,6 +9,7 @@ import { PageHeader, Panel } from "@/components/common/page";
 import { MeterBar, ProgressRing } from "@/components/common/progress-ring";
 import { Async, LoadingRows } from "@/components/common/states";
 import { Button } from "@/components/ui/button";
+import { env } from "@/config/env";
 import { notifyBackendNeeded } from "@/hooks/use-action";
 import { q } from "@/hooks/queries";
 import type { Assessment } from "@/types";
@@ -25,7 +26,7 @@ export function AssessmentsPage() {
   return (
     <div className="space-y-6">
       <PageHeader title="Skill Assessments" description="Show employers what you can do, and find out which skills to improve." />
-      <IllustrativeNote>Scores shown are sample results, not real assessments.</IllustrativeNote>
+      {env.useMocks && <IllustrativeNote>Scores shown are sample results, not real assessments.</IllustrativeNote>}
       <Async query={assessments} loading={<LoadingRows />}>
         {(all) => {
           const taken = all.filter((a): a is Assessment & { score: number; takenOn: string } => a.score !== null && a.takenOn !== null);

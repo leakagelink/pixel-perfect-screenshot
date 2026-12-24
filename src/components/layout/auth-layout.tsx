@@ -22,7 +22,7 @@ export function AuthLayout({
   wide?: boolean;
 }) {
   return (
-    <div className="grid min-h-dvh bg-background lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
+    <div className="grid min-h-dvh max-w-full bg-background lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
       <aside className="relative hidden overflow-hidden bg-navy p-10 text-navy-foreground lg:flex lg:flex-col lg:justify-between">
         <div className="absolute inset-0 bg-hero opacity-70" aria-hidden="true" />
         <div className="relative">

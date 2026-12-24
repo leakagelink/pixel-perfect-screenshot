@@ -44,13 +44,13 @@ export function GigSearch({ search, onSearchChange }: GigSearchProps) {
   return (
     <div>
       <div
-        className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 sm:mx-0 sm:flex-wrap sm:px-0"
+        className="flex flex-wrap gap-2"
         role="group"
         aria-label="Gig groups"
       >
         <Button
           size="sm"
-          className="shrink-0 rounded-full"
+          className="rounded-full"
           variant={filters.group === ALL ? "default" : "outline"}
           aria-pressed={filters.group === ALL}
           onClick={() => update({ group: undefined, category: undefined })}
@@ -61,7 +61,7 @@ export function GigSearch({ search, onSearchChange }: GigSearchProps) {
           <Button
             key={group}
             size="sm"
-            className="shrink-0 rounded-full"
+            className="rounded-full"
             variant={filters.group === group ? "default" : "outline"}
             aria-pressed={filters.group === group}
             onClick={() => update({ group, category: undefined })}

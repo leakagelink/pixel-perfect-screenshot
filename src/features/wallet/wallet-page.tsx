@@ -15,6 +15,7 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { env } from "@/config/env";
 import { q } from "@/hooks/queries";
 import { notifyBackendNeeded, useAction } from "@/hooks/use-action";
 import { paginate } from "@/hooks/use-pagination";
@@ -35,7 +36,7 @@ export function withdrawalProblem(amount: number, available: number): string | n
 function WithdrawDialog({ available }: { available: number }) {
   const [open, setOpen] = useState(false);
   const [amount, setAmount] = useState("");
-  const [method, setMethod] = useState("Bank account ••4521");
+  const [method, setMethod] = useState(env.useMocks ? "Bank account ••4521" : "Saved payout method");
   const withdraw = useAction(services.wallet.requestWithdrawal, { invalidate: ["wallet"], success: "Withdrawal request recorded", onDone: () => { setOpen(false); setAmount(""); } });
   const value = Number(amount);
   const problem = amount === "" ? null : withdrawalProblem(value, available);
@@ -43,15 +44,19 @@ function WithdrawDialog({ available }: { available: number }) {
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild><Button><ArrowUpRight />Withdraw</Button></DialogTrigger>
       <DialogContent>
-        <DialogHeader><DialogTitle>Request a withdrawal</DialogTitle><DialogDescription>Available balance: {formatINR(available)} (illustrative). Minimum {formatINR(MIN_WITHDRAWAL)}.</DialogDescription></DialogHeader>
+        <DialogHeader><DialogTitle>Request a withdrawal</DialogTitle><DialogDescription>Available balance: {formatINR(available)}{env.useMocks ? " (illustrative)" : ""}. Minimum {formatINR(MIN_WITHDRAWAL)}.</DialogDescription></DialogHeader>
         <div className="space-y-4">
           <div className="space-y-1.5">
             <Label htmlFor="wd-amount">Amount (₹)</Label>
             <Input id="wd-amount" inputMode="numeric" value={amount} aria-invalid={problem ? true : undefined} onChange={(e) => setAmount(e.target.value.replace(/[^0-9]/g, ""))} />
             {problem && <p role="alert" className="text-xs text-destructive">{problem}</p>}
           </div>
-          <FilterSelect label="Pay to" includeAll={false} value={method} options={["Bank account ••4521", "UPI"]} onChange={setMethod} />
-          <IllustrativeNote>No money moves in this preview. The request is only added to the payout list on this screen.</IllustrativeNote>
+          <FilterSelect label="Pay to" includeAll={false} value={method} options={env.useMocks ? ["Bank account ••4521", "UPI"] : ["Saved payout method"]} onChange={setMethod} />
+          {env.useMocks ? (
+            <IllustrativeNote>No money moves in this preview. The request is only added to the payout list on this screen.</IllustrativeNote>
+          ) : (
+            <p className="text-xs text-muted-foreground">Withdrawal requests are reviewed before payout. Gig earnings are separate from Google Play memberships.</p>
+          )}
         </div>
         <DialogFooter><Button variant="outline" onClick={() => setOpen(false)}>Cancel</Button><Button disabled={amount === "" || problem !== null || withdraw.isPending} onClick={() => withdraw.mutate({ amount: value, method })}>Request withdrawal</Button></DialogFooter>
       </DialogContent>
@@ -87,13 +92,13 @@ export function WalletPage() {
   return (
     <div className="space-y-6">
       <PageHeader title="My Wallet" description="Earnings from gigs and microtasks, and your withdrawals." actions={<WithdrawDialog available={wallet.data?.available ?? 0} />} />
-      <IllustrativeNote>All balances, transactions and payouts here are illustrative mock figures — not real balances.</IllustrativeNote>
+      {env.useMocks && <IllustrativeNote>All balances, transactions and payouts here are illustrative mock figures — not real balances.</IllustrativeNote>}
       <Async query={wallet} loading={<LoadingRows count={2} />}>
         {(w) => (
           <div className="grid gap-4 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,2fr)]">
             <section className="relative overflow-hidden rounded-3xl bg-navy p-6 text-navy-foreground">
               <div className="absolute inset-0 bg-hero opacity-60" aria-hidden="true" />
-              <div className="relative"><p className="flex items-center gap-2 text-sm text-navy-foreground/70"><Wallet className="size-4" />Available Balance (sample)</p><p className="mt-2 font-display text-4xl font-extrabold">{formatINR(w.available)}</p><p className="mt-6 text-xs text-navy-foreground/60">Pending earnings move here after the publisher approves your work.</p></div>
+              <div className="relative"><p className="flex items-center gap-2 text-sm text-navy-foreground/70"><Wallet className="size-4" />Available Balance{env.useMocks ? " (sample)" : ""}</p><p className="mt-2 font-display text-4xl font-extrabold">{formatINR(w.available)}</p><p className="mt-6 text-xs text-navy-foreground/60">Pending earnings move here after the publisher approves your work.</p></div>
             </section>
             <StatGrid className="lg:grid-cols-3">
               <StatCard label="Pending Balance" value={formatINR(w.pending)} icon={Hourglass} tone="warning" />
@@ -105,7 +110,7 @@ export function WalletPage() {
       </Async>
       <div className="grid gap-6 xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
         <div className="min-w-0 space-y-6">
-          <Panel title="Earnings" description="Monthly earnings (₹, sample)"><Async query={earnings} loading={<LoadingRows count={4} />}>{(data) => <TrendChart data={data} label="Earnings (₹)" />}</Async></Panel>
+          <Panel title="Earnings" description={env.useMocks ? "Monthly earnings (₹, sample)" : "Monthly earnings (₹)"}><Async query={earnings} loading={<LoadingRows count={4} />}>{(data) => <TrendChart data={data} label="Earnings (₹)" />}</Async></Panel>
           <Panel title="Transaction History" action={<FilterSelect label="Type" className="w-36 [&_label]:sr-only" value={type} options={["credit", "debit"]} onChange={(v) => { setType(v); setPage(1); }} />}>
             <Async query={transactions} loading={<LoadingRows />}>
               {(all) => {

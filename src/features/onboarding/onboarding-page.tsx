@@ -275,7 +275,9 @@ export function OnboardingPage() {
         {data.resumeFileName ?? "Upload your resume (PDF or Word, optional)"}
       </p>
       <p className="mt-1 text-xs text-muted-foreground">
-        In this preview the file stays on your device — only its name is shown.
+        {env.useMocks
+          ? "In this preview the file stays on your device — only its name is shown."
+          : "Choose a PDF or Word file. You can also add resume details later from your profile."}
       </p>
       <Label
         htmlFor="resume"

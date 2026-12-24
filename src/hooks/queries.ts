@@ -62,6 +62,11 @@ export const q = {
       queryKey: ["wallet", "earnings"],
       queryFn: () => services.wallet.earningsSeries(),
     }),
+  subscription: () =>
+    queryOptions({
+      queryKey: ["subscription"],
+      queryFn: () => services.subscription.current(),
+    }),
   invoices: () =>
     queryOptions({
       queryKey: ["subscription", "invoices"],

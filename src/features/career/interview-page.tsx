@@ -8,6 +8,7 @@ import { Async, LoadingRows } from "@/components/common/states";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Textarea } from "@/components/ui/textarea";
+import { env } from "@/config/env";
 import { q } from "@/hooks/queries";
 import { cn } from "@/lib/utils";
 import type { InterviewQuestion } from "@/types";
@@ -72,12 +73,12 @@ export function InterviewSimulatorPage() {
                         <li key={item.id}>
                           <p className="text-sm font-medium text-foreground">{item.question}</p>
                           <div className="my-1.5"><MeterBar value={coverage} tone={coverage >= 60 ? "success" : "warning"} /></div>
-                          <p className="text-xs text-muted-foreground">{spoken ? "Voice answer recorded (not analysed in this preview)." : words === 0 ? "Not answered." : `${words} words. ${words < 40 ? "Add a specific example to strengthen it." : "Good length — check that it ends with a result."}`} Tip: {item.tip}</p>
+                          <p className="text-xs text-muted-foreground">{spoken ? "Voice practice was marked complete. Audio is not stored or scored." : words === 0 ? "Not answered." : `${words} words. ${words < 40 ? "Add a specific example to strengthen it." : "Good length — check that it ends with a result."}`} Tip: {item.tip}</p>
                         </li>
                       );
                     })}
                   </ul>
-                  <div className="mt-4"><IllustrativeNote>Feedback here is based only on answer length. Real AI feedback needs the backend.</IllustrativeNote></div>
+                  <div className="mt-4"><IllustrativeNote>Feedback here is based only on answer length. It is practice guidance, not an employer score.</IllustrativeNote></div>
                 </Panel>
               </div>
             );
@@ -100,7 +101,7 @@ export function InterviewSimulatorPage() {
                       <Button className="mt-5" variant={recording ? "destructive" : "default"} onClick={() => { setRunning(true); if (recording) setRecorded((r) => (r.includes(current.id) ? r : [...r, current.id])); setRecording((v) => !v); }}>
                         {recording ? <><Square />Stop recording</> : <><Mic />{recorded.includes(current.id) ? "Record again" : "Start recording"}</>}
                       </Button>
-                      <p className="mt-3 text-xs text-muted-foreground">{recorded.includes(current.id) ? "Answer marked as recorded." : "Voice AI isn't connected in this preview — no audio is captured or stored."}</p>
+                      <p className="mt-3 text-xs text-muted-foreground">{recorded.includes(current.id) ? "Answer marked as practised." : "This is a practice timer. No audio is captured or stored."}</p>
                     </div>
                   )}
                 </div>

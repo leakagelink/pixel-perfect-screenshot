@@ -1,5 +1,6 @@
 import type { LucideIcon } from "lucide-react";
 import type { ReactNode } from "react";
+import { env } from "@/config/env";
 import { cn } from "@/lib/utils";
 import { DemoBadge } from "./badges";
 
@@ -7,7 +8,7 @@ export function PageHeader({
   title,
   description,
   actions,
-  demo = true,
+  demo = env.useMocks,
 }: {
   title: string;
   description?: string;

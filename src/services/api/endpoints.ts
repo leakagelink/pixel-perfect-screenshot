@@ -49,6 +49,8 @@ export const endpoints = {
     current: "/me/subscription",
     invoices: "/me/invoices",
     checkout: "/subscriptions/checkout",
+    playConfirm: "/subscriptions/play/confirm",
+    cancel: "/subscriptions/cancel",
     plans: "/plans",
   },
   career: {

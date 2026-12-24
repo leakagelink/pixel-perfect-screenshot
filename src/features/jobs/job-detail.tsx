@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { Link } from "@tanstack/react-router";
+import { Link, useNavigate } from "@tanstack/react-router";
 import { Bookmark, BookmarkCheck, CalendarClock, ShieldAlert } from "lucide-react";
 import { AdSlot } from "@/components/advertising/ad-slot";
 import { Pill, VerifiedBadge, DemoBadge } from "@/components/common/badges";
@@ -8,6 +8,7 @@ import { Async, EmptyState } from "@/components/common/states";
 import { PublicLayout } from "@/components/layout/public-layout";
 import { ConfirmDialog } from "@/components/modals/confirm-dialog";
 import { Button } from "@/components/ui/button";
+import { env } from "@/config/env";
 import { AD_PLACEMENTS } from "@/constants/ads";
 import { q } from "@/hooks/queries";
 import { useAction } from "@/hooks/use-action";
@@ -15,10 +16,18 @@ import { usePostApplyAd } from "@/hooks/use-ads";
 import { useSavedJobs } from "@/hooks/use-saved-jobs";
 import { ReportDialog } from "@/features/safety/report-dialog";
 import { services } from "@/services";
+import { sessionStore } from "@/services/api/session";
+import { currentAppPath } from "@/utils/auth-redirect";
 import { daysFromToday, formatDate, formatExperience, formatSalaryRange } from "@/utils/format";
 import { ApplicationTracker } from "./application-status";
 
 export function JobDetailPage({ jobId }: { jobId: string }) {
+  const navigate = useNavigate();
+  const requireLogin = () => {
+    if (sessionStore.getAccessToken()) return true;
+    void navigate({ to: "/auth/login", search: { redirect: currentAppPath() } });
+    return false;
+  };
   const jobQuery = useQuery(q.job(jobId));
   const applications = useQuery(q.applications());
   const saved = useSavedJobs();
@@ -78,7 +87,7 @@ export function JobDetailPage({ jobId }: { jobId: string }) {
                             <Pill>{job.type}</Pill>
                             <Pill>{job.mode}</Pill>
                             <Pill tone="info">{job.sector}</Pill>
-                            <DemoBadge label="Sample listing" />
+                            {env.useMocks && <DemoBadge label="Sample listing" />}
                           </div>
                         </div>
                       </div>
@@ -154,21 +163,38 @@ export function JobDetailPage({ jobId }: { jobId: string }) {
                       ) : (
                         <ConfirmDialog
                           trigger={
-                            <Button size="lg" className="w-full" disabled={apply.isPending}>
+                            <Button
+                              size="lg"
+                              className="w-full"
+                              disabled={apply.isPending}
+                              onClick={(event) => {
+                                if (!requireLogin()) event.preventDefault();
+                              }}
+                            >
                               Apply now
                             </Button>
                           }
                           title={`Apply to ${job.title}?`}
-                          description="Your profile and resume will be shared with this employer. In this preview the application is only recorded locally."
+                          description={
+                            env.useMocks
+                              ? "Your profile and resume will be shared with this employer. In this preview the application is only recorded locally."
+                              : "Your profile and resume will be shared with this employer."
+                          }
                           confirmLabel="Submit application"
-                          onConfirm={() => apply.mutate(job.id)}
+                          onConfirm={() => {
+                            if (!requireLogin()) return;
+                            apply.mutate(job.id);
+                          }}
                         />
                       )}
                       <Button
                         variant="outline"
                         className="w-full"
                         aria-pressed={saved.isSaved(job.id)}
-                        onClick={() => saved.toggle(job.id)}
+                        onClick={() => {
+                          if (!requireLogin()) return;
+                          saved.toggle(job.id);
+                        }}
                       >
                         {saved.isSaved(job.id) ? (
                           <>

@@ -1,5 +1,5 @@
 import { Gift, Megaphone } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useAppState } from "@/app/app-state";
 import { Button } from "@/components/ui/button";
 import {
@@ -13,7 +13,15 @@ import {
 import { AD_PLACEMENTS, AD_RULES } from "@/constants/ads";
 import { notifyBackendNeeded } from "@/hooks/use-action";
 import { cn } from "@/lib/utils";
-import { admobUnitId, showRewardedAd } from "@/services/ads/admob";
+import {
+  admobUnitId,
+  hideNativeAd,
+  hideNativeBanner,
+  isNativeAdMobAvailable,
+  showNativeAd,
+  showNativeBanner,
+  showRewardedAd,
+} from "@/services/ads/admob";
 
 export type AdPlacement = "banner" | "native" | "interstitial";
 
@@ -43,8 +51,18 @@ export function AdSlot({
   className?: string;
 }) {
   const { isAdFree } = useAppState();
+  useEffect(() => {
+    if (isAdFree || placement === "interstitial") return;
+    if (placement === "banner") {
+      showNativeBanner();
+      return () => hideNativeBanner();
+    }
+    showNativeAd();
+    return () => hideNativeAd();
+  }, [isAdFree, placement]);
   if (isAdFree) return null;
   const format = FORMAT_FOR_PLACEMENT[placement];
+  const nativeApp = isNativeAdMobAvailable();
   return (
     <aside
       data-ad-slot={slotId}
@@ -61,7 +79,9 @@ export function AdSlot({
       <span className="min-w-0">
         <span className="font-medium text-foreground">{LABEL[placement]}</span>
         <span className="mt-0.5 block">
-          Ad space reserved for the Android app. Paid plans stay ad-free.
+          {nativeApp
+            ? "Google AdMob ad for the free plan. Paid plans stay ad-free."
+            : "Ad space for the NearKaam Android app. Paid plans stay ad-free."}
         </span>
       </span>
     </aside>
@@ -111,7 +131,8 @@ export function RewardedAdCard({
             </DialogDescription>
           </DialogHeader>
           <p className="rounded-lg bg-muted px-3 py-2 text-sm text-muted-foreground">
-            Ads are served in the Android app, so no reward can be granted in this web preview.
+            Rewarded ads play in the NearKaam Android app. A reward is given only after the ad is
+            watched to the end. This website cannot grant an ad reward.
           </p>
           <DialogFooter>
             <Button variant="outline" onClick={() => setOpen(false)}>

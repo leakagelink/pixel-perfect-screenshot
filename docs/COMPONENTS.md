@@ -12,7 +12,7 @@
 | `src/components/navigation` | `RoleSwitcher`, `ThemeToggle`, `AppTabBar` (phone bottom tabs) |
 | `src/components/advertising` | `AdSlot` (banner, native, interstitial placeholders), `RewardedAdCard` |
 
-AdMob unit IDs live in `src/constants/ads.ts`. Native ads appear in job, gig and community lists. Interstitials are reserved for after a successful application, never on app close.
+AdMob unit IDs live in `src/constants/ads.ts`. In the Android app, `AdSlot` asks `window.NearKaamAds` to show the matching banner or native unit. Native ads appear in job, gig and community lists. Interstitials are reserved for after a successful application, never on app close.
 
 Shared feature pieces: `JobSearch`, `GigSearch`, `ApplicationTracker`, `ReportDialog`, `ResumeSheet`, `MapPlaceholder` (replaceable with a real map provider), `CandidateManagementPage`, `ScheduleInterviewDialog`, `PlanComparison`, `AdminSectionPage` (generic admin table + detail drawer).
 

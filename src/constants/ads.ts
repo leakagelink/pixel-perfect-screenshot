@@ -1,12 +1,18 @@
 /** AdMob identifiers and placement rules. App-open and app-close ads are not used. */
+
+function adId(name: string, fallback: string): string {
+  const value = import.meta.env[name] as string | undefined;
+  return value?.startsWith("ca-app-pub-") || value?.startsWith("pub-") ? value : fallback;
+}
+
 export const ADMOB = {
   publisherId: "pub-1475323931624357",
-  appId: "ca-app-pub-1475323931624357~8178753084",
+  appId: adId("VITE_ADMOB_APP_ID", "ca-app-pub-1475323931624357~8178753084"),
   units: {
-    banner: "ca-app-pub-1475323931624357/3890501206",
-    native: "ca-app-pub-1475323931624357/2142305261",
-    rewarded: "ca-app-pub-1475323931624357/3056940843",
-    interstitial: "ca-app-pub-1475323931624357/5698406893",
+    banner: adId("VITE_ADMOB_BANNER_ID", "ca-app-pub-1475323931624357/3890501206"),
+    native: adId("VITE_ADMOB_NATIVE_ID", "ca-app-pub-1475323931624357/2142305261"),
+    rewarded: adId("VITE_ADMOB_REWARDED_ID", "ca-app-pub-1475323931624357/3056940843"),
+    interstitial: adId("VITE_ADMOB_INTERSTITIAL_ID", "ca-app-pub-1475323931624357/5698406893"),
   },
 } as const;
 

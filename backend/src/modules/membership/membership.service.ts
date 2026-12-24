@@ -1,11 +1,17 @@
 import { BadRequestException, Injectable, ServiceUnavailableException } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
-import Razorpay from "razorpay";
 import { PrismaService } from "../../prisma/prisma.service";
 import { isoDate } from "../../common/dates";
 import { AuditService } from "../audit/audit.service";
 import { NotificationsService } from "../notifications/notifications.service";
 import { membershipWindow, verifyRazorpaySignature, verifyWebhookSignature } from "../payments/payment.rules";
+import { consumePlayProductPurchase, verifyPlayProductPurchase } from "../payments/play-billing";
+
+const PLAY_PRODUCTS: Record<string, string> = {
+  plus: "career_plus",
+  pro: "career_pro",
+  premium: "career_premium",
+};
 
 @Injectable()
 export class MembershipService {
@@ -55,24 +61,79 @@ export class MembershipService {
     }));
   }
 
+  async confirmPlayPurchase(
+    userId: string,
+    input: { planId: string; productId: string; purchaseToken: string; orderId?: string },
+  ) {
+    const expectedProduct = PLAY_PRODUCTS[input.planId];
+    if (!expectedProduct || expectedProduct !== input.productId) {
+      throw new BadRequestException("This Google Play product does not match the selected plan");
+    }
+    if (!input.purchaseToken?.trim()) throw new BadRequestException("Missing Google Play purchase token");
+
+    const existing = await this.prisma.paymentOrder.findUnique({
+      where: { razorpayOrderId: input.purchaseToken },
+    });
+    if (existing?.status === "PAID") {
+      if (existing.userId !== userId) throw new BadRequestException("This purchase belongs to another account");
+      return this.current(userId);
+    }
+
+    let verified;
+    try {
+      verified = await verifyPlayProductPurchase({
+        serviceAccountJson: this.config.get<string>("GOOGLE_PLAY_SERVICE_ACCOUNT_JSON"),
+        packageName: this.config.get<string>("GOOGLE_PLAY_PACKAGE_NAME") || "online.nearkaam.app",
+        productId: input.productId,
+        purchaseToken: input.purchaseToken,
+      });
+    } catch (error) {
+      const message = error instanceof Error ? error.message : "Google Play verification failed";
+      throw new ServiceUnavailableException(message);
+    }
+    if (verified.purchaseState !== 0) throw new BadRequestException("Google Play has not completed this purchase");
+
+    const plan = await this.prisma.plan.findUnique({ where: { id: input.planId } });
+    if (!plan || plan.priceInr <= 0) throw new BadRequestException("Choose a paid plan");
+
+    const order =
+      existing ??
+      (await this.prisma.paymentOrder.create({
+        data: {
+          userId,
+          planId: plan.id,
+          amountPaise: plan.priceInr * 100,
+          razorpayOrderId: input.purchaseToken,
+          status: "PENDING",
+          idempotencyKey: `play:${input.purchaseToken}`,
+        },
+      }));
+    if (order.userId !== userId) throw new BadRequestException("This purchase belongs to another account");
+    const subscription = await this.activatePaidOrder(
+      userId,
+      input.purchaseToken,
+      verified.orderId || input.orderId || input.purchaseToken,
+      "Google Play",
+    );
+    try {
+      await consumePlayProductPurchase({
+        serviceAccountJson: this.config.get<string>("GOOGLE_PLAY_SERVICE_ACCOUNT_JSON"),
+        packageName: this.config.get<string>("GOOGLE_PLAY_PACKAGE_NAME") || "online.nearkaam.app",
+        productId: input.productId,
+        purchaseToken: input.purchaseToken,
+      });
+    } catch {
+      // Membership is already active. The Android app also consumes the purchase.
+    }
+    return subscription;
+  }
+
   async checkout(userId: string, planId: string) {
     const plan = await this.prisma.plan.findUnique({ where: { id: planId } });
     if (!plan || plan.priceInr <= 0) throw new BadRequestException("Choose a paid plan");
-    const keyId = this.config.get<string>("RAZORPAY_KEY_ID");
-    const keySecret = this.config.get<string>("RAZORPAY_KEY_SECRET");
-    if (!keyId || !keySecret) throw new ServiceUnavailableException("Razorpay is not configured");
-    const razorpay = new Razorpay({ key_id: keyId, key_secret: keySecret });
-    const order = await this.prisma.paymentOrder.create({
-      data: {
-        userId,
-        planId,
-        amountPaise: plan.priceInr * 100,
-        idempotencyKey: `checkout:${userId}:${planId}:${Date.now()}`,
-      },
-    });
-    const created = await razorpay.orders.create({ amount: plan.priceInr * 100, currency: "INR", receipt: order.id });
-    await this.prisma.paymentOrder.update({ where: { id: order.id }, data: { razorpayOrderId: created.id, status: "PENDING" } });
-    return { orderId: created.id, amount: plan.priceInr * 100, currency: "INR", keyId, planId, localOrderId: order.id };
+    throw new ServiceUnavailableException(
+      "Paid memberships are purchased in the NearKaam Android app with Google Play Billing.",
+    );
   }
 
   async confirmPayment(userId: string, input: { razorpay_order_id: string; razorpay_payment_id: string; razorpay_signature: string }) {
@@ -109,7 +170,12 @@ export class MembershipService {
     return this.current(userId);
   }
 
-  private async activatePaidOrder(userId: string, razorpayOrderId: string, paymentId: string) {
+  private async activatePaidOrder(
+    userId: string,
+    razorpayOrderId: string,
+    paymentId: string,
+    method = "Razorpay",
+  ) {
     const order = await this.prisma.paymentOrder.findUnique({ where: { razorpayOrderId } });
     if (!order || order.userId !== userId) throw new BadRequestException("Payment order not found");
     if (order.status === "PAID") return this.current(userId);
@@ -119,7 +185,7 @@ export class MembershipService {
       await tx.paymentOrder.update({ where: { id: order.id }, data: { status: "PAID" } });
       await tx.membership.updateMany({ where: { userId, status: "ACTIVE" }, data: { status: "EXPIRED" } });
       await tx.membership.create({ data: { userId, planId: plan.id, status: "ACTIVE", startedOn: window.startedOn, expiresOn: window.expiresOn } });
-      await tx.invoice.create({ data: { userId, orderId: order.id, planName: plan.name, amountInr: plan.priceInr, method: "Razorpay", status: "PAID" } });
+      await tx.invoice.create({ data: { userId, orderId: order.id, planName: plan.name, amountInr: plan.priceInr, method, status: "PAID" } });
     });
     await this.audit.record(userId, "membership.activate", order.id, { paymentId, planId: plan.id });
     await this.notifications.notify(userId, "Membership", "Membership activated", `${plan.name} is now active.`);

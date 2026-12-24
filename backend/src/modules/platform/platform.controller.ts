@@ -67,6 +67,12 @@ export class PlatformController {
   @ApiBearerAuth() @Get("me/subscription") subscription(@CurrentUser() user: AuthUser) { return this.membership.current(user.id); }
   @ApiBearerAuth() @Get("me/invoices") invoices(@CurrentUser() user: AuthUser) { return this.membership.invoices(user.id); }
   @ApiBearerAuth() @Post("subscriptions/checkout") checkout(@CurrentUser() user: AuthUser, @Body() body: { planId: string }) { return this.membership.checkout(user.id, body.planId); }
+  @ApiBearerAuth() @Post("subscriptions/play/confirm") confirmPlay(
+    @CurrentUser() user: AuthUser,
+    @Body() body: { planId: string; productId: string; purchaseToken: string; orderId?: string },
+  ) {
+    return this.membership.confirmPlayPurchase(user.id, body);
+  }
   @ApiBearerAuth() @Post("subscriptions/confirm") confirm(@CurrentUser() user: AuthUser, @Body() body: { razorpay_order_id: string; razorpay_payment_id: string; razorpay_signature: string }) {
     return this.membership.confirmPayment(user.id, body);
   }

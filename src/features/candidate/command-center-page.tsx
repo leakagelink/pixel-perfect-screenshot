@@ -8,6 +8,7 @@ import { MeterBar } from "@/components/common/progress-ring";
 import { Async, LoadingRows } from "@/components/common/states";
 import { Timeline } from "@/components/common/timeline";
 import { Checkbox } from "@/components/ui/checkbox";
+import { env } from "@/config/env";
 import { q } from "@/hooks/queries";
 import { cn } from "@/lib/utils";
 import { formatDate } from "@/utils/format";
@@ -29,11 +30,11 @@ export function CommandCenterPage() {
   return (
     <div className="space-y-6">
       <PageHeader title="Career Command Center" description="One view of your matches, applications, interviews and offers." />
-      <IllustrativeNote />
+      {env.useMocks && <IllustrativeNote />}
       <StatGrid>
         <StatCard label="Total job matches" value={jobs.data?.filter((j) => j.matchScore >= 70).length ?? "–"} icon={Target} />
         <StatCard label="Applications" value={stats.applications} icon={ClipboardCheck} tone="teal" />
-        <StatCard label="Resume views" value={23} hint="Sample figure" icon={Eye} />
+        {env.useMocks && <StatCard label="Resume views" value={23} hint="Sample figure" icon={Eye} />}
         <StatCard label="Recruiter responses" value={stats.responses} hint={`${stats.responseRate}% response rate`} icon={MessageSquareReply} tone="success" />
         <StatCard label="Interviews" value={stats.interviews} icon={CalendarClock} tone="warning" />
         <StatCard label="Shortlists" value={stats.shortlists} icon={Star} />

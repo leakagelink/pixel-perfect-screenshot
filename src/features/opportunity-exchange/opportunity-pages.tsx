@@ -12,6 +12,7 @@ import { Pager } from "@/components/common/pager";
 import { Async, EmptyState } from "@/components/common/states";
 import { TextAreaField, TextField } from "@/components/forms/fields";
 import { Button } from "@/components/ui/button";
+import { env } from "@/config/env";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -137,14 +138,14 @@ export function OpportunityDetailPage({ opportunityId }: { opportunityId: string
           <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
             <div className="min-w-0 space-y-5">
               <section className="surface p-6">
-                <div className="flex flex-wrap gap-1.5"><Pill tone="brand">{o.kind}</Pill><VerifiedBadge verified={o.verified} /><StatusBadge status={o.status} /><DemoBadge label="Sample" /></div>
+                <div className="flex flex-wrap gap-1.5"><Pill tone="brand">{o.kind}</Pill><VerifiedBadge verified={o.verified} /><StatusBadge status={o.status} />{env.useMocks && <DemoBadge label="Sample" />}</div>
                 <h1 className="mt-3 text-2xl font-bold text-foreground">{o.title}</h1>
                 <p className="mt-3 text-sm leading-relaxed text-muted-foreground">{o.description}</p>
                 <div className="mt-5"><DetailList items={[["Employer", o.company], ["City", o.city], ["Pay", o.pay], ["Shared by", o.sharedBy], ["Posted", formatDate(o.postedOn)], ["Employer authorisation", o.employerAuthorized ? "Authorised by employer" : "Awaiting employer authorisation"]]} /></div>
               </section>
               <TransferWarning />
               <Panel title="Candidate interest" description="Only the employer sees who expressed interest.">
-                <p className="flex items-center gap-2 text-sm text-muted-foreground"><Users className="size-4" />{o.interested} candidates have expressed interest (sample figure)</p>
+                <p className="flex items-center gap-2 text-sm text-muted-foreground"><Users className="size-4" />{o.interested} candidates have expressed interest{env.useMocks ? " (sample figure)" : ""}</p>
               </Panel>
             </div>
             <aside className="space-y-4">

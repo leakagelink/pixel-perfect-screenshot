@@ -4,6 +4,12 @@ import type { Plan } from "@/types";
  * Membership plans. Prices and validity are configuration, not UI text:
  * change them here (or serve them from the API) and every screen updates.
  */
+export const PLAY_PRODUCT_IDS = {
+  plus: "career_plus",
+  pro: "career_pro",
+  premium: "career_premium",
+} as const;
+
 export const PLANS: Plan[] = [
   {
     id: "free",
@@ -33,12 +39,10 @@ export const PLANS: Plan[] = [
     tagline: "Get noticed faster",
     includes: null,
     features: [
-      "AI resume optimization",
-      "Advanced job matching",
-      "Priority profile visibility",
-      "Job alerts",
-      "Recruiter outreach",
-      "CV distribution",
+      "Ad-free experience",
+      "Higher daily AI career-agent usage",
+      "CV distribution with your consent",
+      "Email support at hello@nearkaam.online",
     ],
     adFree: true,
     highlighted: false,
@@ -51,12 +55,10 @@ export const PLANS: Plan[] = [
     tagline: "Guided job search",
     includes: "Everything in Career Plus",
     features: [
-      "Human CV review",
-      "Advanced AI assistance",
-      "Interview preparation",
-      "Skill gap analysis",
-      "Application assistance",
-      "Progress reports",
+      "Higher AI usage than Career Plus",
+      "Interview practice",
+      "Career diagnosis from your profile and applications",
+      "Salary comparison tools",
     ],
     adFree: true,
     highlighted: true,
@@ -66,14 +68,13 @@ export const PLANS: Plan[] = [
     name: "Career Premium",
     price: 999,
     days: 90,
-    tagline: "Dedicated career support",
+    tagline: "Highest career-tool limits",
     includes: "Everything in Career Pro",
     features: [
-      "Dedicated career support",
-      "Targeted employer outreach",
-      "Interview scheduling assistance",
-      "Weekly application reports",
-      "Human-assisted career support",
+      "Highest daily AI career-agent usage",
+      "Ad-free for 90 days",
+      "CV distribution with your consent",
+      "Email support at hello@nearkaam.online",
     ],
     adFree: true,
     highlighted: false,

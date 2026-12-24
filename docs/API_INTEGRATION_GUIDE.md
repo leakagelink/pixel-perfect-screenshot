@@ -53,7 +53,7 @@ Actions that do change demo data (save job, apply, like, comment, withdraw, revi
 - AI replies (`AgentService`), assessment scoring, interview feedback and career diagnosis.
 - File uploads (resume, task proof): the UI only keeps file names.
 - CV consent enforcement: consultancies must never receive a CV without consent.
-- Ads: web shows labelled placeholders (`src/components/advertising/ad-slot.tsx`, with `data-ad-slot` ids). AdMob runs in the native Android app. Unit IDs are in `src/constants/ads.ts`. App-close ads are not used.
+- Ads: web shows labelled placeholders (`src/components/advertising/ad-slot.tsx`, with `data-ad-slot` ids). AdMob runs in the native Android app through `window.NearKaamAds`. Unit IDs are in `src/constants/ads.ts`. App-close ads are not used.
 
 ## Technology notes
 

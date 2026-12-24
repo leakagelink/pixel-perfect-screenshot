@@ -28,7 +28,9 @@ Relative to `VITE_API_BASE_URL`. Each row maps one method of a service contract 
 | wallet.earningsSeries | GET | /me/wallet/earnings | SeriesPoint[] |
 | subscription.current | GET | /me/subscription | Subscription |
 | subscription.invoices | GET | /me/invoices | Invoice[] |
-| subscription.checkout | POST | /subscriptions/checkout | payment session |
+| subscription.checkout | POST | /subscriptions/checkout | 503 — memberships use Google Play |
+| subscription.confirmPlayPurchase | POST | /subscriptions/play/confirm | Subscription |
+| subscription.cancel | POST | /subscriptions/cancel | Subscription |
 | (plan catalogue) | GET | /plans | Plan[] |
 | career.assessments | GET | /me/assessments | Assessment[] |
 | career.diagnosis | GET | /me/career-diagnosis | DiagnosisFactor[] |

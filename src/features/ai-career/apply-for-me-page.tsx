@@ -11,6 +11,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { q } from "@/hooks/queries";
 import { useAction } from "@/hooks/use-action";
+import { env } from "@/config/env";
 import { services } from "@/services";
 import type { Job } from "@/types";
 import { formatDate, formatSalaryRange } from "@/utils/format";
@@ -31,7 +32,7 @@ function ReviewDialog({ job, onClose }: { job: Job | null; onClose: () => void }
             <div className="rounded-xl bg-muted p-4"><p className="font-medium text-foreground">What will be shared</p><ul className="mt-1 list-disc pl-5 text-muted-foreground"><li>Your profile and Career Passport</li><li>Your current resume</li><li>The note below</li></ul></div>
             <div className="space-y-1.5"><Label htmlFor="cover-note">Note to the employer (optional)</Label><Textarea id="cover-note" rows={3} value={note} onChange={(e) => setNote(e.target.value)} placeholder="A short line on why you fit this role" /></div>
             <div className="flex items-start gap-2.5"><Checkbox id="approve" checked={approved} onCheckedChange={(v) => setApproved(v === true)} /><Label htmlFor="approve" className="font-normal leading-snug">I have reviewed this job and approve sending my application.</Label></div>
-            <IllustrativeNote>Real submission needs the backend. Approving here only records the application in this preview.</IllustrativeNote>
+            {env.useMocks && <IllustrativeNote>Real submission needs the backend. Approving here only records the application in this preview.</IllustrativeNote>}
           </div>
           <DialogFooter><Button variant="outline" onClick={onClose}>Not now</Button><Button disabled={!approved || apply.isPending} onClick={() => apply.mutate(job.id)}>Approve application</Button></DialogFooter>
         </DialogContent>
@@ -62,7 +63,7 @@ export function ApplyForMePage() {
                 <ul className="divide-y divide-border">
                   {recommended.map((job) => (
                     <li key={job.id} className="grid gap-3 py-3 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center">
-                      <div className="min-w-0"><p className="truncate font-medium text-foreground">{job.title}</p><p className="truncate text-sm text-muted-foreground">{job.company} · {job.city} · {job.matchScore}% match (sample)</p><div className="mt-1.5"><StatusBadge status="Pending" /></div></div>
+                      <div className="min-w-0"><p className="truncate font-medium text-foreground">{job.title}</p><p className="truncate text-sm text-muted-foreground">{job.company} · {job.city} · {job.matchScore}% match{env.useMocks ? " (sample)" : ""}</p><div className="mt-1.5"><StatusBadge status="Pending" /></div></div>
                       <div className="flex gap-2"><Button variant="ghost" size="sm" onClick={() => setSkipped((s) => [...s, job.id])}>Skip</Button><Button size="sm" onClick={() => setReviewing(job)}>Review</Button></div>
                     </li>
                   ))}

@@ -10,6 +10,7 @@ import {
 import { Pill, VerifiedBadge } from "@/components/common/badges";
 import { InitialsAvatar } from "@/components/common/page";
 import { Button } from "@/components/ui/button";
+import { env } from "@/config/env";
 import type { Job } from "@/types";
 import { formatExperience, formatRelative, formatSalaryRange } from "@/utils/format";
 
@@ -71,7 +72,8 @@ export function JobCard({
       </ul>
       <div className="mt-auto flex items-center justify-between gap-3 border-t border-border pt-3">
         <span className="text-xs text-muted-foreground">
-          {formatRelative(job.postedOn)} · {job.matchScore}% match (sample)
+          {formatRelative(job.postedOn)}
+          {env.useMocks ? ` · ${job.matchScore}% match (sample)` : ` · ${job.matchScore}% match`}
         </span>
         <Button asChild size="sm" variant="secondary">
           <Link to="/jobs/$jobId" params={{ jobId: job.id }}>

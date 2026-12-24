@@ -105,11 +105,21 @@ export interface WalletService {
   requestWithdrawal(input: { amount: number; method: string }): Promise<Payout>;
 }
 
+export interface PlayPurchaseInput {
+  planId: PlanId;
+  productId: string;
+  purchaseToken: string;
+  orderId: string;
+}
+
 export interface SubscriptionService {
   current(): Promise<Subscription>;
   invoices(): Promise<Invoice[]>;
-  /** Real payment processing lives on the backend. */
+  /** Starts a membership purchase. Live checkout uses Google Play Billing. */
   checkout(planId: PlanId): Promise<unknown>;
+  /** Activates a membership only after the server verifies the Play purchase. */
+  confirmPlayPurchase(input: PlayPurchaseInput): Promise<Subscription>;
+  cancel(): Promise<Subscription>;
 }
 
 export interface CareerService {

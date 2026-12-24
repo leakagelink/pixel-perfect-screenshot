@@ -10,7 +10,7 @@ Browser (TanStack Start UI)
         -> PostgreSQL (Prisma)
         -> optional Redis / BullMQ
         -> private file storage
-        -> Razorpay, Gemini/OpenAI, Google, Comnexa OTP, FCM
+        -> Google Play Billing, Gemini/OpenAI, Google, Comnexa OTP, FCM
 ```
 
 ## Frontend
@@ -30,7 +30,7 @@ Browser (TanStack Start UI)
 
 ## Trust boundaries
 
-- The frontend never receives Razorpay, Gemini, OpenAI or database secrets.
-- Membership activates only after Razorpay signature or webhook verification.
+- The frontend never receives Google Play service-account JSON, Gemini, OpenAI or database secrets.
+- Membership activates only after the API verifies the Google Play purchase token.
 - Wallet balances are computed from immutable ledger rows.
 - Consultancy and employer CV access requires recorded candidate consent.

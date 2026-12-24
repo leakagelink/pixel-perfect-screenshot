@@ -152,14 +152,24 @@
   html {
     scroll-behavior: smooth;
     -webkit-tap-highlight-color: transparent;
+    max-width: 100%;
+    overflow-x: clip;
+    text-size-adjust: 100%;
+    -webkit-text-size-adjust: 100%;
   }
   body {
     background-color: var(--color-background);
     color: var(--color-foreground);
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
-    overflow-x: hidden;
+    overflow-x: clip;
+    max-width: 100%;
     min-height: 100dvh;
+  }
+  img,
+  video,
+  canvas {
+    max-width: 100%;
   }
   button,
   a,

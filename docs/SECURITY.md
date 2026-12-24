@@ -7,7 +7,7 @@
 - Role checks run on the server. Frontend role switching is preview-only.
 - Resumes are stored as private files.
 - CV access for consultancies requires verification and candidate consent.
-- Payment webhooks are idempotent and signature-checked.
+- Memberships are activated only after Google Play verifies the purchase token. Legacy Razorpay webhooks remain signature-checked.
 - Wallet credits use idempotency keys and only happen after task approval.
 - Account deletion anonymises the user and revokes sessions.
 - Legal documents in the database are drafts until counsel review.

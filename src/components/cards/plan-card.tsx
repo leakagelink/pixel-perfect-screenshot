@@ -10,7 +10,6 @@ export function PlanCard({ plan, current = false, action }: { plan: Plan; curren
     <article className={cn("surface relative flex flex-col p-6", plan.highlighted && "border-primary shadow-elegant", current && "ring-2 ring-primary")}>
       <div className="flex flex-wrap items-center gap-2">
         <h3 className="text-lg font-bold text-foreground">{plan.name}</h3>
-        {plan.highlighted && <Pill tone="info">Most chosen plan</Pill>}
         {current && <Pill tone="success">Selected</Pill>}
       </div>
       <p className="mt-1 text-sm text-muted-foreground">{plan.tagline}</p>

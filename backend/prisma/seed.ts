@@ -5,9 +5,9 @@ const prisma = new PrismaClient();
 
 const PLANS = [
   { id: "free", name: "Free", priceInr: 0, days: 0, tagline: "Start your search", includes: null, features: ["Basic job search", "Basic profile", "Basic resume", "Limited job applications", "Basic matching", "Community access", "Limited gig access", "Ad-supported experience"], adFree: false, highlighted: false },
-  { id: "plus", name: "Career Plus", priceInr: 299, days: 30, tagline: "Get noticed faster", includes: null, features: ["AI resume optimization", "Advanced job matching", "Priority profile visibility", "Job alerts", "Recruiter outreach", "CV distribution"], adFree: true, highlighted: false },
-  { id: "pro", name: "Career Pro", priceInr: 599, days: 60, tagline: "Guided job search", includes: "Everything in Career Plus", features: ["Human CV review", "Advanced AI assistance", "Interview preparation", "Skill gap analysis", "Application assistance", "Progress reports"], adFree: true, highlighted: true },
-  { id: "premium", name: "Career Premium", priceInr: 999, days: 90, tagline: "Dedicated career support", includes: "Everything in Career Pro", features: ["Dedicated career support", "Targeted employer outreach", "Interview scheduling assistance", "Weekly application reports", "Human-assisted career support"], adFree: true, highlighted: false },
+  { id: "plus", name: "Career Plus", priceInr: 299, days: 30, tagline: "Get noticed faster", includes: null, features: ["Ad-free experience", "Higher daily AI career-agent usage", "CV distribution with your consent", "Email support at hello@nearkaam.online"], adFree: true, highlighted: false },
+  { id: "pro", name: "Career Pro", priceInr: 599, days: 60, tagline: "Guided job search", includes: "Everything in Career Plus", features: ["Higher AI usage than Career Plus", "Interview practice", "Career diagnosis from your profile and applications", "Salary comparison tools"], adFree: true, highlighted: true },
+  { id: "premium", name: "Career Premium", priceInr: 999, days: 90, tagline: "Highest career-tool limits", includes: "Everything in Career Pro", features: ["Highest daily AI career-agent usage", "Ad-free for 90 days", "CV distribution with your consent", "Email support at hello@nearkaam.online"], adFree: true, highlighted: false },
 ];
 
 async function main() {

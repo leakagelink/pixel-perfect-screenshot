@@ -7,9 +7,12 @@ import { Async, EmptyState } from "@/components/common/states";
 import { PublicLayout, PublicPage } from "@/components/layout/public-layout";
 import { ConfirmDialog } from "@/components/modals/confirm-dialog";
 import { Button } from "@/components/ui/button";
+import { env } from "@/config/env";
 import { q } from "@/hooks/queries";
 import { useAction } from "@/hooks/use-action";
 import { services } from "@/services";
+import { sessionStore } from "@/services/api/session";
+import { currentAppPath } from "@/utils/auth-redirect";
 import { formatDate, formatINR } from "@/utils/format";
 import { GigSearch, type GigSearchProps } from "./gig-search";
 
@@ -42,7 +45,7 @@ export function GigDetailPage({ gigId }: { gigId: string }) {
                     <p className="text-sm font-medium text-teal-ink">{gig.group} · {gig.category}</p>
                     <h1 className="mt-1 text-2xl font-bold text-foreground sm:text-3xl">{gig.title}</h1>
                     <p className="text-sm text-muted-foreground">Published by {gig.publisher}</p>
-                    <div className="mt-3 flex flex-wrap gap-1.5"><VerifiedBadge verified={gig.verified} label="Verified publisher" /><Pill>{gig.kind}</Pill><DemoBadge label="Sample listing" /></div>
+                    <div className="mt-3 flex flex-wrap gap-1.5"><VerifiedBadge verified={gig.verified} label="Verified publisher" /><Pill>{gig.kind}</Pill>{env.useMocks && <DemoBadge label="Sample listing" />}</div>
                     <div className="mt-6"><DetailList items={[["Payment", `${formatINR(gig.pay)} ${gig.payUnit}`], ["Estimated duration", gig.duration], ["Location", gig.city], ["Difficulty", gig.difficulty], ["Task deadline", formatDate(gig.deadline)], ["Open slots", gig.slots]]} /></div>
                   </section>
                   <Panel title="About this gig"><p className="text-sm leading-relaxed text-muted-foreground">{gig.description}</p></Panel>
@@ -57,9 +60,17 @@ export function GigDetailPage({ gigId }: { gigId: string }) {
                       title="Take up this gig?"
                       description="It will be added to your active tasks. Payment is released only after the publisher approves your work."
                       confirmLabel="Yes, add to my tasks"
-                      onConfirm={() => accept.mutate(gig.id)}
+                      onConfirm={() => {
+                        if (!sessionStore.getAccessToken()) {
+                          void navigate({ to: "/auth/login", search: { redirect: currentAppPath() } });
+                          return;
+                        }
+                        accept.mutate(gig.id);
+                      }}
                     />
-                    <p className="text-xs text-muted-foreground">Earnings shown in this preview are illustrative and no money is paid.</p>
+                    {env.useMocks && (
+                      <p className="text-xs text-muted-foreground">Earnings shown in this preview are illustrative and no money is paid.</p>
+                    )}
                   </section>
                   <section className="flex gap-3 rounded-xl bg-warning/10 p-4 text-sm text-warning"><ShieldAlert className="mt-0.5 size-5 shrink-0" /><p>Genuine gigs never ask you to pay a joining or security fee.</p></section>
                 </aside>

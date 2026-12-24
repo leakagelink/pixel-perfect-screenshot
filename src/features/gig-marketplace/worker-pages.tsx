@@ -11,6 +11,7 @@ import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Textarea } from "@/components/ui/textarea";
+import { env } from "@/config/env";
 import { q } from "@/hooks/queries";
 import { useAction } from "@/hooks/use-action";
 import { services } from "@/services";
@@ -46,7 +47,7 @@ export function GigWorkerPage() {
   return (
     <div className="space-y-6">
       <PageHeader title="Gigs & Tasks" description="Your tasks, approvals and earnings from the gig marketplace." actions={<><Button asChild variant="outline"><Link to="/candidate/earn">Earn While Searching</Link></Button><Button asChild><Link to="/gigs">Browse marketplace</Link></Button></>} />
-      <IllustrativeNote>Balances and earnings below are illustrative mock figures, not real money.</IllustrativeNote>
+      {env.useMocks && <IllustrativeNote>Balances and earnings below are illustrative mock figures, not real money.</IllustrativeNote>}
       <StatGrid>
         <StatCard label="Available tasks" value={gigs.data?.length ?? "–"} icon={ClipboardList} />
         <StatCard label="Active tasks" value={by("Active").length} icon={Clock} tone="warning" />
@@ -108,7 +109,7 @@ export function TaskSubmissionPage({ taskId }: { taskId: string }) {
                   <div className="space-y-4">
                     <div className="space-y-1.5"><Label htmlFor="sub-note">Text submission</Label><Textarea id="sub-note" rows={5} placeholder="Describe what you completed (at least 10 characters)" value={note} onChange={(e) => setNote(e.target.value)} /></div>
                     <div>
-                      <Label htmlFor="sub-files" className="flex cursor-pointer flex-col items-center gap-2 rounded-xl border border-dashed border-border p-6 text-center text-sm text-muted-foreground"><FileUp className="size-6 text-primary" />Upload proof or attach files<span className="text-xs">Files stay on your device in this preview — only their names are listed.</span></Label>
+                      <Label htmlFor="sub-files" className="flex cursor-pointer flex-col items-center gap-2 rounded-xl border border-dashed border-border p-6 text-center text-sm text-muted-foreground"><FileUp className="size-6 text-primary" />Upload proof or attach files<span className="text-xs">{env.useMocks ? "Files stay on your device in this preview — only their names are listed." : "Attach proof files. The publisher reviews the names and your note before approving payment."}</span></Label>
                       <input id="sub-files" type="file" multiple className="sr-only" onChange={(e) => setFiles((f) => [...f, ...Array.from(e.target.files ?? []).map((file) => file.name)])} />
                       {files.length > 0 && <ul className="mt-3 space-y-1.5">{files.map((name, i) => <li key={`${name}-${i}`} className="flex items-center justify-between rounded-lg bg-muted px-3 py-1.5 text-sm text-foreground"><span className="truncate">{name}</span><button type="button" aria-label={`Remove ${name}`} onClick={() => setFiles((f) => f.filter((_, index) => index !== i))}><X className="size-4" /></button></li>)}</ul>}
                     </div>

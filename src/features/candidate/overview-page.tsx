@@ -4,14 +4,13 @@ import {
   ArrowRight,
   CalendarClock,
   ClipboardCheck,
-  Eye,
   GraduationCap,
   MessageSquareReply,
   Target,
   Zap,
 } from "lucide-react";
 import { JobCard } from "@/components/cards/job-card";
-import { IllustrativeNote, StatusBadge } from "@/components/common/badges";
+import { StatusBadge } from "@/components/common/badges";
 import { Panel, StatCard, StatGrid } from "@/components/common/page";
 import { ProgressRing } from "@/components/common/progress-ring";
 import { Async, EmptyState, LoadingCards, LoadingRows } from "@/components/common/states";
@@ -23,7 +22,27 @@ import { useSavedJobs } from "@/hooks/use-saved-jobs";
 import { formatDate, formatINR } from "@/utils/format";
 import { applicationTimeline, careerStats } from "@/utils/pipeline";
 
-const PROFILE_COMPLETION = 78;
+function passportCompletion(passport: {
+  name: string;
+  headline: string;
+  city: string;
+  about: string;
+  skills: string[];
+  education: unknown[];
+  experience: unknown[];
+} | undefined): number {
+  if (!passport) return 0;
+  const checks = [
+    passport.name.trim() !== "",
+    passport.headline.trim() !== "",
+    passport.city.trim() !== "",
+    passport.about.trim() !== "",
+    passport.skills.length > 0,
+    passport.education.length > 0,
+    passport.experience.length > 0,
+  ];
+  return Math.round((checks.filter(Boolean).length / checks.length) * 100);
+}
 
 export function CandidateOverviewPage() {
   const passport = useQuery(q.passport());
@@ -41,6 +60,7 @@ export function CandidateOverviewPage() {
     ? Math.round(scores.reduce((sum, s) => sum + s, 0) / scores.length)
     : 0;
   const firstName = passport.data?.name.split(" ")[0] ?? "there";
+  const completion = passportCompletion(passport.data);
 
   return (
     <div className="space-y-6">
@@ -69,7 +89,7 @@ export function CandidateOverviewPage() {
             </div>
           </div>
           <div className="flex items-center gap-4 rounded-2xl bg-card p-4 text-foreground">
-            <ProgressRing value={PROFILE_COMPLETION} size={84} label="Profile completion" />
+            <ProgressRing value={completion} size={84} label="Profile completion" />
             <div>
               <p className="text-sm font-semibold">Profile completion</p>
               <p className="text-xs text-muted-foreground">Add a resume to reach 100%</p>
@@ -84,11 +104,7 @@ export function CandidateOverviewPage() {
         </div>
       </section>
 
-      <IllustrativeNote>
-        Everything on this dashboard is sample data for the design preview.
-      </IllustrativeNote>
-
-      <StatGrid className="lg:grid-cols-3 xl:grid-cols-6">
+      <StatGrid className="lg:grid-cols-3 xl:grid-cols-5">
         <StatCard
           label="Matching jobs"
           value={jobs.data?.filter((j) => j.matchScore >= 80).length ?? "–"}
@@ -112,7 +128,6 @@ export function CandidateOverviewPage() {
           icon={CalendarClock}
           tone="warning"
         />
-        <StatCard label="Resume views" value={23} hint="Sample figure" icon={Eye} />
         <StatCard
           label="Skill assessment score"
           value={`${averageScore}%`}

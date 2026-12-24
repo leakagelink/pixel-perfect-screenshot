@@ -2,7 +2,7 @@
 
 Routing is file-based (TanStack Router): each file in `src/routes` is one URL. Route files are thin — they set the page title and render a screen from `src/features`.
 
-Layout files `candidate.tsx`, `employer.tsx`, `consultancy.tsx`, `publisher.tsx` and `admin.tsx` wrap their child routes in the role's navigation shell.
+Layout files `candidate.tsx`, `employer.tsx`, `consultancy.tsx`, `publisher.tsx` and `admin.tsx` wrap their child routes in the role's navigation shell. Those areas, plus `/onboarding`, open the login screen when no session is stored. After login, the app returns to the page the user tried to open. Public pages stay readable without an account. Applying for a job or gig, and saving a job, also ask the visitor to log in first.
 
 
 ## Public
@@ -27,7 +27,9 @@ Layout files `candidate.tsx`, `employer.tsx`, `consultancy.tsx`, `publisher.tsx`
 | `/pricing` | Pricing | `src/routes/pricing.tsx` |
 | `/privacy` | Privacy Policy | `src/routes/privacy.tsx` |
 | `/recruitment-partners` | Recruitment Partners | `src/routes/recruitment-partners.tsx` |
+| `/ads-policy` | Ads Policy | `src/routes/ads-policy.tsx` |
 | `/refund-policy` | Refund Policy | `src/routes/refund-policy.tsx` |
+| `/delete-account` | Delete account | `src/routes/delete-account.tsx` |
 | `/success-stories` | Success Stories | `src/routes/success-stories.tsx` |
 | `/terms` | Terms of Service | `src/routes/terms.tsx` |
 
@@ -36,7 +38,7 @@ Layout files `candidate.tsx`, `employer.tsx`, `consultancy.tsx`, `publisher.tsx`
 | URL | Screen | Route file |
 | --- | --- | --- |
 | `/auth/forgot-password` | Redirects to mobile login | `src/routes/auth.forgot-password.tsx` |
-| `/auth/login` | Mobile OTP log in | `src/routes/auth.login.tsx` |
+| `/auth/login` | Mobile OTP log in. Optional `redirect` returns the user to that page after OTP. | `src/routes/auth.login.tsx` |
 | `/auth/reset-password` | Redirects to mobile login | `src/routes/auth.reset-password.tsx` |
 | `/auth/role` | Choose Your Role | `src/routes/auth.role.tsx` |
 | `/auth/sign-up` | Mobile OTP sign up | `src/routes/auth.sign-up.tsx` |
@@ -54,7 +56,7 @@ Layout files `candidate.tsx`, `employer.tsx`, `consultancy.tsx`, `publisher.tsx`
 | `/candidate/apply-for-me` | Apply For Me | `src/routes/candidate.apply-for-me.tsx` |
 | `/candidate/assessments` | Skill Assessments | `src/routes/candidate.assessments.tsx` |
 | `/candidate/career-tools` | Career Tools | `src/routes/candidate.career-tools.tsx` |
-| `/candidate/checkout` | Checkout preview | `src/routes/candidate.checkout.tsx` |
+| `/candidate/checkout` | Google Play membership checkout | `src/routes/candidate.checkout.tsx` |
 | `/candidate/command-center` | Career Command Center | `src/routes/candidate.command-center.tsx` |
 | `/candidate/community` | Community | `src/routes/candidate.community.tsx` |
 | `/candidate/cv-distribution` | CV Distribution | `src/routes/candidate.cv-distribution.tsx` |

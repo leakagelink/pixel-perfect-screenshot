@@ -17,6 +17,7 @@ import { cn } from "@/lib/utils";
 import { services } from "@/services";
 import { sessionStore } from "@/services/api/session";
 import type { Role } from "@/types";
+import { safePostLoginPath } from "@/utils/auth-redirect";
 import { GoogleButton, OrDivider, PreviewNext } from "./auth-parts";
 
 const phone = z
@@ -95,7 +96,7 @@ export function SignUpPage() {
   );
 }
 
-export function LoginPage() {
+export function LoginPage({ redirect }: { redirect?: string }) {
   const navigate = useNavigate();
   const {
     register,
@@ -119,7 +120,11 @@ export function LoginPage() {
               onSuccess: () => {
                 void navigate({
                   to: "/auth/verify-phone",
-                  search: { phone: values.phone, intent: "login", name: undefined },
+                  search: {
+                    phone: values.phone,
+                    intent: "login",
+                    ...(redirect ? { redirect } : {}),
+                  },
                 });
               },
             },
@@ -193,10 +198,12 @@ export function VerifyPhonePage({
   phone: phoneNumber,
   intent,
   name,
+  redirect,
 }: {
   phone: string;
   intent: "login" | "signup";
   name?: string;
+  redirect?: string;
 }) {
   const [code, setCode] = useState("");
   const [secondsLeft, setSecondsLeft] = useState(RESEND_SECONDS);
@@ -210,7 +217,9 @@ export function VerifyPhonePage({
       if (!user) return;
       setRole(user.role);
       setPlanId(user.planId);
-      void navigate({ to: intent === "signup" ? "/auth/role" : roleMeta(user.role).home });
+      const fallback = intent === "signup" ? "/auth/role" : roleMeta(user.role).home;
+      const next = intent === "signup" ? fallback : safePostLoginPath(redirect, fallback);
+      void navigate({ href: next });
     },
   });
   const resend = useAction(services.auth.sendOtp, {

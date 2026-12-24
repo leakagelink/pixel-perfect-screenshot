@@ -9,6 +9,7 @@ import { PageHeader, Panel, StatCard, StatGrid } from "@/components/common/page"
 import { MeterBar, ProgressRing } from "@/components/common/progress-ring";
 import { Async, EmptyState, LoadingRows } from "@/components/common/states";
 import { Button } from "@/components/ui/button";
+import { env } from "@/config/env";
 import { q } from "@/hooks/queries";
 import { formatDate, formatLPA } from "@/utils/format";
 
@@ -17,7 +18,7 @@ export function DiagnosisPage() {
   return (
     <div className="space-y-6">
       <PageHeader title="Why Am I Not Getting Hired?" description="A career diagnosis across your resume, skills, experience, salary expectations and applications." />
-      <IllustrativeNote>These are example insights for the design preview. A real diagnosis will be generated from your actual profile and applications.</IllustrativeNote>
+      {env.useMocks && <IllustrativeNote>These are example insights for the design preview. A real diagnosis will be generated from your actual profile and applications.</IllustrativeNote>}
       <Async query={diagnosis} loading={<LoadingRows />}>
         {(factors) => {
           const overall = Math.round(factors.reduce((sum, f) => sum + f.score, 0) / Math.max(1, factors.length));
@@ -27,7 +28,7 @@ export function DiagnosisPage() {
               <Panel>
                 <div className="grid gap-5 sm:grid-cols-[auto_minmax(0,1fr)] sm:items-center">
                   <ProgressRing value={overall} size={120} label="Overall hiring readiness" />
-                  <div><h2 className="text-lg font-semibold text-foreground">Overall hiring readiness (example)</h2><p className="mt-1 text-sm text-muted-foreground">Biggest opportunities: {weakest.map((f) => f.label.toLowerCase()).join(" and ")}. Fixing these first is likely to help most.</p></div>
+                  <div><h2 className="text-lg font-semibold text-foreground">Overall hiring readiness{env.useMocks ? " (example)" : ""}</h2><p className="mt-1 text-sm text-muted-foreground">Biggest opportunities: {weakest.map((f) => f.label.toLowerCase()).join(" and ")}. Fixing these first is likely to help most.</p></div>
                 </div>
               </Panel>
               <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
@@ -59,7 +60,7 @@ export function SalaryPage() {
   return (
     <div className="space-y-6">
       <PageHeader title="Salary Reality Check" description="Compare estimated salaries by role, location, experience, industry and skills." />
-      <IllustrativeNote>Salary figures are illustrative estimates for this preview, not market data.</IllustrativeNote>
+      <IllustrativeNote>Salary figures are estimates for comparison. They are not a guaranteed offer or a live market survey.</IllustrativeNote>
       <Async query={benchmarks} loading={<LoadingRows />}>
         {(all) => {
           const roles = Array.from(new Set(all.map((b) => b.role)));

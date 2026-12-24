@@ -293,6 +293,11 @@ export const mockServices: Services = {
     current: () => respond(db.subscription),
     invoices: () => respond(db.invoices),
     checkout: () => notConnected("Payment"),
+    confirmPlayPurchase: () => notConnected("Google Play purchase verification"),
+    cancel: () => {
+      db.subscription = { ...db.subscription, planId: "free", expiresOn: null, autoRenew: false };
+      return respond(db.subscription);
+    },
   },
   career: {
     assessments: () => respond(db.assessments),

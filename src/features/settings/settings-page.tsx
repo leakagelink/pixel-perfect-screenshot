@@ -246,6 +246,20 @@ export function SettingsPage({ role = "candidate" }: { role?: Role }) {
           <Panel title="Consent management" description="You can withdraw consent at any time.">
             <div className="space-y-3">{toggles("consent")}</div>
           </Panel>
+          <Panel title="Advertising" description="Free-plan ads are served by Google AdMob in the Android app.">
+            <p className="text-sm text-muted-foreground">
+              Paid plans are ad-free. You can limit ad personalisation in Android Settings, under
+              Google, then Ads. Read the{" "}
+              <Link to="/ads-policy" className="font-medium text-primary underline-offset-4 hover:underline">
+                Ads Policy
+              </Link>{" "}
+              and{" "}
+              <Link to="/privacy" className="font-medium text-primary underline-offset-4 hover:underline">
+                Privacy Policy
+              </Link>
+              .
+            </p>
+          </Panel>
         </TabsContent>
         <TabsContent value="notifications">
           <Panel title="Notification preferences">
@@ -302,7 +316,7 @@ export function SettingsPage({ role = "candidate" }: { role?: Role }) {
             </div>
             {language !== "English" && (
               <p className="mt-3 text-sm text-muted-foreground">
-                Translations aren't included in this preview, so the interface stays in English.
+                The interface is currently available in English. Your language preference is saved for later.
               </p>
             )}
           </Panel>
@@ -339,7 +353,7 @@ export function SettingsPage({ role = "candidate" }: { role?: Role }) {
                   </Button>
                 }
                 title="Delete your account?"
-                description="This can't be undone. In this preview nothing is deleted — account deletion needs the backend."
+                description="This can't be undone. Your profile, applications and wallet history will be removed."
                 confirmLabel="Delete account"
                 onConfirm={() => {
                   if (env.useMocks) notifyBackendNeeded("Account deletion");

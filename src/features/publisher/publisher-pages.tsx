@@ -17,6 +17,7 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import { env } from "@/config/env";
 import { GIG_CATEGORIES, GIG_GROUPS } from "@/constants/catalog";
 import { DEMO_TODAY } from "@/constants/brand";
 import { q } from "@/hooks/queries";
@@ -38,7 +39,7 @@ export function PublisherOverviewPage() {
   return (
     <div className="space-y-6">
       <PageHeader title="Task Publisher Overview" description="Your published tasks, workers and budget." actions={<Button asChild><Link to="/publisher/create">Create a task or gig</Link></Button>} />
-      <IllustrativeNote />
+      {env.useMocks && <IllustrativeNote />}
       <StatGrid>
         <StatCard label="Published tasks" value={all.length} icon={ClipboardList} />
         <StatCard label="Active tasks" value={all.filter((t) => t.status === "Active").length} icon={Zap} tone="teal" />
@@ -107,7 +108,7 @@ export function CreateTaskPage() {
           <Panel title="Summary">
             <DetailList items={[["Pay per worker", formatINR(Math.floor(budget / workers))], ["Total budget", formatINR(budget)]]} />
             <Button type="submit" className="mt-5 w-full" disabled={create.isPending}>Publish {kind.toLowerCase()}</Button>
-            <p className="mt-2 text-xs text-muted-foreground">In this preview the task is added to your list only; no budget is charged.</p>
+            {env.useMocks && <p className="mt-2 text-xs text-muted-foreground">In this preview the task is added to your list only; no budget is charged.</p>}
           </Panel>
         </div>
       </form>
@@ -147,7 +148,7 @@ function ReviewDialog({ submission, onClose }: { submission: Submission | null; 
           <DialogHeader><DialogTitle>Review submission</DialogTitle><DialogDescription>{submission.taskTitle}</DialogDescription></DialogHeader>
           <div className="space-y-4 text-sm">
             <section><h3 className="mb-2 font-semibold text-foreground">Worker details</h3><DetailList items={[["Worker", submission.worker], ["City", submission.workerCity], ["Tasks completed before", submission.completedTasks], ["Payment on approval", formatINR(submission.pay)], ["Submitted", formatDate(submission.submittedOn)], ["Status", <StatusBadge key="s" status={submission.status} />]]} /></section>
-            <section><h3 className="mb-2 font-semibold text-foreground">Submitted files</h3><ul className="space-y-1.5">{submission.files.map((f) => <li key={f} className="flex items-center gap-2 rounded-lg bg-muted px-3 py-2 text-foreground"><FileText className="size-4 text-muted-foreground" />{f}<span className="ml-auto text-xs text-muted-foreground">sample file name</span></li>)}</ul><p className="mt-2 text-muted-foreground">“{submission.note}”</p></section>
+            <section><h3 className="mb-2 font-semibold text-foreground">Submitted files</h3><ul className="space-y-1.5">{submission.files.map((f) => <li key={f} className="flex items-center gap-2 rounded-lg bg-muted px-3 py-2 text-foreground"><FileText className="size-4 text-muted-foreground" />{f}{env.useMocks && <span className="ml-auto text-xs text-muted-foreground">sample file name</span>}</li>)}</ul><p className="mt-2 text-muted-foreground">“{submission.note}”</p></section>
             <div className="space-y-1.5"><Label htmlFor="review-feedback">Feedback for the worker</Label><Textarea id="review-feedback" rows={3} placeholder="Required when rejecting or raising a dispute (at least 10 characters)" value={feedback} onChange={(e) => setFeedback(e.target.value)} /></div>
             {submission.feedback && <p className="rounded-lg bg-muted px-3 py-2 text-muted-foreground">Previous feedback: {submission.feedback}</p>}
           </div>
@@ -196,7 +197,7 @@ export function ExpensesPage() {
   return (
     <div className="space-y-6">
       <PageHeader title="Expenses" description="What you've spent on tasks and how much budget is left." />
-      <IllustrativeNote />
+      {env.useMocks && <IllustrativeNote />}
       <Async query={tasks} loading={<LoadingRows />}>
         {(all) => {
           const budget = all.reduce((s, t) => s + t.budget, 0);

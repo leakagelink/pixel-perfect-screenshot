@@ -1,5 +1,27 @@
 import { Link } from "@tanstack/react-router";
-import { ChevronDown, Search } from "lucide-react";
+import {
+  Building2,
+  ChevronDown,
+  ChevronRight,
+  CircleHelp,
+  CreditCard,
+  FileText,
+  Handshake,
+  Info,
+  Mail,
+  Megaphone,
+  MessagesSquare,
+  Newspaper,
+  RotateCcw,
+  Scale,
+  Search,
+  Shield,
+  Sparkles,
+  Star,
+  Wrench,
+  Zap,
+  type LucideIcon,
+} from "lucide-react";
 import { useState, type ReactNode } from "react";
 import { BrandLogo } from "@/components/common/brand-logo";
 import { AppTabBar } from "@/components/navigation/app-tab-bar";
@@ -18,11 +40,57 @@ import { LEGAL_NAV, PUBLIC_MORE, PUBLIC_NAV, PUBLIC_TABS } from "@/constants/nav
 const linkClass =
   "rounded-lg px-3 py-2 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground";
 
+const MENU_ICONS: Record<string, LucideIcon> = {
+  "/jobs": Search,
+  "/gigs": Zap,
+  "/career-tools": Wrench,
+  "/employers": Building2,
+  "/pricing": CreditCard,
+  "/community": MessagesSquare,
+  "/about": Info,
+  "/how-it-works": Sparkles,
+  "/recruitment-partners": Handshake,
+  "/success-stories": Star,
+  "/blog": Newspaper,
+  "/faq": CircleHelp,
+  "/contact": Mail,
+  "/privacy": Shield,
+  "/terms": Scale,
+  "/ads-policy": Megaphone,
+  "/refund-policy": RotateCcw,
+  "/delete-account": Shield,
+};
+
+function MenuLink({
+  to,
+  label,
+  onClick,
+}: {
+  to: string;
+  label: string;
+  onClick: () => void;
+}) {
+  const Icon = MENU_ICONS[to] ?? FileText;
+  return (
+    <Link
+      to={to}
+      onClick={onClick}
+      className="flex min-h-11 items-center gap-3 rounded-xl bg-card px-3 py-2 text-sm font-medium text-foreground hover:bg-accent"
+    >
+      <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-primary/10 text-primary">
+        <Icon className="size-4" />
+      </span>
+      <span className="min-w-0 flex-1">{label}</span>
+      <ChevronRight className="size-4 shrink-0 text-muted-foreground" />
+    </Link>
+  );
+}
+
 function Header() {
   return (
     <header className="sticky top-0 z-40 border-b border-border/50 bg-background/88 pt-[env(safe-area-inset-top)] backdrop-blur-xl">
-      <div className="mx-auto flex h-14 max-w-7xl items-center gap-3 px-4 sm:h-16 sm:px-6">
-        <BrandLogo />
+      <div className="mx-auto flex h-14 max-w-7xl items-center gap-2 px-4 sm:h-16 sm:gap-3 sm:px-6">
+        <BrandLogo className="min-w-0" />
         <nav className="ml-4 hidden items-center lg:flex" aria-label="Main">
           {PUBLIC_NAV.map((item) => (
             <Link
@@ -104,7 +172,7 @@ function Footer() {
       </div>
       <div className="border-t border-navy-foreground/10">
         <p className="mx-auto max-w-7xl px-4 py-5 text-xs text-navy-foreground/60 sm:px-6">
-          {BRAND.fullName} · Find nearby jobs, build your career, earn while you grow.
+          {BRAND.fullName} · {BRAND.supportEmail} · Find nearby jobs, build your career, earn while you grow.
         </p>
       </div>
     </footer>
@@ -114,45 +182,65 @@ function Footer() {
 export function PublicLayout({ children }: { children: ReactNode }) {
   const [open, setOpen] = useState(false);
   return (
-    <div className="flex min-h-dvh flex-col bg-background">
+    <div className="flex min-h-dvh max-w-full flex-col bg-background">
       <Header />
       <Sheet open={open} onOpenChange={setOpen}>
-        <SheetContent side="right" className="w-[min(22rem,100vw)] overflow-y-auto">
-          <SheetHeader>
-            <SheetTitle>{BRAND.fullName}</SheetTitle>
+        <SheetContent
+          side="right"
+          className="flex h-dvh w-full max-w-none flex-col gap-0 overflow-hidden p-0 pt-[env(safe-area-inset-top)] sm:max-w-sm"
+        >
+          <SheetHeader className="shrink-0 border-b border-border px-4 py-3 pr-14 text-left">
+            <BrandLogo onClick={() => setOpen(false)} />
+            <SheetTitle className="sr-only">{BRAND.fullName}</SheetTitle>
           </SheetHeader>
-          <nav className="flex flex-col gap-1 px-4 pb-6" aria-label="Mobile">
-            {[...PUBLIC_NAV, ...PUBLIC_MORE, ...LEGAL_NAV].map((item) => (
-              <Link
-                key={item.to}
-                to={item.to}
-                onClick={() => setOpen(false)}
-                className="rounded-xl px-3 py-3 text-sm font-medium text-foreground hover:bg-accent"
-              >
-                {item.label}
-              </Link>
+          <nav
+            className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto px-3 py-3"
+            aria-label="Mobile"
+          >
+            {[
+              { title: "Explore", items: PUBLIC_NAV },
+              { title: "Company", items: PUBLIC_MORE },
+              { title: "Legal", items: LEGAL_NAV },
+            ].map((group) => (
+              <div key={group.title}>
+                <p className="px-1 pb-2 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
+                  {group.title}
+                </p>
+                <div className="flex flex-col gap-1.5">
+                  {group.items.map((item) => (
+                    <MenuLink
+                      key={item.to}
+                      to={item.to}
+                      label={item.label}
+                      onClick={() => setOpen(false)}
+                    />
+                  ))}
+                </div>
+              </div>
             ))}
-            <div className="mt-4 grid grid-cols-2 gap-2">
-              <Button asChild variant="outline">
+          </nav>
+          <div className="shrink-0 border-t border-border bg-background px-3 py-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))]">
+            <div className="grid grid-cols-2 gap-2">
+              <Button asChild variant="outline" className="h-11">
                 <Link to="/auth/login" onClick={() => setOpen(false)}>
                   Log in
                 </Link>
               </Button>
-              <Button asChild>
+              <Button asChild className="h-11">
                 <Link to="/auth/sign-up" onClick={() => setOpen(false)}>
                   Sign up
                 </Link>
               </Button>
             </div>
-            <Button asChild variant="secondary" className="mt-2">
+            <Button asChild variant="secondary" className="mt-2 h-11 w-full">
               <Link to="/candidate" onClick={() => setOpen(false)}>
                 Open app
               </Link>
             </Button>
-          </nav>
+          </div>
         </SheetContent>
       </Sheet>
-      <main className="app-pad flex-1 lg:pb-0">{children}</main>
+      <main className="app-pad min-w-0 max-w-full flex-1 lg:pb-0">{children}</main>
       <Footer />
       <AppTabBar tabs={PUBLIC_TABS} onMore={() => setOpen(true)} moreLabel="Account" />
     </div>

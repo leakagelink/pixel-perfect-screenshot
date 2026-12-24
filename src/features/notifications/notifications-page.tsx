@@ -55,7 +55,7 @@ export function NotificationsPage() {
           </Async>
         </TabsContent>
         <TabsContent value="settings">
-          <Panel title="Choose what you hear about" description="Turn categories on or off. Preferences are kept only in this preview.">
+          <Panel title="Choose what you hear about" description="Turn categories on or off for this device.">
             <ul className="grid gap-3 sm:grid-cols-2">
               {NOTIFICATION_CATEGORIES.map((c) => <li key={c} className="flex items-center justify-between gap-3 rounded-xl border border-border p-3"><Label htmlFor={`mute-${c}`} className="font-normal">{c}</Label><Switch id={`mute-${c}`} checked={!muted.includes(c)} onCheckedChange={(on) => setMuted((m) => (on ? m.filter((x) => x !== c) : [...m, c]))} /></li>)}
             </ul>

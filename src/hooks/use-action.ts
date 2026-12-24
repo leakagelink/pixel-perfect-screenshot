@@ -1,6 +1,7 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { env } from "@/config/env";
+import { BRAND } from "@/constants/brand";
 import { BackendNotConnectedError } from "@/services";
 
 interface ActionOptions<TResult> {
@@ -36,7 +37,9 @@ export function useAction<TInput, TResult>(
     onError: (error) => {
       if (error instanceof BackendNotConnectedError) {
         toast.info(`${error.action} is not available yet`, {
-          description: "This is a frontend preview. It will work once the backend is connected.",
+          description: env.useMocks
+            ? "This is a frontend preview. It will work once the backend is connected."
+            : `This action is not available in the app yet. Email ${BRAND.supportEmail} if you need help.`,
         });
       } else {
         toast.error(error instanceof Error ? error.message : "Something went wrong.");
@@ -48,6 +51,8 @@ export function useAction<TInput, TResult>(
 /** For controls whose real behaviour needs the backend: says so instead of pretending. */
 export const notifyBackendNeeded = (action: string): void => {
   toast.info(`${action} is not available yet`, {
-    description: "This is a frontend preview. It will work once the backend is connected.",
+    description: env.useMocks
+      ? "This is a frontend preview. It will work once the backend is connected."
+      : `This action is not available in the app yet. Email ${BRAND.supportEmail} if you need help.`,
   });
 };

@@ -16,10 +16,19 @@ export function BrandMark({ className }: { className?: string }) {
   );
 }
 
-export function BrandLogo({ className, light = false }: { className?: string; light?: boolean }) {
+export function BrandLogo({
+  className,
+  light = false,
+  onClick,
+}: {
+  className?: string;
+  light?: boolean;
+  onClick?: () => void;
+}) {
   return (
     <Link
       to="/"
+      onClick={onClick}
       className={cn("flex min-w-0 items-center gap-2.5", className)}
       aria-label={`${BRAND.fullName} home`}
     >

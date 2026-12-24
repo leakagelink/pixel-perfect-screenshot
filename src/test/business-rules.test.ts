@@ -171,6 +171,7 @@ describe("career stats and formatting", () => {
 
 describe("ad placement rules", () => {
   it("keeps the AdMob units the owner provided and does not define an app-open unit", () => {
+    expect(ADMOB.publisherId).toBe("pub-1475323931624357");
     expect(ADMOB.appId).toBe("ca-app-pub-1475323931624357~8178753084");
     expect(ADMOB.units).toEqual({
       banner: "ca-app-pub-1475323931624357/3890501206",

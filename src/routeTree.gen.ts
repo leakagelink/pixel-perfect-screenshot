@@ -12,12 +12,14 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AboutRouteImport } from './routes/about'
 import { Route as AdminRouteImport } from './routes/admin'
+import { Route as AdsPolicyRouteImport } from './routes/ads-policy'
 import { Route as BlogRouteImport } from './routes/blog'
 import { Route as CandidateRouteImport } from './routes/candidate'
 import { Route as CareerToolsRouteImport } from './routes/career-tools'
 import { Route as CommunityRouteImport } from './routes/community'
 import { Route as ConsultancyRouteImport } from './routes/consultancy'
 import { Route as ContactRouteImport } from './routes/contact'
+import { Route as DeleteAccountRouteImport } from './routes/delete-account'
 import { Route as EmployerRouteImport } from './routes/employer'
 import { Route as EmployersRouteImport } from './routes/employers'
 import { Route as FaqRouteImport } from './routes/faq'
@@ -143,6 +145,11 @@ const AdminRoute = AdminRouteImport.update({
   path: '/admin',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AdsPolicyRoute = AdsPolicyRouteImport.update({
+  id: '/ads-policy',
+  path: '/ads-policy',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const BlogRoute = BlogRouteImport.update({
   id: '/blog',
   path: '/blog',
@@ -171,6 +178,11 @@ const ConsultancyRoute = ConsultancyRouteImport.update({
 const ContactRoute = ContactRouteImport.update({
   id: '/contact',
   path: '/contact',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DeleteAccountRoute = DeleteAccountRouteImport.update({
+  id: '/delete-account',
+  path: '/delete-account',
   getParentRoute: () => rootRouteImport,
 } as any)
 const EmployerRoute = EmployerRouteImport.update({
@@ -726,12 +738,14 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
   '/admin': typeof AdminRouteWithChildren
+  '/ads-policy': typeof AdsPolicyRoute
   '/blog': typeof BlogRoute
   '/candidate': typeof CandidateRouteWithChildren
   '/career-tools': typeof CareerToolsRoute
   '/community': typeof CommunityRoute
   '/consultancy': typeof ConsultancyRouteWithChildren
   '/contact': typeof ContactRoute
+  '/delete-account': typeof DeleteAccountRoute
   '/employer': typeof EmployerRouteWithChildren
   '/employers': typeof EmployersRoute
   '/faq': typeof FaqRoute
@@ -845,10 +859,12 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
+  '/ads-policy': typeof AdsPolicyRoute
   '/blog': typeof BlogRoute
   '/career-tools': typeof CareerToolsRoute
   '/community': typeof CommunityRoute
   '/contact': typeof ContactRoute
+  '/delete-account': typeof DeleteAccountRoute
   '/employers': typeof EmployersRoute
   '/faq': typeof FaqRoute
   '/how-it-works': typeof HowItWorksRoute
@@ -962,12 +978,14 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
   '/admin': typeof AdminRouteWithChildren
+  '/ads-policy': typeof AdsPolicyRoute
   '/blog': typeof BlogRoute
   '/candidate': typeof CandidateRouteWithChildren
   '/career-tools': typeof CareerToolsRoute
   '/community': typeof CommunityRoute
   '/consultancy': typeof ConsultancyRouteWithChildren
   '/contact': typeof ContactRoute
+  '/delete-account': typeof DeleteAccountRoute
   '/employer': typeof EmployerRouteWithChildren
   '/employers': typeof EmployersRoute
   '/faq': typeof FaqRoute
@@ -1084,12 +1102,14 @@ export interface FileRouteTypes {
     | '/'
     | '/about'
     | '/admin'
+    | '/ads-policy'
     | '/blog'
     | '/candidate'
     | '/career-tools'
     | '/community'
     | '/consultancy'
     | '/contact'
+    | '/delete-account'
     | '/employer'
     | '/employers'
     | '/faq'
@@ -1203,10 +1223,12 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/about'
+    | '/ads-policy'
     | '/blog'
     | '/career-tools'
     | '/community'
     | '/contact'
+    | '/delete-account'
     | '/employers'
     | '/faq'
     | '/how-it-works'
@@ -1319,12 +1341,14 @@ export interface FileRouteTypes {
     | '/'
     | '/about'
     | '/admin'
+    | '/ads-policy'
     | '/blog'
     | '/candidate'
     | '/career-tools'
     | '/community'
     | '/consultancy'
     | '/contact'
+    | '/delete-account'
     | '/employer'
     | '/employers'
     | '/faq'
@@ -1440,12 +1464,14 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AboutRoute: typeof AboutRoute
   AdminRoute: typeof AdminRouteWithChildren
+  AdsPolicyRoute: typeof AdsPolicyRoute
   BlogRoute: typeof BlogRoute
   CandidateRoute: typeof CandidateRouteWithChildren
   CareerToolsRoute: typeof CareerToolsRoute
   CommunityRoute: typeof CommunityRoute
   ConsultancyRoute: typeof ConsultancyRouteWithChildren
   ContactRoute: typeof ContactRoute
+  DeleteAccountRoute: typeof DeleteAccountRoute
   EmployerRoute: typeof EmployerRouteWithChildren
   EmployersRoute: typeof EmployersRoute
   FaqRoute: typeof FaqRoute
@@ -1496,6 +1522,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/ads-policy': {
+      id: '/ads-policy'
+      path: '/ads-policy'
+      fullPath: '/ads-policy'
+      preLoaderRoute: typeof AdsPolicyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/blog': {
       id: '/blog'
       path: '/blog'
@@ -1536,6 +1569,13 @@ declare module '@tanstack/react-router' {
       path: '/contact'
       fullPath: '/contact'
       preLoaderRoute: typeof ContactRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/delete-account': {
+      id: '/delete-account'
+      path: '/delete-account'
+      fullPath: '/delete-account'
+      preLoaderRoute: typeof DeleteAccountRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/employer': {
@@ -2525,12 +2565,14 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AboutRoute: AboutRoute,
   AdminRoute: AdminRouteWithChildren,
+  AdsPolicyRoute: AdsPolicyRoute,
   BlogRoute: BlogRoute,
   CandidateRoute: CandidateRouteWithChildren,
   CareerToolsRoute: CareerToolsRoute,
   CommunityRoute: CommunityRoute,
   ConsultancyRoute: ConsultancyRouteWithChildren,
   ContactRoute: ContactRoute,
+  DeleteAccountRoute: DeleteAccountRoute,
   EmployerRoute: EmployerRouteWithChildren,
   EmployersRoute: EmployersRoute,
   FaqRoute: FaqRoute,

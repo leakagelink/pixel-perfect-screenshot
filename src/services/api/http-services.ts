@@ -101,17 +101,14 @@ export const httpServices: Partial<Services> = {
   subscription: {
     current: () => http.get<Subscription>(endpoints.subscription.current),
     invoices: () => http.get<Invoice[]>(endpoints.subscription.invoices),
-    checkout: async (planId: PlanId) => {
-      const order = await http.post<{
-        orderId: string;
-        amount: number;
-        currency: string;
-        keyId: string;
-      }>(endpoints.subscription.checkout, { planId });
+    checkout: async () => {
       throw new Error(
-        `Razorpay order ${order.orderId} created. Complete payment in Razorpay Checkout; membership activates only after server verification.`,
+        "Paid memberships are purchased in the NearKaam Android app with Google Play Billing.",
       );
     },
+    confirmPlayPurchase: (input) =>
+      http.post<Subscription>(endpoints.subscription.playConfirm, input),
+    cancel: () => http.post<Subscription>(endpoints.subscription.cancel),
   },
   career: {
     assessments: () => http.get<Assessment[]>(endpoints.career.assessments),
