@@ -3,7 +3,7 @@ import { PricingPage } from "@/features/public/info-pages";
 import { pageHead } from "@/utils/seo";
 
 export const Route = createFileRoute("/pricing")({
-  head: () => pageHead("Pricing", "Free, Career Plus, Career Pro and Career Premium membership plans."),
+  head: () => pageHead("Free", "NearKaam is free to use. Membership plans are not on sale."),
   component: RoutePage,
 });
 

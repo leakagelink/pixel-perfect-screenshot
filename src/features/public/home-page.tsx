@@ -12,7 +12,6 @@ import {
 } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import { GigCard } from "@/components/cards/gig-card";
-import { PlanCard } from "@/components/cards/plan-card";
 import { IllustrativeNote, VerifiedBadge } from "@/components/common/badges";
 import { InitialsAvatar } from "@/components/common/page";
 import { Async, LoadingCards } from "@/components/common/states";
@@ -36,7 +35,6 @@ import { env } from "@/config/env";
 import { BRAND } from "@/constants/brand";
 import { CITIES, JOB_CATEGORIES } from "@/constants/catalog";
 import { FAQS, HOW_IT_WORKS, SUCCESS_STORIES } from "@/constants/content";
-import { PLANS } from "@/constants/plans";
 import { q } from "@/hooks/queries";
 import { formatSalaryRange } from "@/utils/format";
 
@@ -434,32 +432,22 @@ export function HomePage() {
 
         <section>
           <SectionHeading
-            eyebrow="Membership plans"
-            title="Free to start. Upgrade when you want more help."
+            eyebrow="Free to use"
+            title="NearKaam is free. No membership purchase is required."
             action={
               <Button asChild variant="outline">
-                <Link to="/pricing">Compare plans</Link>
+                <Link to="/pricing">See what is free</Link>
               </Button>
             }
           />
-          <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
-            {PLANS.map((plan) => (
-              <PlanCard
-                key={plan.id}
-                plan={plan}
-                action={
-                  <Button
-                    asChild
-                    className="w-full"
-                    variant={plan.highlighted ? "default" : "outline"}
-                  >
-                    <Link to="/pricing">
-                      {plan.price === 0 ? "Start free" : `Choose ${plan.name}`}
-                    </Link>
-                  </Button>
-                }
-              />
-            ))}
+          <div className="surface max-w-3xl p-6">
+            <p className="text-sm leading-relaxed text-muted-foreground">
+              Search jobs, build your profile and use career tools without buying a plan. Paid
+              memberships are not on sale in the app right now.
+            </p>
+            <Button asChild className="mt-5">
+              <Link to="/auth/sign-up">Start free</Link>
+            </Button>
           </div>
         </section>
 

@@ -6,7 +6,7 @@ export const Route = createFileRoute("/privacy")({
   head: () =>
     pageHead(
       "Privacy Policy",
-      "How NearKaam handles personal information, Google Play purchases and AdMob ads.",
+      "How NearKaam handles personal information and AdMob ads.",
     ),
   component: RoutePage,
 });

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { ADMOB } from "@/constants/ads";
-import { PLANS } from "@/constants/plans";
+import { MEMBERSHIPS_FOR_SALE, PLANS } from "@/constants/plans";
 import {
   emptyOnboarding,
   profileCompletion,
@@ -59,6 +59,9 @@ describe("membership plans", () => {
   it("makes every paid plan ad-free and keeps the free plan ad-supported", () => {
     expect(PLANS.filter((p) => p.price > 0).every((p) => p.adFree)).toBe(true);
     expect(PLANS.find((p) => p.id === "free")?.adFree).toBe(false);
+  });
+  it("keeps membership plans off sale while the app is free", () => {
+    expect(MEMBERSHIPS_FOR_SALE).toBe(false);
   });
 });
 

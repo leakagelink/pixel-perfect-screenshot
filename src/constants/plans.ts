@@ -10,6 +10,9 @@ export const PLAY_PRODUCT_IDS = {
   premium: "career_premium",
 } as const;
 
+/** Paid memberships are not sold in the app for now. NearKaam stays free. */
+export const MEMBERSHIPS_FOR_SALE = false;
+
 export const PLANS: Plan[] = [
   {
     id: "free",

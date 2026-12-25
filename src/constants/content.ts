@@ -8,16 +8,15 @@ export const HOW_IT_WORKS = [
 ];
 
 export const FAQS = [
-  { q: "Is it free to search and apply for jobs?", a: "Yes. The Free plan covers job search, a basic profile and resume, community access and a limited number of applications. Paid plans add career assistance and remove ads." },
+  { q: "Is it free to search and apply for jobs?", a: "Yes. NearKaam is free to use. Job search, a basic profile and resume, community access and applications do not require a membership purchase." },
   { q: "Do I ever have to pay an employer or recruiter?", a: "No. Genuine employers never charge candidates. If anyone asks for a registration, training or security fee, report it from the job page or the Job Safety centre." },
   { q: "How is this different from a job portal?", a: "Alongside listings you get an AI career agent, skill assessments, interview practice, a referral and opportunity exchange, and a gig marketplace so you can earn while you search." },
   { q: "What does 'verified employer' mean?", a: "The employer's business documents were checked. Each company page explains what has and has not been confirmed instead of showing a single score." },
   { q: "How do gig payments work?", a: "Earnings stay pending until the task publisher approves your work, then move to your available balance, from where you can request a withdrawal." },
   { q: "Can someone transfer a job offer to me through the Opportunity Exchange?", a: "No. Job offers are not transferable. The exchange lets people share openings and referrals; the employer reviews and approves every candidate." },
   { q: "Will my CV be shared without asking me?", a: "No. CV distribution and consultancy access both depend on your consent, which you can withdraw at any time from Settings." },
-  { q: "What do paid plans include?", a: "Career Plus, Pro and Premium remove ads and raise daily AI career-agent limits. Career Plus and above can distribute a CV after you give consent. Exact features are listed on the Pricing page." },
-  { q: "How do I pay for a membership?", a: "Paid memberships are bought in the NearKaam Android app with Google Play Billing. The website does not take card or UPI payments for these digital plans. Gig earnings and withdrawals are separate from membership purchases." },
-  { q: "How do ads work?", a: "The free plan may show labelled Google AdMob ads in the Android app. Paid plans are ad-free. Ads are never required to apply for a job, and they are not shown when you close or leave the app. Details are on the Ads Policy page." },
+  { q: "Do I need to buy a membership?", a: "No. Membership plans are not on sale right now. NearKaam does not take membership payments on the website or in the Android app." },
+  { q: "How do ads work?", a: "The Android app may show labelled Google AdMob ads. Ads are never required to apply for a job, and they are not shown when you close or leave the app. Details are on the Ads Policy page." },
   { q: "How do I contact support?", a: "Email hello@nearkaam.online. You can also use the Contact Us form, which opens a message to that address." },
 ];
 

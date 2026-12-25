@@ -6,7 +6,7 @@ This is a living checklist. The Lovable UI is preserved. The NestJS API lives in
 
 - PostgreSQL schema migrated and configuration seed applied.
 - API health, plans, sign-up, sign-in, `/auth/me`, wallet summary and admin RBAC checks passed.
-- Membership checkout uses Google Play Billing. Play confirm fails closed without a service account. AI fails closed without Gemini/OpenAI keys.
+- Membership plans are not on sale. The app is free. Play Billing code remains unused until memberships are offered again. AI fails closed without Gemini/OpenAI keys.
 - Frontend production build succeeded.
 - Browser login reached `/candidate` against the live API. Wallet showed ₹0 from the ledger, not mock balances.
 

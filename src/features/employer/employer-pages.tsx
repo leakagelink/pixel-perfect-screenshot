@@ -233,8 +233,9 @@ export function BillingPage() {
         <PageHeader title="Billing" description="Hiring credits, gig budget and invoices." />
         <Panel title="Employer billing">
           <p className="text-sm text-muted-foreground">
-            Employer billing is not available in the app yet. Candidate memberships are purchased
-            separately with Google Play. Email {BRAND.supportEmail} for employer billing questions.
+            Employer billing is not available in the app yet. NearKaam is free for job seekers, and
+            membership plans are not on sale. Email {BRAND.supportEmail} for employer billing
+            questions.
           </p>
         </Panel>
       </div>

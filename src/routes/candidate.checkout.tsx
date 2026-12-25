@@ -1,15 +1,10 @@
-import { createFileRoute } from "@tanstack/react-router";
-import { z } from "zod";
-import { CheckoutPage } from "@/features/subscriptions/membership-pages";
+import { createFileRoute, redirect } from "@tanstack/react-router";
 import { pageHead } from "@/utils/seo";
 
 export const Route = createFileRoute("/candidate/checkout")({
-  validateSearch: z.object({ plan: z.string().optional() }),
-  head: () => pageHead("Checkout", "Review your membership plan before paying."),
-  component: RoutePage,
+  beforeLoad: () => {
+    throw redirect({ to: "/candidate/membership" });
+  },
+  head: () => pageHead("Free access", "NearKaam is free. Membership checkout is not available."),
+  component: () => null,
 });
-
-function RoutePage() {
-  const { plan } = Route.useSearch();
-  return <CheckoutPage plan={plan} />;
-}

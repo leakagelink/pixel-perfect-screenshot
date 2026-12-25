@@ -4,8 +4,7 @@ import { ArrowRight, Check, Mail, MapPin, Minus } from "lucide-react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { useAppState } from "@/app/app-state";
-import { PlanCard } from "@/components/cards/plan-card";
-import { AdFreeBadge, Pill } from "@/components/common/badges";
+import { Pill } from "@/components/common/badges";
 import { Panel } from "@/components/common/page";
 import { TextAreaField, TextField } from "@/components/forms/fields";
 import { PublicPage } from "@/components/layout/public-layout";
@@ -271,45 +270,23 @@ export function PlanComparison() {
 }
 
 export function PricingPage() {
-  const { planId, setPlanId } = useAppState();
-  const navigate = useNavigate();
   return (
     <PublicPage
-      eyebrow="Pricing"
-      title="Simple plans for every stage of your search"
-      lead="Start free. Paid plans add career assistance and are always ad-free."
+      eyebrow="Free"
+      title="NearKaam is free to use"
+      lead="Job search, profile, resume, community and career tools are available without a membership purchase."
     >
-      <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
-        {PLANS.map((plan) => (
-          <PlanCard
-            key={plan.id}
-            plan={plan}
-            current={plan.id === planId}
-            action={
-              <Button
-                className="w-full"
-                variant={plan.highlighted ? "default" : "outline"}
-                onClick={() => {
-                  if (plan.price === 0) setPlanId("free");
-                  else void navigate({ to: "/candidate/checkout", search: { plan: plan.id } });
-                }}
-              >
-                {plan.id === planId
-                  ? "Selected"
-                  : plan.price === 0
-                    ? "Use the Free plan"
-                    : `Choose ${plan.name}`}
-              </Button>
-            }
-          />
-        ))}
+      <div className="surface max-w-3xl p-6">
+        <h2 className="text-lg font-semibold text-foreground">No paid membership for now</h2>
+        <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+          NearKaam does not sell Career Plus, Career Pro or Career Premium at this time. The website
+          and Android app do not take membership payments. Gig earnings and wallet withdrawals stay
+          separate from app access.
+        </p>
+        <Button asChild className="mt-5">
+          <Link to="/auth/sign-up">Create a free account</Link>
+        </Button>
       </div>
-      <p className="mt-4 flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
-        <AdFreeBadge /> All paid plans remove ads. Prices are shown in INR. In the Android app,
-        memberships are purchased with Google Play.
-      </p>
-      <h2 className="mb-4 mt-12 text-2xl font-bold text-foreground">Compare plans</h2>
-      <PlanComparison />
     </PublicPage>
   );
 }
@@ -487,11 +464,11 @@ const LEGAL = {
       ],
       [
         "Information we collect",
-        "We collect the mobile number used to sign in, profile details you provide (name, education, work history, skills and resume), job and gig activity, messages you send to support, purchase confirmation from Google Play, and device information needed to run the service. The Android app does not request location permission and does not collect precise GPS location.",
+        "We collect the mobile number used to sign in, profile details you provide (name, education, work history, skills and resume), job and gig activity, messages you send to support, and device information needed to run the service. The Android app does not request location permission and does not collect precise GPS location.",
       ],
       [
         "How it is used",
-        "To create your account, match you with jobs and gigs, provide career tools, process memberships bought through Google Play, pay approved gig earnings, send service notifications, show ads on the free plan, and keep the platform safe.",
+        "To create your account, match you with jobs and gigs, provide career tools, pay approved gig earnings, send service notifications, show ads, and keep the platform safe.",
       ],
       [
         "Sharing and consent",
@@ -499,11 +476,11 @@ const LEGAL = {
       ],
       [
         "Advertising",
-        `The free plan may show Google AdMob ads in the Android app. Publisher ID: ${ADMOB.publisherId}. App ID: ${ADMOB.appId}. Ad formats used: banner, native, rewarded and interstitial. We do not use app-open or app-close ads, and we do not show ads when you leave or close the app. Paid plans are ad-free. Ads are labelled. Watching an ad is never required to apply for a job. Google may receive the advertising ID, IP address, device information and ad interaction data to deliver and measure ads. You can limit ad personalisation in Android Settings > Google > Ads. Full details are on the Ads Policy page.`,
+        `The Android app may show Google AdMob ads. Publisher ID: ${ADMOB.publisherId}. App ID: ${ADMOB.appId}. Ad formats used: banner, native, rewarded and interstitial. We do not use app-open or app-close ads, and we do not show ads when you leave or close the app. Ads are labelled. Watching an ad is never required to apply for a job. Google may receive the advertising ID, IP address, device information and ad interaction data to deliver and measure ads. You can limit ad personalisation in Android Settings > Google > Ads. Full details are on the Ads Policy page.`,
       ],
       [
         "Payments",
-        "Digital memberships in the Android app are processed by Google Play. We receive the purchase confirmation needed to activate your plan. We do not store your full card or UPI details. Gig wallet payouts are separate from Play membership purchases.",
+        "NearKaam is free to use. We do not sell membership plans at this time, and we do not take membership payments on the website or in the Android app. Gig wallet payouts are separate from app access.",
       ],
       [
         "Your choices",
@@ -532,15 +509,15 @@ const LEGAL = {
       ],
       [
         "Gigs and wallet",
-        "Earnings are released after the task publisher approves the work. Disputes are reviewed by the platform team. Wallet withdrawals are for approved gig earnings, not for unused membership fees.",
+        "Earnings are released after the task publisher approves the work. Disputes are reviewed by the platform team. Wallet withdrawals are for approved gig earnings.",
       ],
       [
         "Memberships",
-        "Paid plans unlock digital career features and remove ads for a fixed period. In the Android app, memberships are sold through Google Play Billing. Prices shown in the app must match the Google Play purchase screen. The website does not take card or UPI payments for these digital plans.",
+        "NearKaam is free to use. Membership plans are not on sale. The website and Android app do not take membership payments.",
       ],
       [
         "Advertising",
-        "The free plan may show labelled Google AdMob ads in the Android app, including banner, native, rewarded and interstitial ads. Ads are not shown on login, checkout or legal pages, and they are not shown when you close or leave the app. A rewarded ad grants its stated reward only if you watch it to the end. Paid plans remove ads. Invalid clicks, automated traffic and attempts to interfere with ads are not allowed. See the Ads Policy for publisher details and your choices.",
+        "The Android app may show labelled Google AdMob ads, including banner, native, rewarded and interstitial ads. Ads are not shown on login or legal pages, and they are not shown when you close or leave the app. A rewarded ad grants its stated reward only if you watch it to the end. Invalid clicks, automated traffic and attempts to interfere with ads are not allowed. See the Ads Policy for publisher details and your choices.",
       ],
       [
         "Content and conduct",
@@ -565,11 +542,11 @@ const LEGAL = {
       ],
       [
         "Where ads appear",
-        "Free-plan users may see a banner or native ad on job, gig and community screens, an interstitial after some successful applications, and an optional rewarded ad that offers one extra job application that day. Ads are not shown on login, membership checkout, privacy, terms, refund, ads policy or delete-account pages. Ads are not shown when you close or leave the app.",
+        "Users may see a banner or native ad on job, gig and community screens, an interstitial after some successful applications, and an optional rewarded ad that offers one extra job application that day. Ads are not shown on login, privacy, terms, refund, ads policy or delete-account pages. Ads are not shown when you close or leave the app.",
       ],
       [
-        "Paid plans",
-        "Career Plus, Career Pro and Career Premium are ad-free for the paid period. After a plan ends, free-plan ads may appear again.",
+        "Free access",
+        "NearKaam is free to use. Membership plans are not on sale, so ads are not removed by a paid plan.",
       ],
       [
         "Rewarded ads",
@@ -581,7 +558,7 @@ const LEGAL = {
       ],
       [
         "Your choices",
-        "You can limit ad personalisation in Android Settings > Google > Ads, including resetting or deleting the advertising ID. You can also upgrade to a paid plan to remove ads. Questions: " +
+        "You can limit ad personalisation in Android Settings > Google > Ads, including resetting or deleting the advertising ID. Questions: " +
           BRAND.supportEmail +
           ".",
       ],
@@ -592,15 +569,15 @@ const LEGAL = {
     sections: [
       [
         "Membership plans",
-        "Paid plans are digital memberships for a fixed validity period. They do not renew unless you buy the plan again. Paid plans remove ads for that period.",
+        "NearKaam is free to use. Membership plans are not on sale, so there is no membership fee to refund.",
       ],
       [
-        "Google Play purchases",
-        `Memberships bought in the Android app are charged by Google Play. Refund requests for those purchases are handled under Google Play's refund rules. You can also email ${BRAND.supportEmail} with the Play order ID.`,
+        "Membership payments",
+        `The website and Android app do not take membership payments. If a payment was taken in error, email ${BRAND.supportEmail} with your registered mobile number.`,
       ],
       [
         "When a membership refund may apply",
-        "If a paid plan was charged but not activated, contact us with the Google Play order ID. We will check the purchase and restore the plan or help you request a Play refund.",
+        "If you were charged for a membership while plans were not on sale, contact us and we will check the payment.",
       ],
       [
         "Ads",
@@ -612,7 +589,7 @@ const LEGAL = {
       ],
       [
         "How to request",
-        `Email ${BRAND.supportEmail} with your registered mobile number and, for memberships, the Google Play order ID.`,
+        `Email ${BRAND.supportEmail} with your registered mobile number.`,
       ],
     ],
   },
@@ -624,7 +601,7 @@ export function LegalPage({ kind }: { kind: keyof typeof LEGAL }) {
     <PublicPage eyebrow="Legal" title={doc.title}>
       <div className="mx-auto max-w-3xl space-y-4">
         <p className="text-sm text-muted-foreground">
-          Last updated 24 December 2026. Contact {BRAND.supportEmail}.
+          Last updated 25 December 2026. Contact {BRAND.supportEmail}.
         </p>
         {doc.sections.map(([heading, body]) => (
           <section key={heading} className="surface p-6">
@@ -669,8 +646,8 @@ export function DeleteAccountPage() {
             Deletion removes your profile, applications and wallet history from active use. Payment
             records required for disputes or law may be kept in anonymised form. After deletion we
             stop using the account for NearKaam ads. Google may keep advertising records under
-            Google's privacy policy. Membership refunds, if eligible, follow the Refund Policy and
-            Google Play rules.
+            Google's privacy policy. Membership plans are not on sale, so there is no membership
+            refund. Other payment questions follow the Refund Policy.
           </p>
         </section>
       </div>

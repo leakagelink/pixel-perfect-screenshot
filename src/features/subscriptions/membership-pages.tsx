@@ -17,7 +17,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { BRAND } from "@/constants/brand";
-import { PLANS } from "@/constants/plans";
+import { MEMBERSHIPS_FOR_SALE, PLANS } from "@/constants/plans";
 import { PlanComparison } from "@/features/public/info-pages";
 import { q } from "@/hooks/queries";
 import { useAction } from "@/hooks/use-action";
@@ -81,6 +81,25 @@ export function MembershipPage() {
     success: "You are back on the Free plan",
     onDone: () => setPlanId("free"),
   });
+  if (!MEMBERSHIPS_FOR_SALE) {
+    return (
+      <div className="space-y-6">
+        <PageHeader
+          title="Free access"
+          description="NearKaam is free. Membership plans are not on sale."
+        />
+        <Panel title="Your access">
+          <p className="text-sm leading-relaxed text-muted-foreground">
+            Job search, profile, resume, community and career tools are available without buying a
+            plan. The website and Android app do not take membership payments.
+          </p>
+          <Button asChild className="mt-5">
+            <Link to="/candidate/jobs">Find jobs</Link>
+          </Button>
+        </Panel>
+      </div>
+    );
+  }
   return (
     <div className="space-y-6">
       <PageHeader title="Membership" description="Your plan, validity, payment history and upgrades." />
@@ -182,6 +201,24 @@ export function MembershipPage() {
 }
 
 export function CheckoutPage({ plan: requested }: { plan?: string | undefined }) {
+  if (!MEMBERSHIPS_FOR_SALE) {
+    return (
+      <div className="space-y-6">
+        <PageHeader
+          title="Free access"
+          description="NearKaam is free. Membership checkout is not available."
+        />
+        <Panel title="Your access">
+          <p className="text-sm leading-relaxed text-muted-foreground">
+            The website and Android app do not take membership payments.
+          </p>
+          <Button asChild className="mt-5">
+            <Link to="/candidate/membership">Back to free access</Link>
+          </Button>
+        </Panel>
+      </div>
+    );
+  }
   const { planId, setPlanId } = useAppState();
   const fallback = planById(planId).price > 0 ? planId : "plus";
   const plan = planById(

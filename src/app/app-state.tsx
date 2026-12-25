@@ -1,4 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
+import { MEMBERSHIPS_FOR_SALE } from "@/constants/plans";
 import type { PlanId, Role, ThemeMode } from "@/types";
 
 /**
@@ -34,7 +35,8 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
     try {
       const stored = JSON.parse(window.localStorage.getItem(STORAGE_KEY) ?? "{}") as Stored;
       if (stored.role) setRoleState(stored.role);
-      if (stored.planId) setPlanState(stored.planId);
+      if (MEMBERSHIPS_FOR_SALE && stored.planId) setPlanState(stored.planId);
+      else setPlanState("free");
       if (stored.theme) setTheme(stored.theme);
     } catch {
       // Ignore unreadable preview state.
@@ -48,11 +50,21 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
   }, [role, planId, theme, loaded]);
 
   const setRole = useCallback((next: Role) => setRoleState(next), []);
-  const setPlanId = useCallback((next: PlanId) => setPlanState(next), []);
+  const setPlanId = useCallback((next: PlanId) => {
+    setPlanState(MEMBERSHIPS_FOR_SALE ? next : "free");
+  }, []);
   const toggleTheme = useCallback(() => setTheme((t) => (t === "dark" ? "light" : "dark")), []);
 
   const value = useMemo<AppState>(
-    () => ({ role, planId, theme, isAdFree: planId !== "free", setRole, setPlanId, toggleTheme }),
+    () => ({
+      role,
+      planId: MEMBERSHIPS_FOR_SALE ? planId : "free",
+      theme,
+      isAdFree: MEMBERSHIPS_FOR_SALE && planId !== "free",
+      setRole,
+      setPlanId,
+      toggleTheme,
+    }),
     [role, planId, theme, setRole, setPlanId, toggleTheme],
   );
 

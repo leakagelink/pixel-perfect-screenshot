@@ -55,7 +55,7 @@ function WithdrawDialog({ available }: { available: number }) {
           {env.useMocks ? (
             <IllustrativeNote>No money moves in this preview. The request is only added to the payout list on this screen.</IllustrativeNote>
           ) : (
-            <p className="text-xs text-muted-foreground">Withdrawal requests are reviewed before payout. Gig earnings are separate from Google Play memberships.</p>
+            <p className="text-xs text-muted-foreground">Withdrawal requests are reviewed before payout. Gig earnings are separate from app access. NearKaam is free to use.</p>
           )}
         </div>
         <DialogFooter><Button variant="outline" onClick={() => setOpen(false)}>Cancel</Button><Button disabled={amount === "" || problem !== null || withdraw.isPending} onClick={() => withdraw.mutate({ amount: value, method })}>Request withdrawal</Button></DialogFooter>

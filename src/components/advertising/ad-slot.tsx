@@ -39,7 +39,7 @@ const FORMAT_FOR_PLACEMENT: Record<AdPlacement, "banner" | "native" | "interstit
 
 /**
  * Reserved ad space. The AdMob SDK runs in the native Android app.
- * Paid members never see these placements. Web never invents an impression.
+ * Web never invents an impression. Native ads run only in the Android app.
  */
 export function AdSlot({
   placement,
@@ -80,8 +80,8 @@ export function AdSlot({
         <span className="font-medium text-foreground">{LABEL[placement]}</span>
         <span className="mt-0.5 block">
           {nativeApp
-            ? "Google AdMob ad for the free plan. Paid plans stay ad-free."
-            : "Ad space for the NearKaam Android app. Paid plans stay ad-free."}
+            ? "Google AdMob ad. NearKaam is free to use."
+            : "Ad space for the NearKaam Android app. NearKaam is free to use."}
         </span>
       </span>
     </aside>

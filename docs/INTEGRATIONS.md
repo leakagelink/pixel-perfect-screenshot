@@ -3,7 +3,7 @@
 | Service | Environment | Behaviour when missing |
 | --- | --- | --- |
 | PostgreSQL | `DATABASE_URL` | API cannot start usefully |
-| Google Play Billing | `GOOGLE_PLAY_PACKAGE_NAME`, `GOOGLE_PLAY_SERVICE_ACCOUNT_JSON` | Play confirm returns 503; membership is not activated |
+| Google Play Billing | `GOOGLE_PLAY_PACKAGE_NAME`, `GOOGLE_PLAY_SERVICE_ACCOUNT_JSON` | Unused while memberships are not on sale. Play confirm returns 503 if called without credentials |
 | Razorpay | `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`, `RAZORPAY_WEBHOOK_SECRET` | Unused for membership checkout. Legacy confirm/webhook remain for old orders |
 | Gemini | `GEMINI_API_KEY` | Career agent returns 503 |
 | OpenAI-compatible | `OPENAI_API_KEY`, `OPENAI_BASE_URL` | Used when Gemini is not selected |

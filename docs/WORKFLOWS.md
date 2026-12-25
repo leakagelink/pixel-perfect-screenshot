@@ -9,7 +9,7 @@
 | Opportunity Exchange | `/candidate/opportunities` | Share (goes to "Under review"), express interest, status tracking. The non-transferable warning must stay. |
 | Gig → accept → submit proof → publisher review → wallet | `/gigs/:id`, `/candidate/tasks/:id`, `/publisher/submissions`, `/candidate/wallet` | Reject and dispute require feedback. Earnings stay pending until approval. |
 | Withdrawal | `/candidate/wallet` | Minimum ₹500 and not above the available balance (client-side check mirrors the server rule). |
-| Membership → checkout | `/pricing`, `/candidate/membership`, `/candidate/checkout` | Paid plans are bought in the Android app with Google Play Billing (`career_plus`, `career_pro`, `career_premium`). The website does not take membership payments. The API activates a plan only after Google verifies the purchase token. Gig wallet payouts stay separate. |
+| Free access | `/pricing`, `/candidate/membership` | NearKaam is free. Membership plans are not on sale. `/candidate/checkout` redirects to free access. Gig wallet payouts stay separate. |
 | CV distribution and consent | `/candidate/cv-distribution`, Settings → Privacy & consent | Sharing must respect consent switches. |
 | Employer hiring | `/employer/post-job` (4-step wizard), candidates drawer, pipeline board, interviews | Stage changes update demo data. Publishing and invitations need the backend. |
 | Consultancy CRM | `/consultancy/*` | CV preview is locked without candidate consent. |

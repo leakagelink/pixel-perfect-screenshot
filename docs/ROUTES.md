@@ -24,7 +24,7 @@ Layout files `candidate.tsx`, `employer.tsx`, `consultancy.tsx`, `publisher.tsx`
 | `/jobs` | Find Jobs | `src/routes/jobs.index.tsx` |
 | `/jobs/$jobId` | Job Details | `src/routes/jobs.$jobId.tsx` |
 | `/preview` | Role Preview | `src/routes/preview.tsx` |
-| `/pricing` | Pricing | `src/routes/pricing.tsx` |
+| `/pricing` | Free access | `src/routes/pricing.tsx` |
 | `/privacy` | Privacy Policy | `src/routes/privacy.tsx` |
 | `/recruitment-partners` | Recruitment Partners | `src/routes/recruitment-partners.tsx` |
 | `/ads-policy` | Ads Policy | `src/routes/ads-policy.tsx` |
@@ -56,7 +56,7 @@ Layout files `candidate.tsx`, `employer.tsx`, `consultancy.tsx`, `publisher.tsx`
 | `/candidate/apply-for-me` | Apply For Me | `src/routes/candidate.apply-for-me.tsx` |
 | `/candidate/assessments` | Skill Assessments | `src/routes/candidate.assessments.tsx` |
 | `/candidate/career-tools` | Career Tools | `src/routes/candidate.career-tools.tsx` |
-| `/candidate/checkout` | Google Play membership checkout | `src/routes/candidate.checkout.tsx` |
+| `/candidate/checkout` | Redirects to free access while memberships are not on sale | `src/routes/candidate.checkout.tsx` |
 | `/candidate/command-center` | Career Command Center | `src/routes/candidate.command-center.tsx` |
 | `/candidate/community` | Community | `src/routes/candidate.community.tsx` |
 | `/candidate/cv-distribution` | CV Distribution | `src/routes/candidate.cv-distribution.tsx` |
@@ -65,7 +65,7 @@ Layout files `candidate.tsx`, `employer.tsx`, `consultancy.tsx`, `publisher.tsx`
 | `/candidate/gigs` | Gigs & Tasks | `src/routes/candidate.gigs.tsx` |
 | `/candidate/interview` | AI Interview Simulator | `src/routes/candidate.interview.tsx` |
 | `/candidate/jobs` | Find Jobs | `src/routes/candidate.jobs.tsx` |
-| `/candidate/membership` | Membership | `src/routes/candidate.membership.tsx` |
+| `/candidate/membership` | Free access | `src/routes/candidate.membership.tsx` |
 | `/candidate/notifications` | Notifications | `src/routes/candidate.notifications.tsx` |
 | `/candidate/opportunities` | Opportunity Exchange | `src/routes/candidate.opportunities.index.tsx` |
 | `/candidate/opportunities/$opportunityId` | Opportunity Details | `src/routes/candidate.opportunities.$opportunityId.tsx` |

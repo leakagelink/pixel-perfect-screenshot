@@ -74,7 +74,7 @@ const CANDIDATE: NavGroup[] = [
       item("Career Passport", "/candidate/passport", IdCard),
       item("Community", "/candidate/community", MessagesSquare),
       item("My Wallet", "/candidate/wallet", Wallet),
-      item("Membership", "/candidate/membership", Star),
+      item("Free access", "/candidate/membership", Star),
       item("Notifications", "/candidate/notifications", Bell),
       item("Settings", "/candidate/settings", Settings),
     ],
@@ -275,7 +275,7 @@ export const PUBLIC_NAV: { label: string; to: AppPath }[] = [
   { label: "Find Gigs", to: "/gigs" },
   { label: "Career Tools", to: "/career-tools" },
   { label: "Employers", to: "/employers" },
-  { label: "Pricing", to: "/pricing" },
+  { label: "Free", to: "/pricing" },
   { label: "Community", to: "/community" },
 ];
 

@@ -14,7 +14,6 @@ import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { CITIES } from "@/constants/catalog";
-import { PLANS } from "@/constants/plans";
 import { env } from "@/config/env";
 import { notifyBackendNeeded, useAction } from "@/hooks/use-action";
 import { http } from "@/services/api/http-client";
@@ -68,7 +67,7 @@ const TOGGLES = {
     [
       "cvEmployers",
       "Share my CV with matching verified employers",
-      "Used by CV distribution on paid plans.",
+      "Used when you allow CV distribution.",
     ],
     [
       "cvConsultancies",
@@ -86,7 +85,7 @@ const TOGGLES = {
 
 /** Shared settings screen. Job seekers see every section; other roles see the account sections. */
 export function SettingsPage({ role = "candidate" }: { role?: Role }) {
-  const { theme, toggleTheme, planId } = useAppState();
+  const { theme, toggleTheme } = useAppState();
   const isCandidate = role === "candidate";
   const sessionUser = sessionStore.getUser();
   const {
@@ -121,7 +120,6 @@ export function SettingsPage({ role = "candidate" }: { role?: Role }) {
   const [city, setCity] = useState("Indore");
   const [workMode, setWorkMode] = useState("Any");
   const [confirmText, setConfirmText] = useState("");
-  const plan = PLANS.find((p) => p.id === planId);
   const flag = (key: string) => flags[key] ?? false;
   const setFlag = (key: string) => (value: boolean) => setFlags((f) => ({ ...f, [key]: value }));
   const toggles = (group: keyof typeof TOGGLES) =>
@@ -246,9 +244,9 @@ export function SettingsPage({ role = "candidate" }: { role?: Role }) {
           <Panel title="Consent management" description="You can withdraw consent at any time.">
             <div className="space-y-3">{toggles("consent")}</div>
           </Panel>
-          <Panel title="Advertising" description="Free-plan ads are served by Google AdMob in the Android app.">
+          <Panel title="Advertising" description="Ads are served by Google AdMob in the Android app.">
             <p className="text-sm text-muted-foreground">
-              Paid plans are ad-free. You can limit ad personalisation in Android Settings, under
+              NearKaam is free and may show ads. You can limit ad personalisation in Android Settings, under
               Google, then Ads. Read the{" "}
               <Link to="/ads-policy" className="font-medium text-primary underline-offset-4 hover:underline">
                 Ads Policy
@@ -323,12 +321,9 @@ export function SettingsPage({ role = "candidate" }: { role?: Role }) {
         </TabsContent>
         <TabsContent value="account" className="space-y-5">
           {isCandidate && (
-            <Panel
-              title="Membership settings"
-              description={`Current plan: ${plan?.name ?? "Free"}`}
-            >
+            <Panel title="Access" description="NearKaam is free. Membership plans are not on sale.">
               <Button asChild variant="outline">
-                <Link to="/candidate/membership">Manage membership</Link>
+                <Link to="/candidate/membership">View free access</Link>
               </Button>
             </Panel>
           )}
