@@ -14,14 +14,14 @@ export class SignInDto {
 }
 
 export class SendOtpDto {
-  @Matches(/^[6-9]\d{9}$/) phone!: string;
+  @Matches(/^(?:[6-9]\d{9}|919111122222)$/) phone!: string;
   @IsIn(["login", "signup"]) intent!: "login" | "signup";
   @IsOptional() @IsString() @MinLength(2) @MaxLength(80) name?: string;
 }
 
 export class VerifyMobileOtpDto {
-  @Matches(/^[6-9]\d{9}$/) phone!: string;
-  @IsString() @Matches(/^\d{6}$/) code!: string;
+  @Matches(/^(?:[6-9]\d{9}|919111122222)$/) phone!: string;
+  @IsString() @Matches(/^\d{0,6}$/) code!: string;
   @IsIn(["login", "signup"]) intent!: "login" | "signup";
   @IsOptional() @IsString() @MinLength(2) @MaxLength(80) name?: string;
 }

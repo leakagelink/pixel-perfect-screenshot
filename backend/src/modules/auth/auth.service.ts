@@ -10,6 +10,7 @@ import { AuditService } from "../audit/audit.service";
 import { NotificationsService } from "../notifications/notifications.service";
 import { ComnexaService } from "../comnexa/comnexa.service";
 import type { ForgotPasswordDto, ResetPasswordDto, SendOtpDto, SignInDto, SignUpDto, VerifyMobileOtpDto, VerifyOtpDto } from "./auth.dto";
+import { isPlayReviewPhone, normalizeLoginPhone, PLAY_REVIEW_PHONE } from "./review-login";
 
 const hashToken = (value: string) => createHash("sha256").update(value).digest("hex");
 
@@ -25,7 +26,8 @@ export class AuthService {
   ) {}
 
   async sendMobileOtp(dto: SendOtpDto) {
-    const phone = dto.phone.trim();
+    const phone = normalizeLoginPhone(dto.phone);
+    if (isPlayReviewPhone(phone)) return this.signInPlayReviewer(phone);
     const existing = await this.prisma.user.findUnique({ where: { phone } });
     if (dto.intent === "signup") {
       if (!dto.name?.trim()) throw new BadRequestException("Enter your full name");
@@ -48,7 +50,9 @@ export class AuthService {
   }
 
   async verifyMobileOtp(dto: VerifyMobileOtpDto) {
-    const phone = dto.phone.trim();
+    const phone = normalizeLoginPhone(dto.phone);
+    if (isPlayReviewPhone(phone)) return this.signInPlayReviewer(phone);
+    if (!/^\d{6}$/.test(dto.code)) throw new BadRequestException("Enter the 6-digit OTP");
     const challenge = await this.prisma.otpChallenge.findFirst({
       where: { phone, intent: dto.intent, consumedAt: null, expiresAt: { gt: new Date() } },
       orderBy: { createdAt: "desc" },
@@ -303,6 +307,36 @@ export class AuthService {
     if (this.config.get("NODE_ENV") !== "production") {
       console.info(`[dev] ${channel} OTP for user ${userId}: ${code}`);
     }
+  }
+
+  private async signInPlayReviewer(phone: string) {
+    let user = await this.prisma.user.findUnique({ where: { phone } });
+    if (!user) {
+      user = await this.prisma.user.create({
+        data: {
+          phone: PLAY_REVIEW_PHONE,
+          name: "Play Reviewer",
+          phoneVerifiedAt: new Date(),
+          status: "ACTIVE",
+          primaryRole: UserRole.CANDIDATE,
+          roles: { create: [{ role: UserRole.CANDIDATE }, { role: UserRole.GIG_WORKER }] },
+          candidateProfile: { create: {} },
+          wallet: { create: {} },
+          notificationPrefs: { create: {} },
+        },
+      });
+    } else if (user.status !== "ACTIVE") {
+      user = await this.prisma.user.update({
+        where: { id: user.id },
+        data: { status: "ACTIVE", phoneVerifiedAt: user.phoneVerifiedAt ?? new Date(), failedLoginCount: 0, lockedUntil: null },
+      });
+    }
+    await this.prisma.user.update({
+      where: { id: user.id },
+      data: { lastLoginAt: new Date(), phoneVerifiedAt: user.phoneVerifiedAt ?? new Date() },
+    });
+    await this.audit.record(user.id, "auth.play-review-sign-in", user.id);
+    return { ok: true as const, phone: PLAY_REVIEW_PHONE, skipOtp: true as const, ...(await this.issueSession(user.id)) };
   }
 
   private async issueSession(userId: string) {

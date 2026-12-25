@@ -16,6 +16,7 @@ import {
 import { defaultJobFilters, filterJobs } from "@/utils/filters";
 import { formatINR, formatSalaryRange } from "@/utils/format";
 import { careerStats } from "@/utils/pipeline";
+import { isPlayReviewPhone, normalizeLoginPhone } from "@/utils/review-login";
 
 const job = (overrides: Partial<Job>): Job => ({
   id: "j",
@@ -198,5 +199,14 @@ describe("ad placement rules", () => {
   it("caps rewarded ads per day", () => {
     expect(canWatchRewardedAd(4)).toBe(true);
     expect(canWatchRewardedAd(5)).toBe(false);
+  });
+});
+
+describe("play review login", () => {
+  it("treats 919111122222 and 9111122222 as the same review number", () => {
+    expect(normalizeLoginPhone("919111122222")).toBe("9111122222");
+    expect(normalizeLoginPhone("+91 9111122222")).toBe("9111122222");
+    expect(isPlayReviewPhone("919111122222")).toBe(true);
+    expect(isPlayReviewPhone("9876543210")).toBe(false);
   });
 });

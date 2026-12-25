@@ -6,8 +6,8 @@ Base path: `/api/v1`. Interactive docs: `/api/docs`.
 
 | Method | Path | Notes |
 | --- | --- | --- |
-| POST | `/auth/otp/send` | Sends a Comnexa OTP to a 10-digit Indian mobile for login or signup |
-| POST | `/auth/otp/verify` | Checks the OTP and returns a session |
+| POST | `/auth/otp/send` | Sends a Comnexa OTP to a 10-digit Indian mobile for login or signup. The Play review number `9111122222` / `919111122222` skips OTP and returns a session |
+| POST | `/auth/otp/verify` | Checks the OTP and returns a session. The Play review number skips OTP |
 | POST | `/auth/refresh` | Rotates the refresh token |
 | POST | `/auth/google` | Requires `GOOGLE_CLIENT_ID` |
 | GET | `/auth/me` | Current user |

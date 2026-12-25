@@ -148,7 +148,24 @@ export const httpServices: Partial<Services> = {
     clear: () => http.delete<AgentMessage[]>(endpoints.agent.history),
   },
   auth: {
-    sendOtp: (input) => http.post<{ ok: true; phone: string }>(endpoints.auth.sendOtp, input),
+    sendOtp: async (input) => {
+      const result = await http.post<{
+        ok: true;
+        phone: string;
+        skipOtp?: boolean;
+        accessToken?: string;
+        refreshToken?: string;
+        user?: AuthSession["user"];
+      }>(endpoints.auth.sendOtp, input);
+      if (result.skipOtp && result.accessToken && result.refreshToken && result.user) {
+        await persist({
+          accessToken: result.accessToken,
+          refreshToken: result.refreshToken,
+          user: result.user,
+        });
+      }
+      return result;
+    },
     verifyOtp: async (input) =>
       persist(await http.post<AuthSession>(endpoints.auth.verifyOtp, input)),
     signInWithGoogle: async () => {

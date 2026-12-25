@@ -182,7 +182,15 @@ export interface AuthService {
     phone: string;
     intent: "login" | "signup";
     name?: string;
-  }): Promise<{ ok: true; phone: string; previewCode?: string }>;
+  }): Promise<{
+    ok: true;
+    phone: string;
+    previewCode?: string;
+    skipOtp?: boolean;
+    accessToken?: string;
+    refreshToken?: string;
+    user?: unknown;
+  }>;
   verifyOtp(input: {
     phone: string;
     code: string;

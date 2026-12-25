@@ -18,12 +18,14 @@ import { services } from "@/services";
 import { sessionStore } from "@/services/api/session";
 import type { Role } from "@/types";
 import { safePostLoginPath } from "@/utils/auth-redirect";
+import { normalizeLoginPhone } from "@/utils/review-login";
 import { GoogleButton, OrDivider, PreviewNext } from "./auth-parts";
 
 const phone = z
   .string()
   .trim()
-  .regex(/^[6-9]\d{9}$/, "Enter a 10-digit Indian mobile number");
+  .refine((value) => /^[6-9]\d{9}$/.test(normalizeLoginPhone(value)), "Enter a 10-digit Indian mobile number")
+  .transform((value) => normalizeLoginPhone(value));
 
 const signUpSchema = z.object({
   name: z.string().trim().min(2, "Please enter your full name").max(80),
@@ -41,8 +43,9 @@ export function SignUpPage() {
     resolver: zodResolver(signUpSchema),
     defaultValues: { name: "", phone: "" },
   });
+  const { setRole, setPlanId } = useAppState();
   const sendOtp = useAction(services.auth.sendOtp, {
-    success: "OTP sent to your mobile number",
+    success: (result) => (result.skipOtp ? "Signed in" : "OTP sent to your mobile number"),
   });
   return (
     <AuthLayout
@@ -58,7 +61,16 @@ export function SignUpPage() {
           sendOtp.mutate(
             { ...values, intent: "signup" },
             {
-              onSuccess: () => {
+              onSuccess: (result) => {
+                if (result.skipOtp) {
+                  const user = sessionStore.getUser();
+                  if (user) {
+                    setRole(user.role);
+                    setPlanId(user.planId);
+                  }
+                  void navigate({ href: "/candidate" });
+                  return;
+                }
                 void navigate({
                   to: "/auth/verify-phone",
                   search: { phone: values.phone, intent: "signup", name: values.name },
@@ -103,8 +115,9 @@ export function LoginPage({ redirect }: { redirect?: string }) {
     handleSubmit,
     formState: { errors },
   } = useForm({ resolver: zodResolver(loginSchema), defaultValues: { phone: "" } });
+  const { setRole, setPlanId } = useAppState();
   const sendOtp = useAction(services.auth.sendOtp, {
-    success: "OTP sent to your mobile number",
+    success: (result) => (result.skipOtp ? "Signed in" : "OTP sent to your mobile number"),
   });
   return (
     <AuthLayout title="Welcome back" subtitle="Log in with your mobile number and OTP.">
@@ -117,7 +130,16 @@ export function LoginPage({ redirect }: { redirect?: string }) {
           sendOtp.mutate(
             { ...values, intent: "login" },
             {
-              onSuccess: () => {
+              onSuccess: (result) => {
+                if (result.skipOtp) {
+                  const user = sessionStore.getUser();
+                  if (user) {
+                    setRole(user.role);
+                    setPlanId(user.planId);
+                  }
+                  void navigate({ href: safePostLoginPath(redirect, "/candidate") });
+                  return;
+                }
                 void navigate({
                   to: "/auth/verify-phone",
                   search: {
@@ -236,7 +258,7 @@ export function VerifyPhonePage({
     return () => window.clearTimeout(timer);
   }, [secondsLeft]);
 
-  if (!/^[6-9]\d{9}$/.test(phoneNumber)) {
+  if (!/^[6-9]\d{9}$/.test(normalizeLoginPhone(phoneNumber))) {
     return (
       <AuthLayout
         title="Verify your mobile number"

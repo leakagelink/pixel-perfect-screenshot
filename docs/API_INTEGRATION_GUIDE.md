@@ -35,7 +35,7 @@ Suggested paths are in `src/services/api/endpoints.ts` and listed in `API_ENDPOI
 
 ## Authentication
 
-- `AuthService` uses mobile OTP. Preview mode accepts `123456`. Live mode calls `/auth/otp/send` and `/auth/otp/verify`, which send and check the code through Comnexa on the server.
+- `AuthService` uses mobile OTP. Preview mode accepts `123456`. Live mode calls `/auth/otp/send` and `/auth/otp/verify`, which send and check the code through Comnexa on the server. The Play review number `9111122222` skips OTP.
 - Call `setAuthTokenProvider()` (in `http-client.ts`) once the backend issues sessions, so every request carries the token.
 - Role switching (`src/app/app-state.tsx`, the role switcher and `/preview`) is a development preview. Replace it with the signed-in user's real role and enforce permissions on the server.
 

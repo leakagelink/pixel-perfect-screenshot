@@ -50,7 +50,7 @@ Relative to `VITE_API_BASE_URL`. Each row maps one method of a service contract 
 | admin.dataset(section) | GET | /admin/:section | AdminDataset |
 | admin.growthSeries | GET | /admin/analytics/growth | SeriesPoint[] |
 | agent.history / send / clear | GET, POST, DELETE | /me/agent/messages | AgentMessage[] |
-| auth.sendOtp | POST | /auth/otp/send | — |
+| auth.sendOtp | POST | /auth/otp/send | `{ ok, phone }` or a session when the Play review number skips OTP |
 | auth.verifyOtp | POST | /auth/otp/verify | session |
 | auth.signInWithGoogle | POST | /auth/google | session |
 | admin.getComnexaSettings / updateComnexaSettings | GET, PUT | /admin/integrations/comnexa | ComnexaSettings |

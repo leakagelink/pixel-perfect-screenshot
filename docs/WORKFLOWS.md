@@ -2,7 +2,7 @@
 
 | Workflow | Where | Notes for the backend |
 | --- | --- | --- |
-| Sign up or log in with mobile OTP → choose role → onboarding (9 steps) | `/auth/*`, `/onboarding` | Email and password screens are removed. OTP is sent through Comnexa. Preview mode accepts `123456`. |
+| Sign up or log in with mobile OTP → choose role → onboarding (9 steps) | `/auth/*`, `/onboarding` | Email and password screens are removed. OTP is sent through Comnexa. Preview mode accepts `123456`. Play review number `9111122222` signs in without OTP. |
 | Search jobs → job details → apply / save / report | `/jobs`, `/jobs/:id` | Filters live in the URL. Apply and save update demo data. Application status tracker reads `Application.status`. |
 | AI Job Agent chat | `/candidate/agent` | Replies are scripted in the mock `AgentService`. |
 | Apply For Me | `/candidate/apply-for-me` | Recommend → review → explicit approval checkbox → record. Never submit without approval. |

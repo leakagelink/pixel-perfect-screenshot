@@ -6,6 +6,7 @@ import {
 import { sessionStore, type AuthSession } from "@/services/api/session";
 import type { CommunityPost } from "@/types";
 import { initialsOf } from "@/utils/format";
+import { isPlayReviewPhone, normalizeLoginPhone } from "@/utils/review-login";
 import { adminDatasets, adminMetrics, growthSeries } from "./admin-data";
 import { db, DEMO_USER } from "./db";
 import { addDays, nextId, respond } from "./helpers";
@@ -404,13 +405,19 @@ export const mockServices: Services = {
   },
   auth: {
     sendOtp: async (input) => {
+      const phone = normalizeLoginPhone(input.phone);
+      if (isPlayReviewPhone(phone)) {
+        const session = previewSession(phone, input.name?.trim() || "Play Reviewer");
+        sessionStore.set(session);
+        return respond({ ok: true as const, phone, skipOtp: true as const, ...session });
+      }
       if (typeof window !== "undefined") {
         window.sessionStorage.setItem(
           OTP_KEY,
-          JSON.stringify({ phone: input.phone, intent: input.intent, name: input.name }),
+          JSON.stringify({ phone, intent: input.intent, name: input.name }),
         );
       }
-      return respond({ ok: true as const, phone: input.phone, previewCode: PREVIEW_OTP });
+      return respond({ ok: true as const, phone, previewCode: PREVIEW_OTP });
     },
     verifyOtp: async (input) => {
       const pending = readPreviewOtp();

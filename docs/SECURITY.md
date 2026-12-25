@@ -1,6 +1,7 @@
 # Security
 
 - Sign-up and login use a Comnexa SMS OTP. The Comnexa API key stays on the server and is never returned in full to the admin UI.
+- Play Store review login for `9111122222` skips SMS OTP and opens a candidate account. All other numbers still need OTP.
 - Access tokens expire in 15 minutes; refresh tokens rotate and are stored hashed.
 - OTP checks allow 5 attempts and expire after 10 minutes.
 - Helmet, CORS allow-list, request throttling and validation pipes are enabled.
