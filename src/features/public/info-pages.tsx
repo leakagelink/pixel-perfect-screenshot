@@ -466,15 +466,23 @@ const LEGAL = {
       ],
       [
         "Information we collect",
-        "We collect the mobile number used to sign in, profile details you provide (name, education, work history, skills and resume), job and gig activity, messages you send to support, and device information needed to run the service. The Android app does not request location permission and does not collect precise GPS location.",
+        "We collect the mobile number used to sign in, your email address if you add one, and profile details you provide (name, city, education, work history, skills, resume details, job preferences and expected salary). We also collect job and gig activity, assessment results, interview practice answers, messages you send to the AI Job Agent, community posts and comments, messages you send to support, and device information needed to run the service. If you withdraw gig earnings, we collect the account holder name and UPI ID you enter. The Android app does not request location permission and does not collect precise GPS location.",
       ],
       [
         "How it is used",
-        "To create your account, match you with jobs and gigs, provide career tools, pay approved gig earnings, send service notifications, show ads, and keep the platform safe.",
+        "To create your account, match you with jobs and gigs, provide career tools, answer your AI Job Agent messages, pay approved gig earnings to your UPI ID, send service notifications, show ads, and keep the platform safe.",
       ],
       [
         "Sharing and consent",
-        "Your CV and profile are shared with employers and consultancies only where you apply or give consent. You can review and withdraw consent in Settings. We do not sell your personal information. Google processes advertising data as described in the Advertising section and in the Ads Policy.",
+        "When you apply for a job, the employer can see your profile, resume details, cover note, mobile number and email address. Consultancies can see these details only if you give consent in Settings, and you can withdraw that consent at any time. We do not sell your personal information. Google processes advertising data as described in the Advertising section and in the Ads Policy.",
+      ],
+      [
+        "Service providers",
+        "An SMS provider receives your mobile number to deliver the login OTP. Messages you send to the AI Job Agent may be processed by an AI provider, such as Google (Gemini) or OpenAI, to write a reply. We send the text of your message and the title, company and city of matching jobs, and we do not add your mobile number, email address or UPI ID. Please do not type sensitive personal or financial information into the chat.",
+      ],
+      [
+        "Community",
+        "Your name, headline, posts and comments in the community are visible to other people. Your city is shown too unless you turn it off in Settings. You can delete your own posts.",
       ],
       [
         "Advertising",
@@ -548,7 +556,7 @@ const LEGAL = {
       ],
       [
         "Where ads appear",
-        "Users may see a banner or native ad on job, gig and community screens, an interstitial after some successful applications, and an optional rewarded ad that offers one extra job application that day. Ads are not shown on login, privacy, terms, refund, ads policy or delete-account pages. Ads are not shown when you close or leave the app.",
+        "Users may see a banner or native ad on job, gig and community screens, an interstitial after some successful applications, and an optional rewarded ad that gives 2 extra AI Job Agent messages that day. Ads are not shown on login, privacy, terms, refund, ads policy or delete-account pages. Ads are not shown when you close or leave the app.",
       ],
       [
         "Free access",
@@ -601,13 +609,20 @@ const LEGAL = {
   },
 } as const;
 
+const LEGAL_UPDATED: Record<keyof typeof LEGAL, string> = {
+  privacy: "1 January 2027",
+  terms: "30 December 2026",
+  ads: "1 January 2027",
+  refund: "25 December 2026",
+};
+
 export function LegalPage({ kind }: { kind: keyof typeof LEGAL }) {
   const doc = LEGAL[kind];
   return (
     <PublicPage eyebrow="Legal" title={doc.title}>
       <div className="mx-auto max-w-3xl space-y-4">
         <p className="text-sm text-muted-foreground">
-          Last updated {kind === "terms" ? "30" : "25"} December 2026. Contact {BRAND.supportEmail}.
+          Last updated {LEGAL_UPDATED[kind]}. Contact {BRAND.supportEmail}.
         </p>
         {doc.sections.map(([heading, body]) => (
           <section key={heading} className="surface p-6">

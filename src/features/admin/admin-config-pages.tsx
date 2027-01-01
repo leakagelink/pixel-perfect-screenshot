@@ -13,6 +13,7 @@ import { Label } from "@/components/ui/label";
 import { Slider } from "@/components/ui/slider";
 import { Switch } from "@/components/ui/switch";
 import { env } from "@/config/env";
+import { AD_RULES } from "@/constants/ads";
 import { PLANS } from "@/constants/plans";
 import { q } from "@/hooks/queries";
 import { useAction } from "@/hooks/use-action";
@@ -237,7 +238,7 @@ export function AdminAdsPage() {
   );
   const [frequency, setFrequency] = useState(3);
   const [dailyRewards, setDailyRewards] = useState(5);
-  const [reward, setReward] = useState("1 extra job application");
+  const [reward, setReward] = useState<string>(AD_RULES.rewardedReward);
   const [adFree, setAdFree] = useState<Record<string, boolean>>(
     Object.fromEntries(PLANS.map((p) => [p.id, p.adFree])),
   );
@@ -306,7 +307,7 @@ export function AdminAdsPage() {
             label="Reward for one rewarded ad"
             includeAll={false}
             value={reward}
-            options={["1 extra job application", "1 AI resume review", "1 mock interview session"]}
+            options={[AD_RULES.rewardedReward]}
             onChange={setReward}
           />
           <p className="mt-3 rounded-lg bg-muted px-3 py-2 text-sm text-muted-foreground">

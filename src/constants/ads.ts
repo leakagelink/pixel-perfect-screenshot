@@ -41,7 +41,8 @@ export const AD_RULES = {
   nativeEvery: 6,
   interstitialEveryApplies: 3,
   rewardedDailyCap: 5,
-  rewardedReward: "one extra job application today",
+  /** Must match what the API grants: REWARD_SIZE in backend/src/modules/ai/ai.service.ts. */
+  rewardedReward: "2 extra AI Job Agent messages today",
 } as const;
 
 export type AdFormat = keyof typeof ADMOB.units;
