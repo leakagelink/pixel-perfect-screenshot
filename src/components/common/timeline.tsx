@@ -12,7 +12,7 @@ export function Timeline({ entries }: { entries: TimelineEntry[] }) {
           <span className={cn("mt-1.5 size-2.5 rounded-full", DOT[entry.tone])} />
           <div className="min-w-0">
             <p className="text-sm font-medium text-foreground">{entry.title}</p>
-            <p className="text-sm text-muted-foreground">{entry.detail}</p>
+            <p className="whitespace-pre-line break-words text-sm text-muted-foreground">{entry.detail}</p>
             <p className="mt-0.5 text-xs text-muted-foreground">{formatRelative(entry.date)}</p>
           </div>
         </li>

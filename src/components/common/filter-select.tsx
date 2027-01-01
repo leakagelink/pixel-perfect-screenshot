@@ -16,10 +16,10 @@ export function FilterSelect({ label, value, options, onChange, includeAll = tru
     <div className={className}>
       <Label htmlFor={id} className="mb-1.5 block text-xs text-muted-foreground">{label}</Label>
       <Select value={value} onValueChange={onChange}>
-        <SelectTrigger id={id} className="w-full bg-card"><SelectValue /></SelectTrigger>
+        <SelectTrigger id={id} className="w-full bg-card"><SelectValue placeholder="Select" /></SelectTrigger>
         <SelectContent>
           {includeAll && <SelectItem value={ALL}>All</SelectItem>}
-          {options.map((option) => <SelectItem key={option} value={option}>{option}</SelectItem>)}
+          {Array.from(new Set(options.filter((option) => option !== ""))).map((option) => <SelectItem key={option} value={option}>{option}</SelectItem>)}
         </SelectContent>
       </Select>
     </div>

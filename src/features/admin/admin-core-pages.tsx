@@ -12,7 +12,9 @@ import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { env } from "@/config/env";
 import { q } from "@/hooks/queries";
-import type { AdminColumn, AdminRow } from "@/types";
+import { useAction } from "@/hooks/use-action";
+import { services } from "@/services";
+import type { AdminAction, AdminColumn, AdminRow } from "@/types";
 import type { AppPath } from "@/types/routes";
 import { formatDate, formatINR, formatNumber } from "@/utils/format";
 
@@ -55,62 +57,42 @@ const renderCell = (column: AdminColumn, row: AdminRow) => {
   return value;
 };
 
-/** Next status for each bulk/detail action, applied locally in the preview. */
-const ACTIONS: { label: string; status: string; destructive?: boolean }[] = [
-  { label: "Approve", status: "Active" },
-  { label: "Put under review", status: "Under review" },
-  { label: "Suspend", status: "Suspended", destructive: true },
-];
-
-/** Generic management screen used by every admin list: search, filters, sorting, pagination, bulk actions and a detail drawer. */
+/** Generic management screen used by every admin list: search, filters, sorting, pagination and a detail drawer. */
 export function AdminSectionPage({ section }: { section: string }) {
   const dataset = useQuery(q.adminDataset(section));
-  const [overrides, setOverrides] = useState<Record<string, string>>({});
   const [openId, setOpenId] = useState<string | null>(null);
-  const [log, setLog] = useState<Record<string, string[]>>({});
-
-  const apply = (ids: string[], status: string) => {
-    setOverrides((o) => ({ ...o, ...Object.fromEntries(ids.map((id) => [id, status])) }));
-    setLog((l) => ({ ...l, ...Object.fromEntries(ids.map((id) => [id, [`Status changed to ${status}`, ...(l[id] ?? [])]])) }));
-  };
+  const [note, setNote] = useState("");
+  const act = useAction(services.admin.act, { invalidate: ["admin"], success: "Action completed", onDone: () => { setOpenId(null); setNote(""); } });
 
   return (
     <Async query={dataset} loading={<LoadingRows count={8} />} isEmpty={(d) => d === null} empty={<EmptyState title="Section not found" />}>
       {(data) => {
         if (!data) return null;
-        const statusKey = data.columns.find((c) => c.kind === "status" && c.key === "status")?.key;
-        const rows: AdminRow[] = statusKey ? data.rows.map((r) => (overrides[r.id] ? { ...r, [statusKey]: overrides[r.id] as string } : r)) : data.rows;
         const first = data.columns[0];
-        const columns: TableColumn<AdminRow>[] = data.columns.map((c, i) => ({
+        const columns: TableColumn<AdminRow>[] = data.columns.filter((c) => !c.detailOnly).map((c, i) => ({
           key: c.key, label: c.label, value: (row) => row[c.key] ?? "", render: (row) => renderCell(c, row),
           filterable: data.filterKeys.includes(c.key), hideOnMobile: i > 0 && c.kind !== "status",
         }));
-        const open = rows.find((r) => r.id === openId) ?? null;
+        const open = data.rows.find((r) => r.id === openId) ?? null;
+        const actionsFor = (row: AdminRow): AdminAction[] => (data.actions ?? []).filter((item) => item.when.length === 0 || item.when.includes(String(row["status"] ?? "")));
         return (
           <div className="space-y-5">
             <PageHeader title={data.title} description={data.description} />
-            <DataTable rows={rows} columns={columns} pageSize={10} searchPlaceholder={`Search ${data.title.toLowerCase()}`} onRowClick={(r) => setOpenId(r.id)}
-              {...(statusKey ? { bulkActions: (selected: AdminRow[], clear: () => void) => ACTIONS.map((a) => (
-                <ConfirmDialog key={a.label} trigger={<Button size="sm" variant={a.destructive ? "destructive" : "secondary"}>{a.label}</Button>} title={`${a.label} ${selected.length} ${selected.length === 1 ? "record" : "records"}?`} description={env.useMocks ? "This changes their status in the preview only. The real action will be performed by the backend." : "This screen cannot change live records yet."} confirmLabel={a.label} onConfirm={() => { apply(selected.map((s) => s.id), a.status); clear(); }} />
-              )) } : {})} />
-            <Sheet open={open !== null} onOpenChange={(o) => { if (!o) setOpenId(null); }}>
+            <DataTable rows={data.rows} columns={columns} pageSize={10} searchPlaceholder={`Search ${data.title.toLowerCase()}`} onRowClick={(r) => setOpenId(r.id)} />
+            <Sheet open={open !== null} onOpenChange={(o) => { if (!o) { setOpenId(null); setNote(""); } }}>
               <SheetContent className="w-full overflow-y-auto sm:max-w-lg">
                 {open && (<>
                   <SheetHeader><SheetTitle>{first ? String(open[first.key] ?? "") : open.id}</SheetTitle><SheetDescription>{data.title} · Record {open.id}</SheetDescription></SheetHeader>
                   <div className="space-y-5 px-4 pb-8">
                     <DetailList items={data.columns.map((c) => [c.label, renderCell(c, open)])} />
-                    {statusKey && (
-                      <div className="flex flex-wrap gap-2 border-t border-border pt-4">
-                        {ACTIONS.map((a) => <ConfirmDialog key={a.label} trigger={<Button size="sm" variant={a.destructive ? "destructive" : "outline"}>{a.label}</Button>} title={`${a.label} this record?`} description={env.useMocks ? "This changes the status in the preview only." : "This screen cannot change live records yet."} confirmLabel={a.label} onConfirm={() => apply([open.id], a.status)} />)}
-                      </div>
+                    {actionsFor(open).some((item) => item.needsNote) && (
+                      <textarea aria-label="Note" className="min-h-20 w-full rounded-xl border border-border bg-card p-3 text-sm" placeholder="Note for reject, reply or dismiss" value={note} onChange={(e) => setNote(e.target.value)} />
                     )}
-                    <section>
-                      <h3 className="mb-3 text-sm font-semibold text-foreground">Activity history</h3>
-                      <Timeline entries={[
-                        ...(log[open.id] ?? []).map((entry, i) => ({ id: `log-${i}`, title: entry, detail: env.useMocks ? "By you, in this preview" : "By you", date: "2026-12-22", tone: "brand" as const })),
-                        ...(env.useMocks ? [{ id: "created", title: "Record created", detail: "Sample history entry", date: "2026-11-30", tone: "neutral" as const }] : []),
-                      ]} />
-                    </section>
+                    <div className="flex flex-wrap gap-2 border-t border-border pt-4">
+                      {actionsFor(open).map((item) => (
+                        <ConfirmDialog key={item.id} trigger={<Button size="sm" variant={item.destructive ? "destructive" : "outline"} disabled={act.isPending}>{item.label}</Button>} title={`${item.label} this record?`} description="This updates the live record." confirmLabel={item.label} onConfirm={() => act.mutate({ section, id: open.id, action: item.id, note })} />
+                      ))}
+                    </div>
                   </div>
                 </>)}
               </SheetContent>

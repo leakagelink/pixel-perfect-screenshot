@@ -1,5 +1,22 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { ADMOB } from "@/constants/ads";
+import { INDEPENDENCE_NOTICE } from "@/constants/brand";
+import { JOB_CATEGORIES } from "@/constants/catalog";
+import { BLOG_POSTS, CAREER_TOOLS, HOW_IT_WORKS } from "@/constants/content";
+import { withListingPolicy } from "@/services/listing-guard";
+import { mockServices } from "@/services/mock";
+import { db } from "@/services/mock/db";
+import {
+  AGENT_POLICY_REPLY,
+  hasGovernmentContent,
+  isAllowedCompany,
+  isAllowedGig,
+  isAllowedJob,
+  isAllowedOpportunity,
+  isAllowedPost,
+  isGovernmentHeadline,
+  LISTING_POLICY_MESSAGE,
+} from "@/utils/listing-policy";
 import { MEMBERSHIPS_FOR_SALE, PLANS } from "@/constants/plans";
 import {
   emptyOnboarding,
@@ -69,18 +86,18 @@ describe("membership plans", () => {
 describe("job filters", () => {
   const jobs = [
     job({ id: "a" }),
-    job({ id: "b", city: "Pune", sector: "Government", salaryMax: 250000 }),
+    job({ id: "b", city: "Pune", level: "Experienced", salaryMax: 250000 }),
     job({ id: "c", distanceKm: 40, mode: "Remote" }),
   ];
   it("returns everything with default filters", () => {
     expect(filterJobs(jobs, defaultJobFilters)).toHaveLength(3);
   });
-  it("filters by city, sector, distance and minimum salary", () => {
+  it("filters by city, level, distance and minimum salary", () => {
     expect(filterJobs(jobs, { ...defaultJobFilters, city: "Pune" }).map((j) => j.id)).toEqual([
       "b",
     ]);
     expect(
-      filterJobs(jobs, { ...defaultJobFilters, sector: "Government" }).map((j) => j.id),
+      filterJobs(jobs, { ...defaultJobFilters, level: "Experienced" }).map((j) => j.id),
     ).toEqual(["b"]);
     expect(filterJobs(jobs, { ...defaultJobFilters, maxDistance: 20 }).map((j) => j.id)).toEqual([
       "a",
@@ -94,6 +111,69 @@ describe("job filters", () => {
   it("searches title, company and skills", () => {
     expect(filterJobs(jobs, { ...defaultJobFilters, query: "tally" })).toHaveLength(3);
     expect(filterJobs(jobs, { ...defaultJobFilters, query: "nurse" })).toHaveLength(0);
+  });
+});
+
+describe("private-sector listing policy", () => {
+  it("offers no government category or article", () => {
+    const copy = JSON.stringify([JOB_CATEGORIES, BLOG_POSTS, HOW_IT_WORKS, CAREER_TOOLS]);
+    expect(copy).not.toMatch(/govern|govt|sarkari/i);
+    expect(INDEPENDENCE_NOTICE).toMatch(/does not represent/);
+  });
+  it("detects government jobs, exams and links", () => {
+    for (const text of [
+      "Latest government jobs for freshers",
+      "Govt. vacancy 2026",
+      "sarkari naukri",
+      "सरकारी नौकरी",
+      "Prepare for SSC CGL",
+      "UPSC aspirants",
+      "Railway recruitment is open",
+      "Apply at https://example.gov.in/apply",
+    ]) {
+      expect(hasGovernmentContent(text), text).toBe(true);
+    }
+    expect(isGovernmentHeadline("Government")).toBe(true);
+  });
+  it("keeps ordinary private listings", () => {
+    for (const text of [
+      "Office near railway station. SSC/HSC passed candidates welcome.",
+      "Police verification and a valid government ID are required.",
+      "We follow government norms for workplace safety.",
+      "Non-governmental organisation hiring field staff.",
+      AGENT_POLICY_REPLY,
+    ]) {
+      expect(hasGovernmentContent(text), text).toBe(false);
+    }
+    expect(isGovernmentHeadline("Sales Executive", "Private")).toBe(false);
+  });
+  it("keeps all demo listings", () => {
+    expect(db.jobs.every(isAllowedJob)).toBe(true);
+    expect(db.companies.every(isAllowedCompany)).toBe(true);
+    expect(db.gigs.every(isAllowedGig)).toBe(true);
+    expect(db.opportunities.every(isAllowedOpportunity)).toBe(true);
+    expect(db.communityPosts.every(isAllowedPost)).toBe(true);
+  });
+  it("hides blocked listings and refuses blocked posts", async () => {
+    const blocked = { ...job({ id: "x" }), sector: "Government" } as unknown as Job;
+    const send = vi.fn(async () => []);
+    const createPost = vi.fn();
+    const guarded = withListingPolicy({
+      ...mockServices,
+      jobs: { ...mockServices.jobs, list: async () => [job({ id: "ok" }), blocked], get: async () => blocked },
+      community: { ...mockServices.community, createPost },
+      agent: { history: async () => [], send, clear: async () => [] },
+    });
+    expect((await guarded.jobs.list()).map((j) => j.id)).toEqual(["ok"]);
+    expect(await guarded.jobs.get("x")).toBeNull();
+    await expect(
+      guarded.community.createPost({ category: "Job Vacancy", body: "New government jobs open now" }),
+    ).rejects.toThrow(LISTING_POLICY_MESSAGE);
+    expect(createPost).not.toHaveBeenCalled();
+    const chat = await guarded.agent.send("Any government jobs for me?");
+    expect(chat.at(-1)?.text).toBe(AGENT_POLICY_REPLY);
+    expect(send).not.toHaveBeenCalled();
+    expect(await guarded.agent.clear()).toEqual([]);
   });
 });
 

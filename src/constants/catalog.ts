@@ -18,12 +18,12 @@ export const CITIES = [
 ] as const;
 
 export const JOB_CATEGORIES = [
-  { label: "Government Jobs", filter: { sector: "Government" } },
-  { label: "Private Jobs", filter: { sector: "Private" } },
   { label: "Freshers", filter: { level: "Fresher" } },
   { label: "Experienced", filter: { level: "Experienced" } },
   { label: "Remote", filter: { mode: "Remote" } },
   { label: "Work From Home", filter: { mode: "Work From Home" } },
+  { label: "Hybrid", filter: { mode: "Hybrid" } },
+  { label: "On-site", filter: { mode: "On-site" } },
   { label: "Part-Time", filter: { type: "Part-Time" } },
   { label: "Full-Time", filter: { type: "Full-Time" } },
   { label: "Internship", filter: { type: "Internship" } },
@@ -104,4 +104,5 @@ export const NOTIFICATION_CATEGORIES = [
   "Membership",
   "Community",
   "Career Reminders",
+  "Support",
 ] as const;

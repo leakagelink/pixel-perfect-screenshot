@@ -1,3 +1,4 @@
+import { env } from "@/config/env";
 import { DEMO_TODAY } from "@/constants/brand";
 
 const inr = new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 0 });
@@ -18,14 +19,25 @@ const lakhs = (amount: number): string => {
 export const formatSalaryRange = (min: number, max: number): string => `₹${lakhs(min)} – ${lakhs(max)} LPA`;
 export const formatLPA = (amount: number): string => `₹${lakhs(amount)} LPA`;
 
-export const formatDate = (iso: string): string => dateFmt.format(new Date(`${iso}T00:00:00Z`));
+const parseDay = (iso: string): number => Date.parse(`${(iso ?? "").slice(0, 10)}T00:00:00Z`);
 
-/** Whole days from the demo reference date to the given date (negative = past). */
-export const daysFromToday = (iso: string): number =>
-  Math.round((Date.parse(`${iso}T00:00:00Z`) - Date.parse(`${DEMO_TODAY}T00:00:00Z`)) / DAY_MS);
+export const formatDate = (iso: string): string => {
+  const time = parseDay(iso);
+  return Number.isNaN(time) ? "—" : dateFmt.format(time);
+};
+
+/** Today's date in India as YYYY-MM-DD (the fixed demo date in preview mode). */
+export const todayISO = (offsetDays = 0): string => {
+  const base = env.useMocks ? parseDay(DEMO_TODAY) : Date.now() + 330 * 60_000;
+  return new Date(base + offsetDays * DAY_MS).toISOString().slice(0, 10);
+};
+
+/** Whole days from today to the given date (negative = past). */
+export const daysFromToday = (iso: string): number => Math.round((parseDay(iso) - parseDay(todayISO())) / DAY_MS);
 
 export const formatRelative = (iso: string): string => {
   const diff = daysFromToday(iso);
+  if (Number.isNaN(diff)) return "—";
   if (diff === 0) return "Today";
   if (diff === -1) return "Yesterday";
   if (diff === 1) return "Tomorrow";

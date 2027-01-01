@@ -43,6 +43,7 @@ function PostCard({ post }: { post: CommunityPost }) {
     invalidate: ["community"],
     onDone: () => setComment(""),
   });
+  const remove = useAction(services.community.deletePost, { invalidate: ["community"], success: "Post deleted" });
   const submit = (event: FormEvent) => {
     event.preventDefault();
     if (comment.trim()) addComment.mutate({ postId: post.id, body: comment.trim() });
@@ -125,6 +126,15 @@ function PostCard({ post }: { post: CommunityPost }) {
             onConfirm={() => report.mutate(post.id)}
           />
         )}
+        {post.mine && (
+          <ConfirmDialog
+            trigger={<Button variant="ghost" size="sm" className="text-muted-foreground">Delete</Button>}
+            title="Delete this post?"
+            description="The post will be removed from the community feed."
+            confirmLabel="Delete post"
+            onConfirm={() => remove.mutate(post.id)}
+          />
+        )}
       </footer>
       {showComments && (
         <div className="mt-3 space-y-3 border-t border-border pt-3">
@@ -180,7 +190,7 @@ export function CommunityPage() {
             <Textarea
               aria-label="Write a post"
               rows={3}
-              placeholder="Share an experience, a vacancy or a question (at least 15 characters)"
+              placeholder="Share an experience, a private-sector vacancy or a question (at least 15 characters)"
               value={draft}
               onChange={(e) => setDraft(e.target.value)}
             />

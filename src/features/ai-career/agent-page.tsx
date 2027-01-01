@@ -23,7 +23,7 @@ function Bubble({ message, jobs }: { message: AgentMessage; jobs: Job[] }) {
   const mine = message.from === "user";
   const recommended = (message.jobIds ?? []).flatMap((id) => jobs.filter((j) => j.id === id));
   return (
-    <li className={cn("flex", mine ? "justify-end" : "justify-start")}>
+    <div className={cn("flex", mine ? "justify-end" : "justify-start")}>
       <div className={cn("max-w-[85%] space-y-2", mine ? "items-end" : "items-start")}>
         <p className={cn("rounded-2xl px-4 py-2.5 text-sm", mine ? "rounded-br-md bg-primary text-primary-foreground" : "rounded-bl-md bg-muted text-foreground")}>{message.text}</p>
         {recommended.map((job) => (
@@ -33,18 +33,20 @@ function Bubble({ message, jobs }: { message: AgentMessage; jobs: Job[] }) {
           </Link>
         ))}
       </div>
-    </li>
+    </div>
   );
 }
 
 export function AgentPage() {
   const history = useQuery(q.agent());
+  const usage = useQuery(q.agentUsage());
   const jobs = useQuery(q.jobs());
   const passport = useQuery(q.passport());
+  const report = useAction(services.account.reportAgentReply, { success: "Reply reported" });
   const [draft, setDraft] = useState("");
   const [done, setDone] = useState<string[]>([]);
-  const send = useAction(services.agent.send, { invalidate: ["agent"] });
-  const clear = useAction(() => services.agent.clear(), { invalidate: ["agent"] });
+  const send = useAction(services.agent.send, { invalidate: ["agent", "agent-usage"] });
+  const clear = useAction(() => services.agent.clear(), { invalidate: ["agent", "agent-usage"] });
   const endRef = useRef<HTMLDivElement>(null);
   const count = history.data?.length ?? 0;
 
@@ -60,18 +62,25 @@ export function AgentPage() {
 
   return (
     <>
-      <PageHeader title="AI Job Agent" description="Chat about jobs, your resume, cover letters and interview preparation." actions={<Button asChild variant="outline"><Link to="/candidate/apply-for-me">Apply For Me</Link></Button>} />
+      <PageHeader title="AI Job Agent" description="Chat about private-sector jobs, your resume, cover letters and interview preparation." actions={<Button asChild variant="outline"><Link to="/candidate/apply-for-me">Quick Apply</Link></Button>} />
       <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_20rem]">
         <section className="surface flex h-[34rem] min-w-0 flex-col" aria-label="Career chat">
           <div className="flex items-center justify-between gap-3 border-b border-border p-4">
-            <div className="flex items-center gap-3"><span className="grid size-9 place-items-center rounded-xl bg-brand text-primary-foreground"><Bot className="size-5" /></span><div><p className="text-sm font-semibold text-foreground">Career Agent</p><p className="text-xs text-muted-foreground">Scripted demo replies</p></div></div>
+            <div className="flex items-center gap-3"><span className="grid size-9 place-items-center rounded-xl bg-brand text-primary-foreground"><Bot className="size-5" /></span><div><p className="text-sm font-semibold text-foreground">Career Agent</p><p className="text-xs text-muted-foreground">{usage.data ? `${usage.data.used} of ${usage.data.limit} messages today · ${usage.data.mode === "ai" ? "AI replies" : "Guided replies"}` : "Career guidance"}</p></div></div>
             <Button variant="ghost" size="sm" disabled={clear.isPending || count <= 1} onClick={() => clear.mutate(undefined)}><Trash2 />Clear conversation</Button>
           </div>
           <div className="flex-1 overflow-y-auto p-4" aria-live="polite">
             <Async query={history} loading={<LoadingRows count={3} />}>
               {(messages) => (
                 <ul className="space-y-3">
-                  {messages.map((m) => <Bubble key={m.id} message={m} jobs={jobs.data ?? []} />)}
+                  {messages.map((m) => (
+                    <li key={m.id} className="space-y-1">
+                      <Bubble message={m} jobs={jobs.data ?? []} />
+                      {m.from === "agent" && m.id !== "welcome" && (
+                        <button type="button" className="text-xs text-muted-foreground underline-offset-2 hover:underline" onClick={() => report.mutate({ messageId: m.id, reason: "Unhelpful or unsafe reply", text: m.text })}>Report this reply</button>
+                      )}
+                    </li>
+                  ))}
                   {send.isPending && (
                     <li className="flex justify-start" aria-label="Agent is typing">
                       <span className="flex gap-1 rounded-2xl rounded-bl-md bg-muted px-4 py-3.5">{[0, 1, 2].map((i) => <span key={i} className="size-2 animate-bounce rounded-full bg-muted-foreground" style={{ animationDelay: `${i * 120}ms` }} />)}</span>

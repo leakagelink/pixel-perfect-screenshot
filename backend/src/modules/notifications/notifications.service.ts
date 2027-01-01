@@ -7,6 +7,11 @@ export class NotificationsService {
   constructor(private readonly prisma: PrismaService) {}
 
   async notify(userId: string, category: string, title: string, body: string): Promise<void> {
+    // Payment and support updates always arrive; everything else follows the user's preference.
+    if (category !== "Payments" && category !== "Support") {
+      const prefs = await this.prisma.notificationPreference.findUnique({ where: { userId } });
+      if (prefs && !prefs.inApp) return;
+    }
     await this.prisma.notification.create({ data: { userId, category, title, body } });
   }
 

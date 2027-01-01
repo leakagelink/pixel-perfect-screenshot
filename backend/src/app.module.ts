@@ -24,6 +24,11 @@ import { AuditService } from "./modules/audit/audit.service";
 import { PlatformController } from "./modules/platform/platform.controller";
 import { ProfileController } from "./modules/profile/profile.controller";
 import { PrismaModule } from "./prisma/prisma.module";
+import { AdminController } from "./modules/admin/admin.controller";
+import { CareerController } from "./modules/career/career.controller";
+import { CommunityController } from "./modules/community/community.controller";
+import { RecruitmentController } from "./modules/recruitment/recruitment.controller";
+import { RecruitmentService } from "./modules/recruitment/recruitment.service";
 
 @Module({
   imports: [
@@ -32,8 +37,9 @@ import { PrismaModule } from "./prisma/prisma.module";
     PrismaModule,
     AuthModule,
   ],
-  controllers: [HealthController, JobsController, GigsController, WalletController, PlatformController, ProfileController, AdminSettingsController],
+  controllers: [HealthController, JobsController, GigsController, WalletController, PlatformController, ProfileController, AdminSettingsController, AdminController, CareerController, CommunityController, RecruitmentController],
   providers: [
+    RecruitmentService,
     JobsService,
     GigsService,
     WalletService,

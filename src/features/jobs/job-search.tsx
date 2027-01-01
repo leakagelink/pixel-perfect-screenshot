@@ -4,6 +4,7 @@ import { Fragment, useState } from "react";
 import { AdSlot } from "@/components/advertising/ad-slot";
 import { JobCard } from "@/components/cards/job-card";
 import { FilterSelect } from "@/components/common/filter-select";
+import { IndependenceNotice } from "@/components/common/independence-notice";
 import { Pager } from "@/components/common/pager";
 import { Async, EmptyState } from "@/components/common/states";
 import { Button } from "@/components/ui/button";
@@ -40,7 +41,6 @@ const CLEARED: JobSearch = {
   city: undefined,
   type: undefined,
   mode: undefined,
-  sector: undefined,
   level: undefined,
   industry: undefined,
   education: undefined,
@@ -138,12 +138,6 @@ function FilterPanel({
         onChange={(v) => update({ mode: orUndefined(v) })}
       />
       <FilterSelect
-        label="Sector"
-        value={filters.sector}
-        options={["Government", "Private"]}
-        onChange={(v) => update({ sector: orUndefined(v) })}
-      />
-      <FilterSelect
         label="Level"
         value={filters.level}
         options={["Fresher", "Experienced"]}
@@ -166,7 +160,7 @@ export function JobSearch({ search, onSearchChange }: JobSearchProps) {
   const sort = search.sort ?? SORTS[0];
   const update = (patch: JobSearch) => onSearchChange({ ...patch, page: undefined });
 
-  const categoryActive = (filter: Partial<Record<"sector" | "level" | "mode" | "type", string>>) =>
+  const categoryActive = (filter: Partial<Record<"level" | "mode" | "type", string>>) =>
     (Object.entries(filter) as [keyof typeof filter, string][]).every(
       ([key, value]) => filters[key] === value,
     );
@@ -222,6 +216,7 @@ export function JobSearch({ search, onSearchChange }: JobSearchProps) {
           );
         })}
       </div>
+      <IndependenceNotice className="mt-4" />
 
       <Async query={jobsQuery}>
         {(jobs) => {

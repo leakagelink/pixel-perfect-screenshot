@@ -5,7 +5,7 @@ import { pageHead } from "@/utils/seo";
 
 export const Route = createFileRoute("/jobs/")({
   validateSearch: jobSearchSchema,
-  head: () => pageHead("Find Jobs", "Search government and private jobs, internships and remote work across India."),
+  head: () => pageHead("Find Jobs", "Search private jobs, internships and remote work across India."),
   component: RoutePage,
 });
 

@@ -10,7 +10,6 @@ export interface JobFilters {
   industry: string;
   type: string;
   mode: string;
-  sector: string;
   level: string;
 }
 
@@ -26,7 +25,6 @@ export const defaultJobFilters: JobFilters = {
   industry: ALL,
   type: ALL,
   mode: ALL,
-  sector: ALL,
   level: ALL,
 };
 
@@ -47,7 +45,6 @@ export function filterJobs(jobs: readonly Job[], f: JobFilters): Job[] {
       matches(f.industry, job.industry) &&
       matches(f.type, job.type) &&
       matches(f.mode, job.mode) &&
-      matches(f.sector, job.sector) &&
       matches(f.level, job.level)
     );
   });
@@ -85,4 +82,4 @@ export function filterGigs(gigs: readonly Gig[], f: GigFilters): Gig[] {
 }
 
 export const uniqueValues = <T,>(items: readonly T[], get: (item: T) => string): string[] =>
-  Array.from(new Set(items.map(get))).sort();
+  Array.from(new Set(items.map(get).filter(Boolean))).sort();

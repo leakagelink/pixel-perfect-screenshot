@@ -23,6 +23,8 @@ export interface SalaryBenchmark {
   city: string;
   industry: string;
   experience: "0-2 yrs" | "3-5 yrs" | "6-10 yrs";
+  /** Number of live listings behind these figures. */
+  listings?: number;
   low: number;
   median: number;
   high: number;
@@ -51,7 +53,7 @@ export interface Rejection {
 
 export interface SafetyReport {
   id: ID;
-  type: "Fake job" | "Suspicious employer" | "Payment demand" | "Other";
+  type: "Fake job" | "Suspicious employer" | "Payment demand" | "AI reply" | "Other";
   subject: string;
   date: string;
   status: "Submitted" | "Under review" | "Action taken" | "Closed";

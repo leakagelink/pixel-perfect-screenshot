@@ -1,6 +1,6 @@
-import { Link } from "@tanstack/react-router";
-import { ArrowLeft, ArrowRight, FileUp, X } from "lucide-react";
-import { useState, type ReactNode } from "react";
+import { Link, useNavigate } from "@tanstack/react-router";
+import { ArrowLeft, ArrowRight, X } from "lucide-react";
+import { useEffect, useState, type ReactNode } from "react";
 import { FilterSelect } from "@/components/common/filter-select";
 import { DetailList } from "@/components/common/page";
 import { MeterBar, ProgressRing } from "@/components/common/progress-ring";
@@ -12,8 +12,10 @@ import { Slider } from "@/components/ui/slider";
 import { Switch } from "@/components/ui/switch";
 import { CITIES, EDUCATION_LEVELS } from "@/constants/catalog";
 import { formatLPA } from "@/utils/format";
-import { env } from "@/config/env";
-import { http } from "@/services/api/http-client";
+import { Textarea } from "@/components/ui/textarea";
+import { useAction } from "@/hooks/use-action";
+import { useSession } from "@/hooks/use-session";
+import { services } from "@/services";
 import {
   emptyOnboarding,
   ONBOARDING_STEPS,
@@ -87,22 +89,44 @@ export function OnboardingPage() {
   };
   const last = ONBOARDING_STEPS.length - 1;
 
+  const navigate = useNavigate();
+  const { ready, user } = useSession();
+  useEffect(() => {
+    if (!ready) return;
+    if (!user) {
+      void navigate({ to: "/auth/login", search: { redirect: "/onboarding" } });
+      return;
+    }
+    setData((d) => ({ ...d, fullName: d.fullName || user.name, phone: user.phone ?? d.phone }));
+  }, [ready, user, navigate]);
+  const save = useAction(services.account.completeOnboarding, {
+    invalidate: ["account", "career", "jobs"],
+    onDone: () => setStep(last),
+  });
+
+  const withDraft = () =>
+    Array.from(
+      new Set([...data.skills, ...skillDraft.split(",").map((s) => s.trim().slice(0, 60)).filter(Boolean)]),
+    ).slice(0, 30);
+
   const next = () => {
-    const problem = validateOnboardingStep(step, data);
+    const current = skillDraft.trim() ? { ...data, skills: withDraft() } : data;
+    if (current !== data) {
+      setData(current);
+      setSkillDraft("");
+    }
+    const problem = validateOnboardingStep(step, current);
     if (problem) return setError(problem);
     setError(null);
-    if (step === last - 1 && !env.useMocks) {
-      void http
-        .post("/me/onboarding", data)
-        .catch((err: unknown) =>
-          setError(err instanceof Error ? err.message : "Could not save your profile"),
-        );
+    if (step === last - 1) {
+      save.mutate(current);
+      return;
     }
+    if (step === 0 && current.locations.length === 0) set("locations", [current.city]);
     setStep((s) => Math.min(last, s + 1));
   };
   const addSkill = () => {
-    const skill = skillDraft.trim();
-    if (skill && !data.skills.includes(skill)) set("skills", [...data.skills, skill]);
+    set("skills", withDraft());
     setSkillDraft("");
   };
 
@@ -122,6 +146,7 @@ export function OnboardingPage() {
           inputMode="numeric"
           autoComplete="tel-national"
           placeholder="10 digits"
+          readOnly={Boolean(user?.phone)}
           value={data.phone}
           onChange={(e) => set("phone", e.target.value)}
         />
@@ -269,29 +294,19 @@ export function OnboardingPage() {
         deductions.
       </p>
     </div>,
-    <div className="rounded-2xl border border-dashed border-border p-6 text-center">
-      <FileUp className="mx-auto size-8 text-primary" />
-      <p className="mt-3 text-sm font-medium text-foreground">
-        {data.resumeFileName ?? "Upload your resume (PDF or Word, optional)"}
-      </p>
-      <p className="mt-1 text-xs text-muted-foreground">
-        {env.useMocks
-          ? "In this preview the file stays on your device — only its name is shown."
-          : "Choose a PDF or Word file. You can also add resume details later from your profile."}
-      </p>
-      <Label
-        htmlFor="resume"
-        className="mt-4 inline-flex cursor-pointer items-center rounded-md bg-secondary px-4 py-2 text-sm font-medium text-secondary-foreground"
-      >
-        Choose file
-      </Label>
-      <input
-        id="resume"
-        type="file"
-        accept=".pdf,.doc,.docx"
-        className="sr-only"
-        onChange={(e) => set("resumeFileName", e.target.files?.[0]?.name ?? null)}
+    <div className="space-y-2">
+      <Label htmlFor="about">Short summary (optional)</Label>
+      <Textarea
+        id="about"
+        rows={5}
+        maxLength={1500}
+        placeholder="Write two or three lines about your skills and the work you want."
+        value={data.about ?? ""}
+        onChange={(e) => set("about", e.target.value)}
       />
+      <p className="text-xs text-muted-foreground">
+        NearKaam builds your resume from these answers. You can add more later on the Resume page.
+      </p>
     </div>,
     <>
       <div>
@@ -321,7 +336,7 @@ export function OnboardingPage() {
         <div>
           <p className="text-lg font-semibold text-foreground">Your profile is ready</p>
           <p className="text-sm text-muted-foreground">
-            You can edit any of this later from Settings.
+            You can edit any of this later from Resume and Settings.
           </p>
         </div>
       </div>
@@ -337,7 +352,7 @@ export function OnboardingPage() {
           ["Skills", data.skills.join(", ")],
           ["Preferred locations", data.locations.join(", ")],
           ["Expected salary", formatLPA(data.expectedSalary)],
-          ["Resume", data.resumeFileName ?? "Not added"],
+          ["Summary", data.about?.trim() || "Not added"],
         ]}
       />
       <Button asChild size="lg" className="w-full">
@@ -374,11 +389,16 @@ export function OnboardingPage() {
             <ArrowLeft />
             Back
           </Button>
-          <Button onClick={next}>
-            {step === last - 1 ? "Finish" : "Continue"}
+          <Button onClick={next} disabled={save.isPending}>
+            {step === last - 1 ? (save.isPending ? "Saving…" : "Finish") : "Continue"}
             <ArrowRight />
           </Button>
         </div>
+      )}
+      {step === 0 && (
+        <Button asChild variant="ghost" className="mt-3 w-full">
+          <Link to="/candidate">Skip for now</Link>
+        </Button>
       )}
       {step === last && (
         <Button variant="ghost" className="mt-4" onClick={() => setStep(0)}>

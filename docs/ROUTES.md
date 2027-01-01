@@ -53,28 +53,28 @@ Layout files `candidate.tsx`, `employer.tsx`, `consultancy.tsx`, `publisher.tsx`
 | `/candidate` | Overview | `src/routes/candidate.index.tsx` |
 | `/candidate/agent` | AI Job Agent | `src/routes/candidate.agent.tsx` |
 | `/candidate/applications` | My Applications | `src/routes/candidate.applications.tsx` |
-| `/candidate/apply-for-me` | Apply For Me | `src/routes/candidate.apply-for-me.tsx` |
+| `/candidate/apply-for-me` | Quick Apply | `src/routes/candidate.apply-for-me.tsx` |
 | `/candidate/assessments` | Skill Assessments | `src/routes/candidate.assessments.tsx` |
 | `/candidate/career-tools` | Career Tools | `src/routes/candidate.career-tools.tsx` |
 | `/candidate/checkout` | Redirects to free access while memberships are not on sale | `src/routes/candidate.checkout.tsx` |
 | `/candidate/command-center` | Career Command Center | `src/routes/candidate.command-center.tsx` |
 | `/candidate/community` | Community | `src/routes/candidate.community.tsx` |
-| `/candidate/cv-distribution` | CV Distribution | `src/routes/candidate.cv-distribution.tsx` |
+| `/candidate/cv-distribution` | CV Sharing | `src/routes/candidate.cv-distribution.tsx` |
 | `/candidate/diagnosis` | Why Am I Not Getting Hired? | `src/routes/candidate.diagnosis.tsx` |
 | `/candidate/earn` | Earn While Searching | `src/routes/candidate.earn.tsx` |
 | `/candidate/gigs` | Gigs & Tasks | `src/routes/candidate.gigs.tsx` |
-| `/candidate/interview` | AI Interview Simulator | `src/routes/candidate.interview.tsx` |
+| `/candidate/interview` | Interview Practice | `src/routes/candidate.interview.tsx` |
 | `/candidate/jobs` | Find Jobs | `src/routes/candidate.jobs.tsx` |
 | `/candidate/membership` | Free access | `src/routes/candidate.membership.tsx` |
 | `/candidate/notifications` | Notifications | `src/routes/candidate.notifications.tsx` |
 | `/candidate/opportunities` | Opportunity Exchange | `src/routes/candidate.opportunities.index.tsx` |
 | `/candidate/opportunities/$opportunityId` | Opportunity Details | `src/routes/candidate.opportunities.$opportunityId.tsx` |
 | `/candidate/passport` | Career Passport | `src/routes/candidate.passport.tsx` |
-| `/candidate/radar` | Nearby Job Radar | `src/routes/candidate.radar.tsx` |
+| `/candidate/radar` | Jobs in My City | `src/routes/candidate.radar.tsx` |
 | `/candidate/rejection-recovery` | Rejection Recovery | `src/routes/candidate.rejection-recovery.tsx` |
 | `/candidate/resume` | Resume | `src/routes/candidate.resume.tsx` |
 | `/candidate/safety` | Job Application Protection | `src/routes/candidate.safety.tsx` |
-| `/candidate/salary` | Salary Reality Check | `src/routes/candidate.salary.tsx` |
+| `/candidate/salary` | Salary Check | `src/routes/candidate.salary.tsx` |
 | `/candidate/saved` | Saved Jobs | `src/routes/candidate.saved.tsx` |
 | `/candidate/settings` | Settings | `src/routes/candidate.settings.tsx` |
 | `/candidate/tasks/$taskId` | Task Submission | `src/routes/candidate.tasks.$taskId.tsx` |
@@ -130,14 +130,14 @@ Layout files `candidate.tsx`, `employer.tsx`, `consultancy.tsx`, `publisher.tsx`
 | `/admin` | Admin Overview | `src/routes/admin.index.tsx` |
 | `/admin/admin-team` | Admin · Admin Team | `src/routes/admin.admin-team.tsx` |
 | `/admin/ads` | Admin · Ad Management | `src/routes/admin.ads.tsx` |
-| `/admin/ai` | Admin · AI Management | `src/routes/admin.ai.tsx` |
+| `/admin/ai` | Admin · AI Usage | `src/routes/admin.ai.tsx` |
 | `/admin/analytics` | Admin · Analytics | `src/routes/admin.analytics.tsx` |
 | `/admin/applications` | Admin · Applications | `src/routes/admin.applications.tsx` |
 | `/admin/audit-log` | Admin · Audit Log | `src/routes/admin.audit-log.tsx` |
 | `/admin/candidates` | Admin · Candidates | `src/routes/admin.candidates.tsx` |
 | `/admin/community` | Admin · Community | `src/routes/admin.community.tsx` |
 | `/admin/consultancies` | Admin · Consultancies | `src/routes/admin.consultancies.tsx` |
-| `/admin/cv-distribution` | Admin · CV Distribution | `src/routes/admin.cv-distribution.tsx` |
+| `/admin/cv-distribution` | Admin · CV Sharing | `src/routes/admin.cv-distribution.tsx` |
 | `/admin/employers` | Admin · Employers | `src/routes/admin.employers.tsx` |
 | `/admin/gigs` | Admin · Gigs | `src/routes/admin.gigs.tsx` |
 | `/admin/jobs` | Admin · Jobs | `src/routes/admin.jobs.tsx` |

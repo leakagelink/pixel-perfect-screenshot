@@ -125,5 +125,27 @@ export const q = {
       queryKey: ["admin", "comnexa"],
       queryFn: () => services.admin.getComnexaSettings(),
     }),
+  account: () => queryOptions({ queryKey: ["account", "settings"], queryFn: () => services.account.settings() }),
+  tickets: () => queryOptions({ queryKey: ["account", "tickets"], queryFn: () => services.account.tickets() }),
+  agentUsage: () => queryOptions({ queryKey: ["agent-usage"], queryFn: () => services.account.agentUsage() }),
+  payoutMethod: () => queryOptions({ queryKey: ["wallet", "method"], queryFn: () => services.wallet.payoutMethod() }),
+  assessmentQuestions: (id: string) =>
+    queryOptions({ queryKey: ["assessment-questions", id], queryFn: () => services.career.assessmentQuestions(id) }),
+  interviewPractice: () =>
+    queryOptions({ queryKey: ["career", "practice"], queryFn: () => services.career.interviewPractice() }),
+  opportunityInterests: (id: string) =>
+    queryOptions({ queryKey: ["opportunities", "interests", id], queryFn: () => services.opportunities.interests(id) }),
+  candidateResume: (id: string) =>
+    queryOptions({ queryKey: ["recruitment", "resume", id], queryFn: () => services.recruitment.resume(id) }),
+  recruiterInterviews: () =>
+    queryOptions({ queryKey: ["recruitment", "interviews"], queryFn: () => services.recruitment.interviews() }),
+  employerCompany: () => queryOptions({ queryKey: ["employer", "company"], queryFn: () => services.employer.company() }),
+  employerJobs: () => queryOptions({ queryKey: ["employer", "jobs"], queryFn: () => services.employer.jobs() }),
+  consultancyProfile: () =>
+    queryOptions({ queryKey: ["consultancy", "profile"], queryFn: () => services.consultancy.profile() }),
+  requirements: () =>
+    queryOptions({ queryKey: ["consultancy", "requirements"], queryFn: () => services.consultancy.requirements() }),
+  recruiterNotes: () =>
+    queryOptions({ queryKey: ["consultancy", "notes"], queryFn: () => services.consultancy.notes() }),
   agent: () => queryOptions({ queryKey: ["agent"], queryFn: () => services.agent.history() }),
 };

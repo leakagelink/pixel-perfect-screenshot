@@ -16,7 +16,8 @@ export interface NotificationItem {
     | "Payments"
     | "Membership"
     | "Community"
-    | "Career Reminders";
+    | "Career Reminders"
+    | "Support";
   title: string;
   body: string;
   date: string;

@@ -39,11 +39,9 @@ Suggested paths are in `src/services/api/endpoints.ts` and listed in `API_ENDPOI
 - Call `setAuthTokenProvider()` (in `http-client.ts`) once the backend issues sessions, so every request carries the token.
 - Role switching (`src/app/app-state.tsx`, the role switcher and `/preview`) is a development preview. Replace it with the signed-in user's real role and enforce permissions on the server.
 
-## Actions that intentionally do not succeed yet
+## Actions
 
-`notifyBackendNeeded()` and `BackendNotConnectedError` mark every control whose real behaviour needs a server (payments, sign-in, sending messages, publishing jobs, saving settings, downloads, uploads). Search the code for `notifyBackendNeeded` to get the full list; replace each call with a service method.
-
-Actions that do change demo data (save job, apply, like, comment, withdraw, review submission, move candidate stage, create task…) go through `useAction`, which refreshes the affected queries and shows a "demo mode" note. Once the HTTP service exists they work unchanged; remove the note in `use-action.ts`.
+Live screens call service methods through `useAction`. Preview mode (`VITE_USE_MOCKS=true`) still uses the in-memory mock services. Membership checkout stays unavailable while plans are not on sale. The Android app has no file picker, so resume and gig proof use copyable text or a pasted link.
 
 ## Things the backend must own
 

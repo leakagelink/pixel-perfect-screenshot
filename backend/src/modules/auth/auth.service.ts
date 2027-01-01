@@ -1,11 +1,11 @@
-import { BadRequestException, Injectable, ServiceUnavailableException, UnauthorizedException } from "@nestjs/common";
+import { BadRequestException, Injectable, UnauthorizedException } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
 import { JwtService } from "@nestjs/jwt";
 import { UserRole } from "@prisma/client";
 import * as bcrypt from "bcrypt";
 import { createHash, randomBytes, randomInt } from "crypto";
 import { PrismaService } from "../../prisma/prisma.service";
-import { fromFrontendRole, toFrontendRole } from "../../common/roles";
+import { ADMIN_ROLES, fromFrontendRole, toFrontendRole } from "../../common/roles";
 import { AuditService } from "../audit/audit.service";
 import { NotificationsService } from "../notifications/notifications.service";
 import { ComnexaService } from "../comnexa/comnexa.service";
@@ -158,8 +158,9 @@ export class AuthService {
   }
 
   async refresh(refreshToken: string) {
-    const stored = await this.prisma.refreshToken.findUnique({ where: { tokenHash: hashToken(refreshToken) } });
+    const stored = await this.prisma.refreshToken.findUnique({ where: { tokenHash: hashToken(refreshToken) }, include: { user: true } });
     if (!stored || stored.revokedAt || stored.expiresAt < new Date()) throw new UnauthorizedException("Refresh token is invalid");
+    if (stored.user.status === "SUSPENDED" || stored.user.status === "DELETED") throw new UnauthorizedException("Account is not active");
     await this.prisma.refreshToken.update({ where: { id: stored.id }, data: { revokedAt: new Date() } });
     return this.issueSession(stored.userId);
   }
@@ -230,38 +231,10 @@ export class AuthService {
     return { ok: true };
   }
 
-  async signInWithGoogle(idToken: string) {
-    const clientId = this.config.get<string>("GOOGLE_CLIENT_ID");
-    if (!clientId) throw new ServiceUnavailableException("Google sign-in is not configured");
-    const response = await fetch(`https://oauth2.googleapis.com/tokeninfo?id_token=${encodeURIComponent(idToken)}`);
-    if (!response.ok) throw new UnauthorizedException("Google token could not be verified");
-    const payload = (await response.json()) as { aud?: string; email?: string; sub?: string; name?: string; email_verified?: string };
-    if (payload.aud !== clientId || !payload.email || !payload.sub) throw new UnauthorizedException("Google token is invalid");
-    const email = payload.email.toLowerCase();
-    let user = await this.prisma.user.findFirst({ where: { OR: [{ googleId: payload.sub }, { email }] } });
-    if (!user) {
-      user = await this.prisma.user.create({
-        data: {
-          email,
-          name: payload.name ?? email,
-          googleId: payload.sub,
-          emailVerifiedAt: payload.email_verified === "true" ? new Date() : null,
-          status: "ACTIVE",
-          primaryRole: UserRole.CANDIDATE,
-          roles: { create: [{ role: UserRole.CANDIDATE }, { role: UserRole.GIG_WORKER }] },
-          candidateProfile: { create: {} },
-          wallet: { create: {} },
-          notificationPrefs: { create: {} },
-        },
-      });
-    } else if (!user.googleId) {
-      user = await this.prisma.user.update({ where: { id: user.id }, data: { googleId: payload.sub } });
-    }
-    return this.issueSession(user.id);
-  }
-
   async setRole(userId: string, role: string) {
     const mapped = fromFrontendRole(role);
+    const current = await this.prisma.user.findUniqueOrThrow({ where: { id: userId } });
+    if (ADMIN_ROLES.includes(current.primaryRole)) throw new BadRequestException("Administrator accounts cannot switch roles");
     await this.prisma.userRoleAssignment.upsert({
       where: { userId_role: { userId, role: mapped } },
       update: {},
@@ -309,7 +282,7 @@ export class AuthService {
     }
   }
 
-  private async signInPlayReviewer(phone: string) {
+  private async signInPlayReviewer(phone: string): Promise<{ ok: true; phone: string; skipOtp: true; accessToken: string; refreshToken: string; user: Awaited<ReturnType<AuthService["me"]>> }> {
     let user = await this.prisma.user.findUnique({ where: { phone } });
     if (!user) {
       user = await this.prisma.user.create({
@@ -325,6 +298,9 @@ export class AuthService {
           notificationPrefs: { create: {} },
         },
       });
+    } else if (user.status === "DELETED") {
+      await this.prisma.user.update({ where: { id: user.id }, data: { phone: null } });
+      return this.signInPlayReviewer(phone);
     } else if (user.status !== "ACTIVE") {
       user = await this.prisma.user.update({
         where: { id: user.id },
@@ -333,7 +309,7 @@ export class AuthService {
     }
     await this.prisma.user.update({
       where: { id: user.id },
-      data: { lastLoginAt: new Date(), phoneVerifiedAt: user.phoneVerifiedAt ?? new Date() },
+      data: { lastLoginAt: new Date(), phoneVerifiedAt: user.phoneVerifiedAt ?? new Date(), primaryRole: UserRole.CANDIDATE },
     });
     await this.audit.record(user.id, "auth.play-review-sign-in", user.id);
     return { ok: true as const, phone: PLAY_REVIEW_PHONE, skipOtp: true as const, ...(await this.issueSession(user.id)) };

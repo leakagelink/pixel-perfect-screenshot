@@ -19,6 +19,7 @@ export interface OnboardingData {
   jobTypes: string[];
   workMode: string;
   openToGigs: boolean;
+  about?: string;
 }
 
 export const emptyOnboarding: OnboardingData = {
@@ -28,14 +29,14 @@ export const emptyOnboarding: OnboardingData = {
 
 export const ONBOARDING_STEPS = [
   "Personal Information", "Education", "Work Experience", "Skills", "Preferred Job Locations",
-  "Salary Expectations", "Resume Upload", "Career Preferences", "Profile Completion",
+  "Salary Expectations", "About You", "Career Preferences", "Profile Completion",
 ] as const;
 
 const required = (message: string) => z.string().trim().min(1, message);
 
 const SCHEMAS: (z.ZodType | null)[] = [
   z.object({ fullName: z.string().trim().min(2, "Please enter your full name"), phone: z.string().regex(/^[6-9]\d{9}$/, "Enter a 10-digit Indian mobile number"), city: required("Choose your city") }),
-  z.object({ qualification: required("Choose your highest qualification"), institute: required("Enter your school, college or institute"), passingYear: z.string().regex(/^(19|20)\d{2}$/, "Enter a 4-digit year") }),
+  z.object({ qualification: required("Choose your highest qualification"), institute: required("Enter your school, college or institute"), passingYear: z.string().regex(/^(19[5-9]|20\d)\d$/, "Enter a 4-digit year") }),
   z.object({ fresher: z.boolean(), lastRole: z.string(), lastCompany: z.string() }).refine((v) => v.fresher || (v.lastRole.trim() !== "" && v.lastCompany.trim() !== ""), "Enter your last role and company, or mark yourself as a fresher"),
   z.object({ skills: z.array(z.string()).min(1, "Add at least one skill") }),
   z.object({ locations: z.array(z.string()).min(1, "Choose at least one city") }),
@@ -56,6 +57,6 @@ export function validateOnboardingStep(step: number, data: OnboardingData): stri
 /** Share of profile sections that are filled in, as a whole percentage. */
 export function profileCompletion(data: OnboardingData): number {
   const checks = [0, 1, 2, 3, 4, 5, 7].map((step) => validateOnboardingStep(step, data) === null);
-  const done = checks.filter(Boolean).length + (data.resumeFileName ? 1 : 0);
+  const done = checks.filter(Boolean).length + (data.resumeFileName || (data.about ?? "").trim().length >= 30 ? 1 : 0);
   return Math.round((done / (checks.length + 1)) * 100);
 }

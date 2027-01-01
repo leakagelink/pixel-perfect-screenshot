@@ -1,4 +1,5 @@
 import { zodResolver } from "@hookform/resolvers/zod";
+import { useQueryClient } from "@tanstack/react-query";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { Check } from "lucide-react";
 import { useEffect, useState } from "react";
@@ -16,10 +17,11 @@ import { useAction } from "@/hooks/use-action";
 import { cn } from "@/lib/utils";
 import { services } from "@/services";
 import { sessionStore } from "@/services/api/session";
-import type { Role } from "@/types";
-import { safePostLoginPath } from "@/utils/auth-redirect";
+import { useSession } from "@/hooks/use-session";
+import type { SelectableRole } from "@/types";
+import { isAdminRole, postLoginPath } from "@/utils/auth-redirect";
 import { normalizeLoginPhone } from "@/utils/review-login";
-import { GoogleButton, OrDivider, PreviewNext } from "./auth-parts";
+import { PreviewNext } from "./auth-parts";
 
 const phone = z
   .string()
@@ -35,6 +37,7 @@ const loginSchema = z.object({ phone });
 
 export function SignUpPage() {
   const navigate = useNavigate();
+  const queryClient = useQueryClient();
   const {
     register,
     handleSubmit,
@@ -52,8 +55,6 @@ export function SignUpPage() {
       title="Create your account"
       subtitle="Sign up with your mobile number. We will send a one-time code."
     >
-      <GoogleButton label="Sign up with Google" />
-      <OrDivider />
       <form
         className="space-y-4"
         noValidate
@@ -68,6 +69,7 @@ export function SignUpPage() {
                     setRole(user.role);
                     setPlanId(user.planId);
                   }
+                  queryClient.clear();
                   void navigate({ href: "/candidate" });
                   return;
                 }
@@ -110,6 +112,7 @@ export function SignUpPage() {
 
 export function LoginPage({ redirect }: { redirect?: string }) {
   const navigate = useNavigate();
+  const queryClient = useQueryClient();
   const {
     register,
     handleSubmit,
@@ -121,8 +124,6 @@ export function LoginPage({ redirect }: { redirect?: string }) {
   });
   return (
     <AuthLayout title="Welcome back" subtitle="Log in with your mobile number and OTP.">
-      <GoogleButton label="Sign in with Google" />
-      <OrDivider />
       <form
         className="space-y-4"
         noValidate
@@ -137,7 +138,8 @@ export function LoginPage({ redirect }: { redirect?: string }) {
                     setRole(user.role);
                     setPlanId(user.planId);
                   }
-                  void navigate({ href: safePostLoginPath(redirect, "/candidate") });
+                  queryClient.clear();
+                  void navigate({ href: postLoginPath(user?.role ?? "candidate", redirect) });
                   return;
                 }
                 void navigate({
@@ -231,6 +233,7 @@ export function VerifyPhonePage({
   const [secondsLeft, setSecondsLeft] = useState(RESEND_SECONDS);
   const [previewCode, setPreviewCode] = useState(env.useMocks ? "123456" : "");
   const navigate = useNavigate();
+  const queryClient = useQueryClient();
   const { setRole, setPlanId } = useAppState();
   const verify = useAction(services.auth.verifyOtp, {
     success: intent === "signup" ? "Account created" : "Signed in",
@@ -239,9 +242,8 @@ export function VerifyPhonePage({
       if (!user) return;
       setRole(user.role);
       setPlanId(user.planId);
-      const fallback = intent === "signup" ? "/auth/role" : roleMeta(user.role).home;
-      const next = intent === "signup" ? fallback : safePostLoginPath(redirect, fallback);
-      void navigate({ href: next });
+      queryClient.clear();
+      void navigate({ href: intent === "signup" ? "/auth/role" : postLoginPath(user.role, redirect) });
     },
   });
   const resend = useAction(services.auth.sendOtp, {
@@ -330,37 +332,37 @@ export function VerifyPhonePage({
   );
 }
 
-const SELECTABLE: Role[] = ["candidate", "employer", "consultancy", "publisher"];
+const SELECTABLE: SelectableRole[] = ["candidate", "employer", "consultancy", "publisher"];
 
 export function RoleSelectPage() {
   const { setRole } = useAppState();
   const navigate = useNavigate();
-  const [selected, setSelected] = useState<Role>("candidate");
-  const options = ROLES.filter((r) => SELECTABLE.includes(r.id));
-  const proceed = () => {
-    setRole(selected);
-    if (!env.useMocks) {
-      void fetch(`${env.apiBaseUrl}/auth/role`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${sessionStore.getAccessToken() ?? ""}`,
-        },
-        body: JSON.stringify({ role: selected }),
-      });
-    }
-    void navigate({
-      to:
-        selected === "candidate"
-          ? "/onboarding"
-          : (options.find((r) => r.id === selected)?.home ?? "/preview"),
-    });
-  };
+  const queryClient = useQueryClient();
+  const { ready, user } = useSession();
+  const [selected, setSelected] = useState<SelectableRole>("candidate");
+  const options = ROLES.filter((r) => (SELECTABLE as string[]).includes(r.id));
+  useEffect(() => {
+    if (!ready) return;
+    if (!user) void navigate({ to: "/auth/login" });
+    else if (isAdminRole(user.role)) void navigate({ to: "/admin" });
+    else setSelected(user.role as SelectableRole);
+  }, [ready, user, navigate]);
+  const choose = useAction(
+    async (role: SelectableRole) => {
+      await services.auth.setRole(role);
+      queryClient.clear();
+      setRole(role);
+      if (role !== "candidate") return roleMeta(role).home;
+      const settings = env.useMocks ? null : await services.account.settings().catch(() => null);
+      return settings?.city ? "/candidate" : "/onboarding";
+    },
+    { onDone: (href) => void navigate({ href }) },
+  );
   return (
     <AuthLayout
       wide
       title="How will you use the platform?"
-      subtitle="Choose the option that fits best. You can add another role later."
+      subtitle="Choose the option that fits best. You can switch later from Settings."
     >
       <div role="radiogroup" aria-label="Role" className="grid gap-3 sm:grid-cols-2">
         {options.map((role) => (
@@ -369,7 +371,7 @@ export function RoleSelectPage() {
             type="button"
             role="radio"
             aria-checked={selected === role.id}
-            onClick={() => setSelected(role.id)}
+            onClick={() => setSelected(role.id as SelectableRole)}
             className={cn(
               "surface relative flex flex-col items-start p-5 text-left transition-colors",
               selected === role.id && "border-primary ring-2 ring-primary/30",
@@ -386,7 +388,7 @@ export function RoleSelectPage() {
           </button>
         ))}
       </div>
-      <Button className="mt-6 h-11 w-full sm:w-auto" onClick={proceed}>
+      <Button className="mt-6 h-11 w-full sm:w-auto" disabled={choose.isPending} onClick={() => choose.mutate(selected)}>
         Continue
       </Button>
     </AuthLayout>

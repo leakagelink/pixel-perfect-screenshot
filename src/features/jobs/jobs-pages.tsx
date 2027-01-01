@@ -7,7 +7,7 @@ export function PublicJobsPage(props: JobSearchProps) {
     <PublicPage
       eyebrow="Find Jobs"
       title="Search jobs across India"
-      lead="Government and private roles, internships, apprenticeships and remote work — filter by what matters to you."
+      lead="Private-sector roles, internships, apprenticeships and remote work — filter by what matters to you."
     >
       <JobSearch {...props} />
     </PublicPage>

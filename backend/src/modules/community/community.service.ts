@@ -1,7 +1,9 @@
-import { Injectable, NotFoundException } from "@nestjs/common";
+import { ForbiddenException, Injectable, NotFoundException } from "@nestjs/common";
 import { PrismaService } from "../../prisma/prisma.service";
 import { isoDate } from "../../common/dates";
+import { assertPrivateContent, hasGovernmentContent } from "../../common/listing-policy";
 import { initialsOf } from "../../common/text";
+import { text } from "../../common/validate";
 
 @Injectable()
 export class CommunityService {
@@ -15,11 +17,14 @@ export class CommunityService {
       take: 100,
     });
     const following = userId ? new Set((await this.prisma.follow.findMany({ where: { followerId: userId } })).map((item) => item.followeeId)) : new Set<string>();
-    return posts.map((post) => this.toPost(post, userId, following.has(post.authorId)));
+    return posts.filter((post) => !hasGovernmentContent(post.body)).map((post) => this.toPost(post, userId, following.has(post.authorId)));
   }
 
   async create(userId: string, category: string, body: string) {
-    const post = await this.prisma.communityPost.create({ data: { authorId: userId, category, body } });
+    const cleanedCategory = text(category, "Category", { min: 2, max: 40 });
+    const cleanedBody = text(body, "Post", { min: 10, max: 2000 });
+    assertPrivateContent([cleanedCategory], [cleanedBody]);
+    const post = await this.prisma.communityPost.create({ data: { authorId: userId, category: cleanedCategory, body: cleanedBody } });
     return (await this.list(userId)).find((item) => item.id === post.id);
   }
 
@@ -41,8 +46,18 @@ export class CommunityService {
   }
 
   async addComment(userId: string, postId: string, body: string) {
-    await this.prisma.communityComment.create({ data: { postId, authorId: userId, body } });
+    const cleaned = text(body, "Comment", { min: 2, max: 1000 });
+    assertPrivateContent([], [cleaned]);
+    await this.prisma.communityComment.create({ data: { postId, authorId: userId, body: cleaned } });
     return this.requirePost(userId, postId);
+  }
+
+  async deletePost(userId: string, postId: string) {
+    const post = await this.prisma.communityPost.findUnique({ where: { id: postId } });
+    if (!post) throw new NotFoundException("Post not found");
+    if (post.authorId !== userId) throw new ForbiddenException("You can delete only your own posts");
+    await this.prisma.communityPost.update({ where: { id: postId }, data: { moderation: "Removed" } });
+    return { ok: true };
   }
 
   async report(userId: string, postId: string) {
@@ -80,8 +95,9 @@ export class CommunityService {
       liked: Boolean(userId && post.likes.some((like) => like.userId === userId)),
       following,
       reported: Boolean(userId && post.reports.some((report) => report.reporterId === userId)),
+      mine: Boolean(userId && post.authorId === userId),
       moderation: post.moderation === "Under review" ? "Under review" : "Published",
-      comments: post.comments.map((comment) => ({ id: comment.id, author: comment.author.name, body: comment.body, date: isoDate(comment.createdAt) })),
+      comments: post.comments.filter((comment) => !hasGovernmentContent(comment.body)).map((comment) => ({ id: comment.id, author: comment.author.name, body: comment.body, date: isoDate(comment.createdAt) })),
       date: isoDate(post.createdAt),
     };
   }

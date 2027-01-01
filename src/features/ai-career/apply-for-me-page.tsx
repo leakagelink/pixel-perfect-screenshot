@@ -21,7 +21,7 @@ const STEPS = ["The agent recommends a job", "You review the job and what will b
 function ReviewDialog({ job, onClose }: { job: Job | null; onClose: () => void }) {
   const [approved, setApproved] = useState(false);
   const [note, setNote] = useState("");
-  const apply = useAction(services.jobs.apply, { invalidate: ["applications"], success: "Approved and recorded", onDone: onClose });
+  const apply = useAction((input: { jobId: string; coverNote: string }) => services.jobs.apply(input.jobId, input.coverNote), { invalidate: ["applications"], success: "Approved and recorded", onDone: onClose });
   return (
     <Dialog open={job !== null} onOpenChange={(open) => { if (!open) { onClose(); setApproved(false); setNote(""); } }}>
       {job && (
@@ -32,9 +32,9 @@ function ReviewDialog({ job, onClose }: { job: Job | null; onClose: () => void }
             <div className="rounded-xl bg-muted p-4"><p className="font-medium text-foreground">What will be shared</p><ul className="mt-1 list-disc pl-5 text-muted-foreground"><li>Your profile and Career Passport</li><li>Your current resume</li><li>The note below</li></ul></div>
             <div className="space-y-1.5"><Label htmlFor="cover-note">Note to the employer (optional)</Label><Textarea id="cover-note" rows={3} value={note} onChange={(e) => setNote(e.target.value)} placeholder="A short line on why you fit this role" /></div>
             <div className="flex items-start gap-2.5"><Checkbox id="approve" checked={approved} onCheckedChange={(v) => setApproved(v === true)} /><Label htmlFor="approve" className="font-normal leading-snug">I have reviewed this job and approve sending my application.</Label></div>
-            {env.useMocks && <IllustrativeNote>Real submission needs the backend. Approving here only records the application in this preview.</IllustrativeNote>}
+            {env.useMocks && <IllustrativeNote>In this preview the application is recorded locally.</IllustrativeNote>}
           </div>
-          <DialogFooter><Button variant="outline" onClick={onClose}>Not now</Button><Button disabled={!approved || apply.isPending} onClick={() => apply.mutate(job.id)}>Approve application</Button></DialogFooter>
+          <DialogFooter><Button variant="outline" onClick={onClose}>Not now</Button><Button disabled={!approved || apply.isPending} onClick={() => apply.mutate({ jobId: job.id, coverNote: note })}>Approve application</Button></DialogFooter>
         </DialogContent>
       )}
     </Dialog>
@@ -50,7 +50,7 @@ export function ApplyForMePage() {
 
   return (
     <>
-      <PageHeader title="Apply For Me" description="The agent suggests applications. You review and approve each one before anything is sent." />
+      <PageHeader title="Quick Apply" description="Review a suggested job and approve it before anything is sent." />
       <ol className="mb-6 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
         {STEPS.map((step, i) => <li key={step} className="surface flex items-center gap-3 p-4 text-sm"><span className="grid size-8 shrink-0 place-items-center rounded-full bg-primary font-semibold text-primary-foreground">{i + 1}</span><span className="text-foreground">{step}</span></li>)}
       </ol>

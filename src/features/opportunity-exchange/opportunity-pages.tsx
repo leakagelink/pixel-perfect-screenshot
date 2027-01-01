@@ -24,6 +24,7 @@ import { services } from "@/services";
 import type { Opportunity, OpportunityKind } from "@/types";
 import { ALL } from "@/utils/filters";
 import { formatDate, formatRelative } from "@/utils/format";
+import { isPrivateHeadline, isPrivateOnly, LISTING_POLICY_MESSAGE } from "@/utils/listing-policy";
 
 const KINDS: OpportunityKind[] = ["Employee Referral", "Local Hiring", "Temporary Job", "Part-Time", "Freelance", "Paid Internship"];
 
@@ -37,12 +38,12 @@ function TransferWarning() {
 }
 
 const shareSchema = z.object({
-  title: z.string().trim().min(4, "Give the opportunity a clear title").max(100),
+  title: z.string().trim().min(4, "Give the opportunity a clear title").max(100).refine(isPrivateHeadline, LISTING_POLICY_MESSAGE),
   kind: z.enum(["Employee Referral", "Local Hiring", "Temporary Job", "Part-Time", "Freelance", "Paid Internship"]),
-  company: z.string().trim().min(2, "Enter the employer's name").max(100),
+  company: z.string().trim().min(2, "Enter the employer's name").max(100).refine(isPrivateHeadline, LISTING_POLICY_MESSAGE),
   city: z.string().min(1, "Choose a city"),
   pay: z.string().trim().min(2, "Enter the pay or stipend").max(60),
-  description: z.string().trim().min(20, "Describe the opportunity in at least 20 characters").max(800),
+  description: z.string().trim().min(20, "Describe the opportunity in at least 20 characters").max(800).refine(isPrivateOnly, LISTING_POLICY_MESSAGE),
 });
 
 function ShareOpportunityDialog() {
@@ -53,7 +54,7 @@ function ShareOpportunityDialog() {
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild><Button><Plus />Share an opportunity</Button></DialogTrigger>
       <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-xl">
-        <DialogHeader><DialogTitle>Share an opportunity</DialogTitle><DialogDescription>Posts are reviewed, and the employer must authorise referrals before candidates are contacted.</DialogDescription></DialogHeader>
+        <DialogHeader><DialogTitle>Share an opportunity</DialogTitle><DialogDescription>Only private-sector openings are allowed. Posts are reviewed, and the employer must authorise referrals before candidates are contacted.</DialogDescription></DialogHeader>
         <form id="share-form" className="space-y-4" noValidate onSubmit={handleSubmit((values) => share.mutate(values))}>
           <TextField label="Title" error={errors.title?.message} {...register("title")} />
           <div className="grid gap-4 sm:grid-cols-2">
@@ -129,7 +130,9 @@ const INTEREST_STEPS = ["Interest sent", "Employer reviewing", "Shortlisted"];
 
 export function OpportunityDetailPage({ opportunityId }: { opportunityId: string }) {
   const opportunity = useQuery(q.opportunity(opportunityId));
+  const interests = useQuery({ ...q.opportunityInterests(opportunityId), enabled: Boolean(opportunity.data?.mine) });
   const interest = useAction(services.opportunities.expressInterest, { invalidate: ["opportunities"], success: "Interest sent to the employer" });
+  const setStatus = useAction(services.opportunities.setInterestStatus, { invalidate: ["opportunities"], success: "Interest updated" });
   return (
     <div className="space-y-5">
       <Link to="/candidate/opportunities" className="text-sm text-muted-foreground hover:text-foreground">← Back to Opportunity Exchange</Link>
@@ -144,8 +147,23 @@ export function OpportunityDetailPage({ opportunityId }: { opportunityId: string
                 <div className="mt-5"><DetailList items={[["Employer", o.company], ["City", o.city], ["Pay", o.pay], ["Shared by", o.sharedBy], ["Posted", formatDate(o.postedOn)], ["Employer authorisation", o.employerAuthorized ? "Authorised by employer" : "Awaiting employer authorisation"]]} /></div>
               </section>
               <TransferWarning />
-              <Panel title="Candidate interest" description="Only the employer sees who expressed interest.">
+              <Panel title="Candidate interest" description="Only the person who shared this post sees who expressed interest.">
                 <p className="flex items-center gap-2 text-sm text-muted-foreground"><Users className="size-4" />{o.interested} candidates have expressed interest{env.useMocks ? " (sample figure)" : ""}</p>
+                {o.mine && (
+                  <ul className="mt-4 space-y-2">
+                    {(interests.data ?? []).map((item) => (
+                      <li key={item.id} className="rounded-xl border border-border p-3 text-sm">
+                        <p className="font-medium text-foreground">{item.name}</p>
+                        <p className="text-muted-foreground">{item.headline} · {item.city} · {item.phone}</p>
+                        <div className="mt-2 flex flex-wrap gap-2">
+                          {(["Employer reviewing", "Shortlisted", "Not selected"] as const).map((status) => (
+                            <Button key={status} size="sm" variant="outline" disabled={setStatus.isPending} onClick={() => setStatus.mutate({ id: o.id, interestId: item.id, status })}>{status}</Button>
+                          ))}
+                        </div>
+                      </li>
+                    ))}
+                  </ul>
+                )}
               </Panel>
             </div>
             <aside className="space-y-4">

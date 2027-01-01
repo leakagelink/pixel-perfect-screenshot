@@ -1,5 +1,8 @@
 import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
-import { Bell } from "lucide-react";
+import { useQuery } from "@tanstack/react-query";
+import { ArrowLeft, Bell, LogOut } from "lucide-react";
+import { q } from "@/hooks/queries";
+import { useLogout, useSession } from "@/hooks/use-session";
 import { useEffect, useState, type ReactNode } from "react";
 import { useAppState } from "@/app/app-state";
 import { AdSlot } from "@/components/advertising/ad-slot";
@@ -12,17 +15,42 @@ import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { env } from "@/config/env";
 import { AD_PLACEMENTS } from "@/constants/ads";
+import { INDEPENDENCE_NOTICE } from "@/constants/brand";
 import { navFor, PORTAL_TABS } from "@/constants/navigation";
 import { roleMeta } from "@/constants/roles";
-import { sessionStore } from "@/services/api/session";
 import type { Role } from "@/types";
-import { currentAppPath } from "@/utils/auth-redirect";
+import { canOpenPortal, currentAppPath, type PortalKind } from "@/utils/auth-redirect";
 
-type PortalKind = "candidate" | "employer" | "consultancy" | "publisher" | "admin";
+const sideLink =
+  "flex min-h-12 w-full items-center gap-3 rounded-xl px-3 py-3 text-sm text-sidebar-foreground/80 transition-colors hover:bg-sidebar-accent hover:text-sidebar-accent-foreground";
 
-function SidebarNav({ role, onNavigate }: { role: Role; onNavigate?: () => void }) {
+function NotificationBell() {
+  const notifications = useQuery({ ...q.notifications(), refetchInterval: 60_000 });
+  const unread = (notifications.data ?? []).filter((n) => !n.read).length;
+  return (
+    <Button asChild variant="ghost" size="icon" className="relative">
+      <Link to="/candidate/notifications" aria-label={unread ? `Notifications, ${unread} unread` : "Notifications"}>
+        <Bell />
+        {unread > 0 && (
+          <span className="absolute right-0.5 top-0.5 grid min-w-4 place-items-center rounded-full bg-destructive px-1 text-[10px] font-semibold leading-4 text-white">
+            {unread > 9 ? "9+" : unread}
+          </span>
+        )}
+      </Link>
+    </Button>
+  );
+}
+
+function SidebarNav({ role, onNavigate, backToEmployer }: { role: Role; onNavigate?: () => void; backToEmployer?: boolean }) {
+  const logout = useLogout();
   return (
     <nav className="space-y-5" aria-label={`${roleMeta(role).label} navigation`}>
+      {backToEmployer && (
+        <Link to="/employer" className={sideLink} {...(onNavigate ? { onClick: onNavigate } : {})}>
+          <ArrowLeft className="size-4 shrink-0" />
+          Back to employer dashboard
+        </Link>
+      )}
       {navFor(role).map((group, index) => (
         <div key={group.label ?? index}>
           {group.label && (
@@ -51,6 +79,13 @@ function SidebarNav({ role, onNavigate }: { role: Role; onNavigate?: () => void 
           </ul>
         </div>
       ))}
+      <button type="button" className={sideLink} onClick={() => void logout()}>
+        <LogOut className="size-4 shrink-0" />
+        Log out
+      </button>
+      <p className="px-3 text-xs leading-relaxed text-sidebar-foreground/70">
+        Disclaimer: {INDEPENDENCE_NOTICE}
+      </p>
     </nav>
   );
 }
@@ -60,20 +95,22 @@ export function PortalLayout({ portal, children }: { portal: PortalKind; childre
   const { role, setRole, isAdFree } = useAppState();
   const navigate = useNavigate();
   const [menuOpen, setMenuOpen] = useState(false);
-  const [sessionReady, setSessionReady] = useState(false);
+  const { ready, user } = useSession();
+  const adminRole = env.useMocks ? role : user?.role;
   const activeRole: Role =
-    portal === "admin" ? (role === "superadmin" ? "superadmin" : "admin") : portal;
+    portal === "admin" ? (adminRole === "superadmin" ? "superadmin" : "admin") : portal;
+  const allowed = Boolean(user) && (env.useMocks || canOpenPortal(user?.role ?? "candidate", portal));
+  const sessionReady = ready && allowed;
+  const backToEmployer = portal === "publisher" && user?.role === "employer";
 
   useEffect(() => {
-    if (!sessionStore.getAccessToken()) {
-      void navigate({
-        to: "/auth/login",
-        search: { redirect: currentAppPath() },
-      });
-      return;
+    if (!ready) return;
+    if (!user) {
+      void navigate({ to: "/auth/login", search: { redirect: currentAppPath() }, replace: true });
+    } else if (!allowed) {
+      void navigate({ to: roleMeta(user.role).home, replace: true });
     }
-    setSessionReady(true);
-  }, [navigate]);
+  }, [ready, user, allowed, navigate]);
 
   useEffect(() => {
     if (role !== activeRole) setRole(activeRole);
@@ -99,7 +136,7 @@ export function PortalLayout({ portal, children }: { portal: PortalKind; childre
           <BrandLogo light />
         </div>
         <div className="no-scrollbar flex-1 overflow-y-auto px-3 pb-6">
-          <SidebarNav role={activeRole} />
+          <SidebarNav role={activeRole} backToEmployer={backToEmployer} />
         </div>
       </aside>
 
@@ -113,7 +150,7 @@ export function PortalLayout({ portal, children }: { portal: PortalKind; childre
             <SheetTitle className="text-sidebar-accent-foreground">{meta.label}</SheetTitle>
           </SheetHeader>
           <div className="min-h-0 flex-1 overflow-y-auto px-3 pb-4 pt-3">
-            <SidebarNav role={activeRole} onNavigate={() => setMenuOpen(false)} />
+            <SidebarNav role={activeRole} backToEmployer={backToEmployer} onNavigate={() => setMenuOpen(false)} />
           </div>
         </SheetContent>
       </Sheet>
@@ -133,13 +170,7 @@ export function PortalLayout({ portal, children }: { portal: PortalKind; childre
               </div>
             )}
             <ThemeToggle />
-            {isCandidate && (
-              <Button asChild variant="ghost" size="icon" aria-label="Notifications">
-                <Link to="/candidate/notifications">
-                  <Bell />
-                </Link>
-              </Button>
-            )}
+            {isCandidate && <NotificationBell />}
           </div>
         </div>
       </header>

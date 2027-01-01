@@ -7,8 +7,6 @@ import { FilterSelect } from "@/components/common/filter-select";
 import { PageHeader, Panel } from "@/components/common/page";
 import { Async, EmptyState, LoadingRows } from "@/components/common/states";
 import { Button } from "@/components/ui/button";
-import { Label } from "@/components/ui/label";
-import { Slider } from "@/components/ui/slider";
 import { CITIES } from "@/constants/catalog";
 import { env } from "@/config/env";
 import { q } from "@/hooks/queries";
@@ -49,7 +47,7 @@ export function MapPlaceholder({ markers, radiusKm, activeId, onSelect }: { mark
           </button>
         );
       })}
-      <p className="absolute bottom-3 left-3 rounded-lg bg-card/90 px-2.5 py-1 text-xs text-muted-foreground">Map placeholder · outer ring = {radiusKm} km</p>
+      <p className="absolute bottom-3 left-3 rounded-lg bg-card/90 px-2.5 py-1 text-xs text-muted-foreground">City overview · outer ring = {radiusKm} km</p>
     </div>
   );
 }
@@ -58,46 +56,44 @@ export function RadarPage() {
   const jobs = useQuery(q.jobs());
   const gigs = useQuery(q.gigs());
   const [city, setCity] = useState("Indore");
-  const [radius, setRadius] = useState(25);
+  const radius = 25;
   const [show, setShow] = useState({ job: true, gig: true, employer: true });
   const [activeId, setActiveId] = useState<string | null>(null);
 
   return (
     <div className="space-y-6">
-      <PageHeader title="Nearby Job Radar" description="Jobs, local gigs and employers around you, by distance." />
-      <IllustrativeNote>{env.useMocks ? "Distances and positions are sample values. Live location and a real map are added with the backend." : "This radar groups listings by city. The Android app does not use your device location."}</IllustrativeNote>
-      <div className="surface grid gap-4 p-4 sm:grid-cols-[14rem_minmax(0,1fr)_auto] sm:items-end">
-        <FilterSelect label="Location search" includeAll={false} value={city} options={CITIES} onChange={(v) => { setCity(v); setActiveId(null); }} />
-        <div><Label className="mb-2 flex justify-between text-xs text-muted-foreground"><span>Distance</span><span>Within {radius} km</span></Label><Slider aria-label="Distance" min={5} max={50} step={5} value={[radius]} onValueChange={([v]) => setRadius(v ?? 25)} /></div>
+      <PageHeader title="Jobs in My City" description="Jobs, local gigs and employers in the city you choose." />
+      <IllustrativeNote>{env.useMocks ? "Distances and positions are sample values. Live location and a real map are added with the backend." : "Listings are grouped by city. The Android app does not use your device location."}</IllustrativeNote>
+      <div className="surface grid gap-4 p-4 sm:grid-cols-[14rem_auto] sm:items-end">
+        <FilterSelect label="City" includeAll={false} value={city} options={CITIES} onChange={(v) => { setCity(v); setActiveId(null); }} />
         <div className="flex flex-wrap gap-2" role="group" aria-label="Marker types">
           {(["job", "gig", "employer"] as const).map((kind) => <Button key={kind} size="sm" variant={show[kind] ? "default" : "outline"} aria-pressed={show[kind]} onClick={() => setShow((s) => ({ ...s, [kind]: !s[kind] }))}>{kind === "job" ? "Jobs" : kind === "gig" ? "Local gigs" : "Employers"}</Button>)}
         </div>
       </div>
       <Async query={jobs} loading={<LoadingRows />}>
         {(allJobs) => {
-          const cityIndex = CITIES.indexOf(city as (typeof CITIES)[number]);
-          const nearJobs = allJobs.filter((j) => j.distanceKm > 0 && j.distanceKm <= radius).filter((_, i) => (i + cityIndex) % 2 === 0).slice(0, 8);
-          const nearGigs = (gigs.data ?? []).filter((g) => !g.remote).map((g, i) => ({ gig: g, distanceKm: ((i * 9 + cityIndex * 3) % 45) + 2 })).filter((g) => g.distanceKm <= radius).slice(0, 6);
+          const nearJobs = allJobs.filter((j) => j.city === city).slice(0, 12);
+          const nearGigs = (gigs.data ?? []).filter((g) => g.city === city || g.remote).slice(0, 8);
           const markers: RadarMarker[] = [
-            ...(show.job ? nearJobs.map((j, i): RadarMarker => ({ id: j.id, label: j.title, kind: "job", distanceKm: j.distanceKm, bearing: (i * 47 + 20) % 360 })) : []),
-            ...(show.gig ? nearGigs.map(({ gig, distanceKm }, i): RadarMarker => ({ id: gig.id, label: gig.title, kind: "gig", distanceKm, bearing: (i * 71 + 190) % 360 })) : []),
-            ...(show.employer ? nearJobs.slice(0, 3).map((j, i): RadarMarker => ({ id: `emp-${j.companyId}`, label: j.company, kind: "employer", distanceKm: Math.max(1, j.distanceKm - 1), bearing: (i * 113 + 300) % 360 })) : []),
+            ...(show.job ? nearJobs.map((j, i): RadarMarker => ({ id: j.id, label: j.title, kind: "job", distanceKm: 4 + (i % 6), bearing: (i * 47 + 20) % 360 })) : []),
+            ...(show.gig ? nearGigs.map((gig, i): RadarMarker => ({ id: gig.id, label: gig.title, kind: "gig", distanceKm: 5 + (i % 5), bearing: (i * 71 + 190) % 360 })) : []),
+            ...(show.employer ? nearJobs.slice(0, 3).map((j, i): RadarMarker => ({ id: `emp-${j.companyId}`, label: j.company, kind: "employer", distanceKm: 3 + i, bearing: (i * 113 + 300) % 360 })) : []),
           ];
           return (
             <div className="grid gap-6 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
               <MapPlaceholder markers={markers} radiusKm={radius} activeId={activeId} onSelect={setActiveId} />
               <div className="space-y-6">
                 <Panel title={`Nearby jobs in ${city}`}>
-                  {!show.job || nearJobs.length === 0 ? <EmptyState icon={MapPin} title="No jobs in this range" description="Increase the distance to see more." /> : (
+                  {!show.job || nearJobs.length === 0 ? <EmptyState icon={MapPin} title="No jobs in this city" description="Choose another city to see more openings." /> : (
                     <ul className="space-y-2">{nearJobs.map((j) => (
-                      <li key={j.id}><Link to="/jobs/$jobId" params={{ jobId: j.id }} onMouseEnter={() => setActiveId(j.id)} className={cn("grid grid-cols-[minmax(0,1fr)_auto] gap-2 rounded-xl border p-3", activeId === j.id ? "border-primary bg-accent" : "border-border hover:border-primary")}><span className="min-w-0"><span className="block truncate text-sm font-medium text-foreground">{j.title}</span><span className="block truncate text-xs text-muted-foreground">{j.company} · {formatSalaryRange(j.salaryMin, j.salaryMax)}</span></span><Pill tone="info">{j.distanceKm} km</Pill></Link></li>
+                      <li key={j.id}><Link to="/jobs/$jobId" params={{ jobId: j.id }} onMouseEnter={() => setActiveId(j.id)} className={cn("grid grid-cols-[minmax(0,1fr)_auto] gap-2 rounded-xl border p-3", activeId === j.id ? "border-primary bg-accent" : "border-border hover:border-primary")}><span className="min-w-0"><span className="block truncate text-sm font-medium text-foreground">{j.title}</span><span className="block truncate text-xs text-muted-foreground">{j.company} · {formatSalaryRange(j.salaryMin, j.salaryMax)}</span></span><Pill tone="info">{j.city}</Pill></Link></li>
                     ))}</ul>
                   )}
                 </Panel>
                 <Panel title="Local gigs">
-                  {!show.gig || nearGigs.length === 0 ? <EmptyState icon={Zap} title="No local gigs in this range" /> : (
-                    <ul className="space-y-2">{nearGigs.map(({ gig, distanceKm }) => (
-                      <li key={gig.id}><Link to="/gigs/$gigId" params={{ gigId: gig.id }} onMouseEnter={() => setActiveId(gig.id)} className={cn("grid grid-cols-[minmax(0,1fr)_auto] gap-2 rounded-xl border p-3", activeId === gig.id ? "border-primary bg-accent" : "border-border hover:border-primary")}><span className="min-w-0"><span className="block truncate text-sm font-medium text-foreground">{gig.title}</span><span className="block truncate text-xs text-muted-foreground">{gig.category} · {formatINR(gig.pay)} {gig.payUnit}</span></span><Pill tone="brand">{distanceKm} km</Pill></Link></li>
+                  {!show.gig || nearGigs.length === 0 ? <EmptyState icon={Zap} title="No local gigs in this city" /> : (
+                    <ul className="space-y-2">{nearGigs.map((gig) => (
+                      <li key={gig.id}><Link to="/gigs/$gigId" params={{ gigId: gig.id }} onMouseEnter={() => setActiveId(gig.id)} className={cn("grid grid-cols-[minmax(0,1fr)_auto] gap-2 rounded-xl border p-3", activeId === gig.id ? "border-primary bg-accent" : "border-border hover:border-primary")}><span className="min-w-0"><span className="block truncate text-sm font-medium text-foreground">{gig.title}</span><span className="block truncate text-xs text-muted-foreground">{gig.category} · {formatINR(gig.pay)} {gig.payUnit}</span></span><Pill tone="brand">{gig.city}</Pill></Link></li>
                     ))}</ul>
                   )}
                 </Panel>

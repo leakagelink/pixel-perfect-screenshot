@@ -3,7 +3,7 @@ import { SalaryPage } from "@/features/career/insight-pages";
 import { pageHead } from "@/utils/seo";
 
 export const Route = createFileRoute("/candidate/salary")({
-  head: () => pageHead("Salary Reality Check", "Compare salaries by role, city and experience."),
+  head: () => pageHead("Salary Check", "Compare salaries by role, city and experience."),
   component: RoutePage,
 });
 

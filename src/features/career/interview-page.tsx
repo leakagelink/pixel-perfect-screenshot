@@ -10,8 +10,11 @@ import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Textarea } from "@/components/ui/textarea";
 import { env } from "@/config/env";
 import { q } from "@/hooks/queries";
+import { useAction } from "@/hooks/use-action";
+import { services } from "@/services";
 import { cn } from "@/lib/utils";
 import type { InterviewQuestion } from "@/types";
+import { isAndroidApp } from "@/utils/device";
 
 type Track = InterviewQuestion["track"];
 const TRACKS: Track[] = ["HR", "Technical", "Role-specific"];
@@ -20,6 +23,7 @@ const clock = (seconds: number) => `${Math.floor(seconds / 60)}:${String(seconds
 
 export function InterviewSimulatorPage() {
   const questions = useQuery(q.interviewQuestions());
+  const savePractice = useAction(services.career.saveInterviewPractice, { invalidate: ["career"], success: "Practice saved" });
   const [track, setTrack] = useState<Track>("HR");
   const [mode, setMode] = useState<"text" | "voice">("text");
   const [index, setIndex] = useState(0);
@@ -40,13 +44,15 @@ export function InterviewSimulatorPage() {
 
   return (
     <div className="space-y-6">
-      <PageHeader title="AI Interview Simulator" description="Practise with a timer, answer by typing or speaking, and see where to improve." />
+      <PageHeader title="Interview Practice" description="Practise with a timer, type your answers, and see where to improve." />
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <Tabs className="min-w-0" value={track} onValueChange={(v) => restart(v as Track)}><TabsList className="no-scrollbar h-auto max-w-full justify-start overflow-x-auto">{TRACKS.map((t) => <TabsTrigger key={t} value={t}>{t} interview</TabsTrigger>)}</TabsList></Tabs>
-        <div className="flex gap-2" role="group" aria-label="Answer mode">
-          <Button size="sm" variant={mode === "text" ? "default" : "outline"} aria-pressed={mode === "text"} onClick={() => setMode("text")}><Keyboard />Text</Button>
-          <Button size="sm" variant={mode === "voice" ? "default" : "outline"} aria-pressed={mode === "voice"} onClick={() => setMode("voice")}><Mic />Voice</Button>
-        </div>
+        {!isAndroidApp() && (
+          <div className="flex gap-2" role="group" aria-label="Answer mode">
+            <Button size="sm" variant={mode === "text" ? "default" : "outline"} aria-pressed={mode === "text"} onClick={() => setMode("text")}><Keyboard />Text</Button>
+            <Button size="sm" variant={mode === "voice" ? "default" : "outline"} aria-pressed={mode === "voice"} onClick={() => setMode("voice")}><Mic />Voice</Button>
+          </div>
+        )}
       </div>
       <Async query={questions} loading={<LoadingRows />}>
         {(all) => {
@@ -109,7 +115,7 @@ export function InterviewSimulatorPage() {
                   <Button variant="outline" disabled={index === 0} onClick={() => { setIndex(index - 1); setSecondsLeft(SECONDS_PER_QUESTION); setRecording(false); }}>Previous</Button>
                   {index < set.length - 1
                     ? <Button onClick={() => { setIndex(index + 1); setSecondsLeft(SECONDS_PER_QUESTION); setRecording(false); }}>Next question</Button>
-                    : <Button onClick={() => { setFinished(true); setRunning(false); }}>Finish and see feedback</Button>}
+                    : <Button onClick={() => { setFinished(true); setRunning(false); savePractice.mutate({ track, answers: set.map((item) => ({ question: item.question, answer: answers[item.id] ?? "" })) }); }}>Finish and see feedback</Button>}
                 </div>
               </section>
               <div className="space-y-6">

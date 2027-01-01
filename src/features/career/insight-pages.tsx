@@ -59,7 +59,7 @@ export function SalaryPage() {
   const SKILL_PREMIUM: Record<string, number> = { None: 0, "GST filing": 8, "Advanced Excel": 6, "English fluency": 5, "SQL": 10 };
   return (
     <div className="space-y-6">
-      <PageHeader title="Salary Reality Check" description="Compare estimated salaries by role, location, experience, industry and skills." />
+      <PageHeader title="Salary Check" description="Compare estimated salaries by role, location, experience, industry and skills." />
       <IllustrativeNote>Salary figures are estimates for comparison. They are not a guaranteed offer or a live market survey.</IllustrativeNote>
       <Async query={benchmarks} loading={<LoadingRows />}>
         {(all) => {
@@ -133,7 +133,7 @@ export function RejectionRecoveryPage() {
               </Panel>
               <Panel title="Interview preparation" description="Most of your rejections were after the first conversation.">
                 <p className="text-sm text-muted-foreground">Practise answering out loud with a timer, then review the feedback for each question.</p>
-                <div className="mt-4 flex flex-wrap gap-2"><Button asChild><Link to="/candidate/interview">Open Interview Simulator<ArrowRight /></Link></Button><Button asChild variant="outline"><Link to="/candidate/assessments">Take an assessment</Link></Button></div>
+                <div className="mt-4 flex flex-wrap gap-2"><Button asChild><Link to="/candidate/interview">Open Interview Practice<ArrowRight /></Link></Button><Button asChild variant="outline"><Link to="/candidate/assessments">Take an assessment</Link></Button></div>
               </Panel>
             </div>
           </>

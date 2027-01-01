@@ -16,6 +16,7 @@ export interface CandidateProfile {
   /** CV can only be opened when the candidate has given sharing consent. */
   cvConsent: boolean;
   lastActive: string;
+  appliedOn?: string;
 }
 
 export interface CommunityComment {
@@ -47,6 +48,7 @@ export interface CommunityPost {
   reported: boolean;
   moderation: "Published" | "Under review";
   comments: CommunityComment[];
+  mine?: boolean;
   date: string;
 }
 

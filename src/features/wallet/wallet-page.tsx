@@ -1,7 +1,7 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useQuery } from "@tanstack/react-query";
 import { ArrowDownLeft, ArrowUpRight, BadgeIndianRupee, Hourglass, Landmark, Wallet } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { TrendChart } from "@/components/charts/charts";
@@ -17,7 +17,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { env } from "@/config/env";
 import { q } from "@/hooks/queries";
-import { notifyBackendNeeded, useAction } from "@/hooks/use-action";
+import { useAction } from "@/hooks/use-action";
 import { paginate } from "@/hooks/use-pagination";
 import { services } from "@/services";
 import { ALL } from "@/utils/filters";
@@ -36,7 +36,8 @@ export function withdrawalProblem(amount: number, available: number): string | n
 function WithdrawDialog({ available }: { available: number }) {
   const [open, setOpen] = useState(false);
   const [amount, setAmount] = useState("");
-  const [method, setMethod] = useState(env.useMocks ? "Bank account ••4521" : "Saved payout method");
+  const payout = useQuery(q.payoutMethod());
+  const method = payout.data ? `${payout.data.accountHolder} · ${payout.data.upiId}` : "Save a UPI ID first";
   const withdraw = useAction(services.wallet.requestWithdrawal, { invalidate: ["wallet"], success: "Withdrawal request recorded", onDone: () => { setOpen(false); setAmount(""); } });
   const value = Number(amount);
   const problem = amount === "" ? null : withdrawalProblem(value, available);
@@ -51,33 +52,39 @@ function WithdrawDialog({ available }: { available: number }) {
             <Input id="wd-amount" inputMode="numeric" value={amount} aria-invalid={problem ? true : undefined} onChange={(e) => setAmount(e.target.value.replace(/[^0-9]/g, ""))} />
             {problem && <p role="alert" className="text-xs text-destructive">{problem}</p>}
           </div>
-          <FilterSelect label="Pay to" includeAll={false} value={method} options={env.useMocks ? ["Bank account ••4521", "UPI"] : ["Saved payout method"]} onChange={setMethod} />
+          <p className="text-sm text-muted-foreground">Pay to: {method}</p>
           {env.useMocks ? (
             <IllustrativeNote>No money moves in this preview. The request is only added to the payout list on this screen.</IllustrativeNote>
           ) : (
             <p className="text-xs text-muted-foreground">Withdrawal requests are reviewed before payout. Gig earnings are separate from app access. NearKaam is free to use.</p>
           )}
         </div>
-        <DialogFooter><Button variant="outline" onClick={() => setOpen(false)}>Cancel</Button><Button disabled={amount === "" || problem !== null || withdraw.isPending} onClick={() => withdraw.mutate({ amount: value, method })}>Request withdrawal</Button></DialogFooter>
+        <DialogFooter><Button variant="outline" onClick={() => setOpen(false)}>Cancel</Button><Button disabled={amount === "" || problem !== null || withdraw.isPending || !payout.data} onClick={() => withdraw.mutate({ amount: value, method })}>Request withdrawal</Button></DialogFooter>
       </DialogContent>
     </Dialog>
   );
 }
 
-const bankSchema = z.object({
-  holder: z.string().trim().min(2, "Enter the account holder's name").max(80),
-  account: z.string().trim().regex(/^\d{9,18}$/, "Account number should be 9–18 digits"),
-  ifsc: z.string().trim().toUpperCase().regex(/^[A-Z]{4}0[A-Z0-9]{6}$/, "Enter a valid 11-character IFSC"),
+const payoutSchema = z.object({
+  accountHolder: z.string().trim().min(2, "Enter the account holder's name").max(80),
+  upiId: z.string().trim().toLowerCase().regex(/^[\w.\-]{2,256}@[a-z]{2,64}$/, "Enter a valid UPI ID, for example name@upi"),
 });
 
-function BankDetailsForm() {
-  const { register, handleSubmit, formState: { errors } } = useForm({ resolver: zodResolver(bankSchema), defaultValues: { holder: "", account: "", ifsc: "" } });
+function PayoutMethodForm() {
+  const method = useQuery(q.payoutMethod());
+  const { register, handleSubmit, reset, formState: { errors } } = useForm({
+    resolver: zodResolver(payoutSchema),
+    defaultValues: { accountHolder: "", upiId: "" },
+  });
+  const save = useAction(services.wallet.savePayoutMethod, { invalidate: ["wallet"], success: "UPI details saved" });
+  useEffect(() => {
+    if (method.data) reset({ accountHolder: method.data.accountHolder, upiId: method.data.upiId });
+  }, [method.data, reset]);
   return (
-    <form className="space-y-4" noValidate onSubmit={handleSubmit(() => notifyBackendNeeded("Saving bank details"))}>
-      <TextField label="Account holder name" autoComplete="name" error={errors.holder?.message} {...register("holder")} />
-      <TextField label="Account number" inputMode="numeric" error={errors.account?.message} {...register("account")} />
-      <TextField label="IFSC code" hint="For example HDFC0001234" error={errors.ifsc?.message} {...register("ifsc")} />
-      <Button type="submit" variant="outline"><Landmark />Save bank details</Button>
+    <form className="space-y-4" noValidate onSubmit={handleSubmit((values) => save.mutate(values))}>
+      <TextField label="Account holder name" autoComplete="name" error={errors.accountHolder?.message} {...register("accountHolder")} />
+      <TextField label="UPI ID" hint="For example name@upi" error={errors.upiId?.message} {...register("upiId")} />
+      <Button type="submit" variant="outline" disabled={save.isPending}><Landmark />Save UPI details</Button>
     </form>
   );
 }
@@ -139,7 +146,7 @@ export function WalletPage() {
               {(list) => <ul className="space-y-2">{list.map((p) => <li key={p.id} className="rounded-xl border border-border p-3"><div className="flex items-center justify-between gap-2"><span className="text-sm font-semibold text-foreground">{formatINR(p.amount)}</span><StatusBadge status={p.status} /></div><p className="mt-1 text-xs text-muted-foreground">{p.method} · Requested {formatDate(p.requestedOn)}</p></li>)}</ul>}
             </Async>
           </Panel>
-          <Panel title="Bank details" description="Used for withdrawals"><BankDetailsForm /></Panel>
+          <Panel title="UPI details" description="Used for withdrawals"><PayoutMethodForm /></Panel>
         </div>
       </div>
     </div>

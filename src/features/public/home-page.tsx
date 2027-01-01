@@ -31,6 +31,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { IndependenceNotice } from "@/components/common/independence-notice";
 import { env } from "@/config/env";
 import { BRAND } from "@/constants/brand";
 import { CITIES, JOB_CATEGORIES } from "@/constants/catalog";
@@ -199,6 +200,7 @@ export function HomePage() {
                 <Link to="/auth/sign-up">Join free</Link>
               </Button>
             </div>
+            <IndependenceNotice className="mt-4 max-w-2xl sm:mt-6" />
           </div>
           <div className="relative hidden lg:block" aria-hidden="true">
             <div className="glass rounded-3xl p-5">
@@ -246,7 +248,7 @@ export function HomePage() {
           <SectionHeading
             eyebrow="Nearby opportunities"
             title="Work close to home"
-            lead="Openings sorted by distance. Use the Nearby Job Radar in your dashboard to explore by area."
+            lead="Openings in cities across India. Use Jobs in My City in your dashboard to filter by city."
             action={
               <Button asChild variant="outline">
                 <Link to="/jobs">See all jobs</Link>

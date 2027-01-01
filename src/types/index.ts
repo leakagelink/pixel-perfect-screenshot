@@ -4,3 +4,4 @@ export * from "./people";
 export * from "./money";
 export * from "./career";
 export * from "./admin";
+export * from "./account";

@@ -8,7 +8,7 @@ import { Async, EmptyState, LoadingRows } from "@/components/common/states";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { q } from "@/hooks/queries";
-import { notifyBackendNeeded, useAction } from "@/hooks/use-action";
+import { useAction } from "@/hooks/use-action";
 import { services } from "@/services";
 import type { CandidateProfile } from "@/types";
 import { ALL } from "@/utils/filters";
@@ -53,8 +53,9 @@ export function PipelinePage() {
 }
 
 export function InterviewsPage() {
-  const interviews = useQuery(q.interviews());
+  const interviews = useQuery(q.recruiterInterviews());
   const [status, setStatus] = useState(ALL);
+  const update = useAction(services.recruitment.updateInterview, { invalidate: ["recruitment"], success: "Interview updated" });
   return (
     <div className="space-y-5">
       <PageHeader title="Interviews" description="Invitations you've sent and upcoming interview rounds." />
@@ -68,7 +69,7 @@ export function InterviewsPage() {
                 <li key={i.id} className="surface min-w-0 p-5">
                   <div className="flex items-start justify-between gap-3"><div className="min-w-0"><p className="truncate font-semibold text-foreground">{i.candidate}</p><p className="truncate text-sm text-muted-foreground">{i.jobTitle} · {i.round}</p></div><StatusBadge status={i.status} /></div>
                   <p className="mt-3 flex items-center gap-2 text-sm text-foreground"><CalendarClock className="size-4 text-muted-foreground" />{formatDate(i.date)}, {i.time} · {i.mode}</p>
-                  {i.status !== "Completed" && <div className="mt-4 flex gap-2"><Button size="sm" variant="outline" onClick={() => notifyBackendNeeded("Rescheduling interviews")}>Reschedule</Button><Button size="sm" variant="ghost" onClick={() => notifyBackendNeeded("Sending reminders")}>Send reminder</Button></div>}
+                  {i.status !== "Completed" && i.status !== "Cancelled" && <div className="mt-4 flex gap-2"><Button size="sm" variant="outline" disabled={update.isPending} onClick={() => update.mutate({ id: i.id, status: "Completed" })}>Mark completed</Button><Button size="sm" variant="ghost" disabled={update.isPending} onClick={() => update.mutate({ id: i.id, status: "Cancelled" })}>Cancel</Button></div>}
                 </li>
               ))}
             </ul>

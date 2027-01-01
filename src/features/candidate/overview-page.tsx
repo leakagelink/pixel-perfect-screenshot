@@ -11,6 +11,7 @@ import {
 } from "lucide-react";
 import { JobCard } from "@/components/cards/job-card";
 import { StatusBadge } from "@/components/common/badges";
+import { IndependenceNotice } from "@/components/common/independence-notice";
 import { Panel, StatCard, StatGrid } from "@/components/common/page";
 import { ProgressRing } from "@/components/common/progress-ring";
 import { Async, EmptyState, LoadingCards, LoadingRows } from "@/components/common/states";
@@ -103,6 +104,8 @@ export function CandidateOverviewPage() {
           </div>
         </div>
       </section>
+
+      <IndependenceNotice />
 
       <StatGrid className="lg:grid-cols-3 xl:grid-cols-5">
         <StatCard

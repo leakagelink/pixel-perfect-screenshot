@@ -119,7 +119,7 @@ export function DetailList({ items }: { items: [string, ReactNode][] }) {
       {items.map(([label, value]) => (
         <div key={label} className="min-w-0">
           <dt className="text-xs text-muted-foreground">{label}</dt>
-          <dd className="mt-0.5 text-sm font-medium text-foreground">{value}</dd>
+          <dd className="mt-0.5 whitespace-pre-line break-words text-sm font-medium text-foreground">{value}</dd>
         </div>
       ))}
     </dl>

@@ -10,6 +10,7 @@
 - CV access for consultancies requires verification and candidate consent.
 - Memberships are activated only after Google Play verifies the purchase token. Legacy Razorpay webhooks remain signature-checked.
 - Wallet credits use idempotency keys and only happen after task approval.
+- Only private-sector listings are allowed. `backend/src/common/listing-policy.ts` rejects and hides government jobs, exams and schemes in jobs, companies, gigs, opportunities, community posts and AI replies. `src/utils/listing-policy.ts` mirrors the same rules in the frontend.
 - Account deletion anonymises the user and revokes sessions.
 - Legal documents in the database are drafts until counsel review.
 - Follow Indian DPDP expectations: consent records, export/deletion path, and no secret values in the repository.

@@ -34,8 +34,10 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
-import { BRAND } from "@/constants/brand";
+import { BRAND, INDEPENDENCE_NOTICE } from "@/constants/brand";
 import { LEGAL_NAV, PUBLIC_MORE, PUBLIC_NAV, PUBLIC_TABS } from "@/constants/navigation";
+import { roleMeta } from "@/constants/roles";
+import { useLogout, useSession } from "@/hooks/use-session";
 
 const linkClass =
   "rounded-lg px-3 py-2 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground";
@@ -87,6 +89,7 @@ function MenuLink({
 }
 
 function Header() {
+  const { user } = useSession();
   return (
     <header className="sticky top-0 z-40 border-b border-border/50 bg-background/88 pt-[env(safe-area-inset-top)] backdrop-blur-xl">
       <div className="mx-auto flex h-14 max-w-7xl items-center gap-2 px-4 sm:h-16 sm:gap-3 sm:px-6">
@@ -128,12 +131,20 @@ function Header() {
             </Link>
           </Button>
           <ThemeToggle />
-          <Button asChild variant="ghost" className="hidden sm:inline-flex">
-            <Link to="/auth/login">Log in</Link>
-          </Button>
-          <Button asChild className="hidden sm:inline-flex">
-            <Link to="/auth/sign-up">Get started</Link>
-          </Button>
+          {user ? (
+            <Button asChild className="hidden sm:inline-flex">
+              <Link to={roleMeta(user.role).home}>My dashboard</Link>
+            </Button>
+          ) : (
+            <>
+              <Button asChild variant="ghost" className="hidden sm:inline-flex">
+                <Link to="/auth/login">Log in</Link>
+              </Button>
+              <Button asChild className="hidden sm:inline-flex">
+                <Link to="/auth/sign-up">Get started</Link>
+              </Button>
+            </>
+          )}
         </div>
       </div>
     </header>
@@ -174,6 +185,9 @@ function Footer() {
         <p className="mx-auto max-w-7xl px-4 py-5 text-xs text-navy-foreground/60 sm:px-6">
           {BRAND.fullName} · {BRAND.supportEmail} · Find nearby jobs, build your career, earn while you grow.
         </p>
+        <p className="mx-auto -mt-3 max-w-7xl px-4 pb-5 text-xs text-navy-foreground/60 sm:px-6">
+          Disclaimer: {INDEPENDENCE_NOTICE}
+        </p>
       </div>
     </footer>
   );
@@ -181,6 +195,8 @@ function Footer() {
 
 export function PublicLayout({ children }: { children: ReactNode }) {
   const [open, setOpen] = useState(false);
+  const { user } = useSession();
+  const logout = useLogout();
   return (
     <div className="flex min-h-dvh max-w-full flex-col bg-background">
       <Header />
@@ -218,25 +234,36 @@ export function PublicLayout({ children }: { children: ReactNode }) {
                 </div>
               </div>
             ))}
+            <p className="px-1 text-xs leading-relaxed text-muted-foreground">
+              Disclaimer: {INDEPENDENCE_NOTICE}
+            </p>
           </nav>
           <div className="shrink-0 border-t border-border bg-background px-3 py-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))]">
-            <div className="grid grid-cols-2 gap-2">
-              <Button asChild variant="outline" className="h-11">
-                <Link to="/auth/login" onClick={() => setOpen(false)}>
-                  Log in
-                </Link>
-              </Button>
-              <Button asChild className="h-11">
-                <Link to="/auth/sign-up" onClick={() => setOpen(false)}>
-                  Sign up
-                </Link>
-              </Button>
-            </div>
-            <Button asChild variant="secondary" className="mt-2 h-11 w-full">
-              <Link to="/candidate" onClick={() => setOpen(false)}>
-                Open app
-              </Link>
-            </Button>
+            {user ? (
+              <div className="grid grid-cols-2 gap-2">
+                <Button variant="outline" className="h-11" onClick={() => void logout()}>
+                  Log out
+                </Button>
+                <Button asChild className="h-11">
+                  <Link to={roleMeta(user.role).home} onClick={() => setOpen(false)}>
+                    My dashboard
+                  </Link>
+                </Button>
+              </div>
+            ) : (
+              <div className="grid grid-cols-2 gap-2">
+                <Button asChild variant="outline" className="h-11">
+                  <Link to="/auth/login" onClick={() => setOpen(false)}>
+                    Log in
+                  </Link>
+                </Button>
+                <Button asChild className="h-11">
+                  <Link to="/auth/sign-up" onClick={() => setOpen(false)}>
+                    Sign up
+                  </Link>
+                </Button>
+              </div>
+            )}
           </div>
         </SheetContent>
       </Sheet>

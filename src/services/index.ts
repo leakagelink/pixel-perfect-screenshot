@@ -6,8 +6,11 @@
 import { env } from "@/config/env";
 import type { Services } from "./api/contracts";
 import { httpServices } from "./api/http-services";
+import { withListingPolicy } from "./listing-guard";
 import { mockServices } from "./mock";
 
-export const services: Services = env.useMocks ? mockServices : { ...mockServices, ...httpServices };
+export const services: Services = withListingPolicy(
+  env.useMocks ? mockServices : httpServices,
+);
 export { BackendNotConnectedError } from "./api/contracts";
 export type { Services } from "./api/contracts";

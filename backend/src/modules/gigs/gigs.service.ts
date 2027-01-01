@@ -1,8 +1,44 @@
 import { BadRequestException, Injectable, NotFoundException } from "@nestjs/common";
 import { PrismaService } from "../../prisma/prisma.service";
+import { futureDeadline, int, optionalText, text } from "../../common/validate";
 import { isoDate } from "../../common/dates";
+import { assertPrivateContent, isAllowedGig } from "../../common/listing-policy";
 import { NotificationsService } from "../notifications/notifications.service";
 import { WalletService } from "../wallet/wallet.service";
+
+const GROUPS: Record<string, { group: string; kind: string; remote: boolean }> = {
+  Surveys: { group: "Microtasks", kind: "Microtask", remote: true },
+  "Data entry": { group: "Microtasks", kind: "Microtask", remote: true },
+  "Image tagging": { group: "Microtasks", kind: "Microtask", remote: true },
+  Transcription: { group: "Microtasks", kind: "Microtask", remote: true },
+  Translation: { group: "Microtasks", kind: "Microtask", remote: true },
+  "Product categorization": { group: "Microtasks", kind: "Microtask", remote: true },
+  "Data annotation": { group: "Microtasks", kind: "Microtask", remote: true },
+  Research: { group: "Microtasks", kind: "Microtask", remote: true },
+  "Content classification": { group: "Microtasks", kind: "Microtask", remote: true },
+  "Event assistance": { group: "Local Gigs", kind: "Local gig", remote: false },
+  "Shop assistance": { group: "Local Gigs", kind: "Local gig", remote: false },
+  "Restaurant assistance": { group: "Local Gigs", kind: "Local gig", remote: false },
+  Delivery: { group: "Local Gigs", kind: "Local gig", remote: false },
+  "Field survey": { group: "Local Gigs", kind: "Local gig", remote: false },
+  Photography: { group: "Local Gigs", kind: "Local gig", remote: false },
+  "Promotional work": { group: "Local Gigs", kind: "Local gig", remote: false },
+  "Temporary staffing": { group: "Local Gigs", kind: "Temporary work", remote: false },
+  "Graphic design": { group: "Digital Gigs", kind: "Freelance project", remote: true },
+  "Video editing": { group: "Digital Gigs", kind: "Freelance project", remote: true },
+  "Content writing": { group: "Digital Gigs", kind: "Freelance project", remote: true },
+  SEO: { group: "Digital Gigs", kind: "Freelance project", remote: true },
+  "Social media": { group: "Digital Gigs", kind: "Freelance project", remote: true },
+  "Web development": { group: "Digital Gigs", kind: "Freelance project", remote: true },
+  "Website testing": { group: "Digital Gigs", kind: "Freelance project", remote: true },
+  "Digital marketing": { group: "Digital Gigs", kind: "Freelance project", remote: true },
+  "Virtual assistance": { group: "Digital Gigs", kind: "Freelance project", remote: true },
+  "Weekend jobs": { group: "Student Opportunities", kind: "Weekend job", remote: false },
+  "Paid internships": { group: "Student Opportunities", kind: "Paid internship", remote: false },
+  Tutoring: { group: "Student Opportunities", kind: "Part-time job", remote: false },
+  "Research projects": { group: "Student Opportunities", kind: "Freelance project", remote: true },
+  "College ambassador programs": { group: "Student Opportunities", kind: "Part-time job", remote: false },
+};
 
 const WORKER_STATUS: Record<string, string> = {
   ACTIVE: "Active",
@@ -29,17 +65,19 @@ export class GigsService {
       include: { publisher: { include: { user: true } } },
       orderBy: { createdAt: "desc" },
     });
-    return gigs.map((gig) => this.toGig(gig));
+    return gigs.filter(isAllowedGig).map((gig) => this.toGig(gig));
   }
 
   async get(id: string) {
     const gig = await this.prisma.gig.findUnique({ where: { id }, include: { publisher: { include: { user: true } } } });
-    return gig ? this.toGig(gig) : null;
+    return gig && gig.status === "PUBLISHED" && isAllowedGig(gig) ? this.toGig(gig) : null;
   }
 
   async accept(userId: string, gigId: string) {
     const gig = await this.prisma.gig.findUnique({ where: { id: gigId }, include: { publisher: { include: { user: true } } } });
-    if (!gig || gig.status !== "PUBLISHED") throw new NotFoundException("Gig is not available");
+    if (!gig || gig.status !== "PUBLISHED" || !isAllowedGig(gig)) throw new NotFoundException("Gig is not available");
+    if (gig.deadline < new Date()) throw new BadRequestException("This gig has closed");
+    if (gig.publisher.userId === userId) throw new BadRequestException("You cannot accept your own gig");
     const assigned = await this.prisma.taskAssignment.count({ where: { gigId, status: { notIn: ["CANCELLED", "REJECTED"] } } });
     if (assigned >= gig.slots) throw new BadRequestException("No slots remaining");
     const existing = await this.prisma.taskAssignment.findUnique({ where: { gigId_workerId: { gigId, workerId: userId } } });
@@ -71,6 +109,10 @@ export class GigsService {
     });
     if (!task) throw new NotFoundException("Task not found");
     if (task.status !== "ACTIVE" && task.status !== "REJECTED") throw new BadRequestException("This task cannot be submitted now");
+    const cleanedNote = text(note, "Submission note", { min: 10, max: 2000 });
+    const cleanedFiles = files.map((file) => optionalText(file, "Proof link", 500)).filter(Boolean).slice(0, 8);
+    note = cleanedNote;
+    files = cleanedFiles;
     const duplicate = task.submissions.find((item) => item.note === note && item.files.join() === files.join());
     if (duplicate) throw new BadRequestException("Duplicate submission detected");
     await this.prisma.taskSubmission.create({ data: { assignmentId: task.id, note, files } });
@@ -96,11 +138,21 @@ export class GigsService {
       workersNeeded: task.slots,
       workersAssigned: task.assignments.length,
       deadline: isoDate(task.deadline),
-      status: task.status === "PUBLISHED" ? "Active" : task.status === "DRAFT" ? "Draft" : task.status === "COMPLETED" ? "Completed" : "In review",
+      status: task.status === "PUBLISHED" ? "Active" : task.status === "DRAFT" ? "Draft" : task.status === "COMPLETED" ? "Completed" : task.status === "FLAGGED" || task.status === "CANCELLED" ? "Rejected" : "In review",
     }));
   }
 
-  async createTask(userId: string, draft: { title: string; category: string; description: string; budget: number; workersNeeded: number; deadline: string; requirements: string }) {
+  async createTask(userId: string, draft: { title: string; category: string; description: string; budget: number; workersNeeded: number; deadline: string; requirements: string; city?: string }) {
+    const title = text(draft.title, "Title", { min: 4, max: 100 });
+    const category = text(draft.category, "Category", { min: 2, max: 60 });
+    const description = text(draft.description, "Description", { min: 20, max: 2000 });
+    const requirements = optionalText(draft.requirements, "Requirements", 1000);
+    const budget = int(draft.budget, "Budget", 50, 1_000_000);
+    const workersNeeded = int(draft.workersNeeded, "Workers needed", 1, 200);
+    const deadline = futureDeadline(draft.deadline);
+    const city = optionalText(draft.city, "City", 60) || "Remote";
+    assertPrivateContent([title, category], [description, requirements]);
+    const mapped = GROUPS[category] ?? { group: "Microtasks", kind: "Microtask", remote: city === "Remote" };
     const user = await this.prisma.user.findUniqueOrThrow({ where: { id: userId } });
     const publisher = await this.prisma.publisherProfile.upsert({
       where: { userId },
@@ -110,21 +162,21 @@ export class GigsService {
     const gig = await this.prisma.gig.create({
       data: {
         publisherId: publisher.id,
-        title: draft.title,
-        group: "Microtasks",
-        category: draft.category,
-        kind: "Microtask",
-        pay: Math.max(1, Math.floor(draft.budget / Math.max(1, draft.workersNeeded))),
-        payUnit: "per task",
+        title,
+        group: mapped.group,
+        category,
+        kind: mapped.kind,
+        pay: Math.max(1, Math.floor(budget / workersNeeded)),
+        payUnit: mapped.group === "Microtasks" ? "per task" : "fixed",
         duration: "Flexible",
-        city: "Remote",
-        remote: true,
-        deadline: new Date(draft.deadline),
-        requirements: draft.requirements ? [draft.requirements] : [],
-        description: draft.description,
-        instructions: draft.requirements ? [draft.requirements] : [],
-        slots: draft.workersNeeded,
-        budget: draft.budget,
+        city,
+        remote: mapped.remote || city === "Remote",
+        deadline,
+        requirements: requirements ? [requirements] : [],
+        description,
+        instructions: requirements ? [requirements] : [],
+        slots: workersNeeded,
+        budget,
         status: "PENDING_APPROVAL",
       },
     });
@@ -177,6 +229,7 @@ export class GigsService {
       include: { assignment: { include: { gig: true } } },
     });
     if (!publisher || !submission || submission.assignment.gig.publisherId !== publisher.id) throw new NotFoundException("Submission not found");
+    if (submission.status !== "Pending") throw new BadRequestException("This submission has already been reviewed");
     if ((decision === "Rejected" || decision === "Disputed") && !feedback.trim()) throw new BadRequestException("Feedback is required");
     const assignmentStatus = decision === "Approved" ? "APPROVED" : decision === "Disputed" ? "DISPUTED" : "REJECTED";
     await this.prisma.$transaction(async (tx) => {
@@ -192,6 +245,24 @@ export class GigsService {
     await this.notifications.notify(submission.assignment.workerId, "Task Approvals", `Task ${decision.toLowerCase()}`, `${submission.assignment.gig.title} was ${decision.toLowerCase()}.`);
     const list = await this.submissions(userId);
     return list.find((item) => item.id === submissionId);
+  }
+
+  async dispute(userId: string, taskId: string, reasonValue: unknown) {
+    const reason = text(reasonValue, "Reason", { min: 10, max: 1000 });
+    const task = await this.prisma.taskAssignment.findFirst({
+      where: { id: taskId, workerId: userId },
+      include: { gig: { include: { publisher: { include: { user: true } } } } },
+    });
+    if (!task) throw new NotFoundException("Task not found");
+    if (!["SUBMITTED", "REJECTED", "UNDER_REVIEW"].includes(task.status)) throw new BadRequestException("You can dispute a task after you submit work");
+    await this.prisma.dispute.create({ data: { assignmentId: task.id, openedById: userId, reason, status: "Open" } });
+    const updated = await this.prisma.taskAssignment.update({
+      where: { id: task.id },
+      data: { status: "DISPUTED", feedback: reason },
+      include: { gig: { include: { publisher: { include: { user: true } } } } },
+    });
+    await this.notifications.notify(task.gig.publisher.userId, "Task Approvals", "Task disputed", `${task.gig.title} was disputed by the worker.`);
+    return this.toWorkerTask(updated, updated.gig);
   }
 
   private toGig(gig: { id: string; title: string; group: string; category: string; kind: string; pay: number; payUnit: string; duration: string; city: string; remote: boolean; difficulty: string; deadline: Date; requirements: string[]; description: string; instructions: string[]; slots: number; popular: boolean; publisher: { displayName: string; verificationStatus: string } }) {

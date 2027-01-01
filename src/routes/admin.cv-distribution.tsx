@@ -3,7 +3,7 @@ import { AdminCvDistributionPage } from "@/features/admin/admin-config-pages";
 import { pageHead } from "@/utils/seo";
 
 export const Route = createFileRoute("/admin/cv-distribution")({
-  head: () => pageHead("Admin · CV Distribution", "Distribution campaigns and responses."),
+  head: () => pageHead("Admin · CV Sharing", "Candidate CV sharing consent."),
   component: RoutePage,
 });
 

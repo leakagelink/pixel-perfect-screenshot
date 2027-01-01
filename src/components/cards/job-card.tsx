@@ -50,7 +50,6 @@ export function JobCard({
         <VerifiedBadge verified={job.verified} />
         <Pill>{job.type}</Pill>
         <Pill>{job.mode}</Pill>
-        {job.sector === "Government" && <Pill tone="info">Government</Pill>}
       </div>
       <ul className="grid grid-cols-2 gap-x-3 gap-y-2 text-sm text-muted-foreground">
         <li className="flex items-center gap-1.5">

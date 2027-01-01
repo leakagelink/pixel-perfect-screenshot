@@ -3,7 +3,7 @@ import { CvDistributionPage } from "@/features/resume/resume-pages";
 import { pageHead } from "@/utils/seo";
 
 export const Route = createFileRoute("/candidate/cv-distribution")({
-  head: () => pageHead("CV Distribution", "Where your CV was shared and responses."),
+  head: () => pageHead("CV Sharing", "Choose who can open your CV."),
   component: RoutePage,
 });
 

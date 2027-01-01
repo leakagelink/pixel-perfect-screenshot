@@ -10,7 +10,7 @@ export const endpoints = {
     saved: "/me/saved-jobs",
   },
   companies: { list: "/companies", detail: (id: string) => `/companies/${id}` },
-  applications: { list: "/me/applications" },
+  applications: { list: "/me/applications", withdraw: (id: string) => `/me/applications/${id}/withdraw` },
   interviews: { list: "/me/interviews" },
   gigs: {
     list: "/gigs",
@@ -21,6 +21,7 @@ export const endpoints = {
     mine: "/me/tasks",
     detail: (id: string) => `/me/tasks/${id}`,
     submit: (id: string) => `/me/tasks/${id}/submission`,
+    dispute: (id: string) => `/me/tasks/${id}/dispute`,
   },
   publisher: {
     tasks: "/publisher/tasks",
@@ -31,6 +32,8 @@ export const endpoints = {
     list: "/opportunities",
     detail: (id: string) => `/opportunities/${id}`,
     interest: (id: string) => `/opportunities/${id}/interest`,
+    interests: (id: string) => `/opportunities/${id}/interests`,
+    interestStatus: (id: string, interestId: string) => `/opportunities/${id}/interests/${interestId}`,
   },
   community: {
     posts: "/community/posts",
@@ -38,12 +41,14 @@ export const endpoints = {
     follow: (id: string) => `/community/posts/${id}/follow`,
     comments: (id: string) => `/community/posts/${id}/comments`,
     report: (id: string) => `/community/posts/${id}/report`,
+    post: (id: string) => `/community/posts/${id}`,
   },
   wallet: {
     summary: "/me/wallet",
     transactions: "/me/wallet/transactions",
     payouts: "/me/wallet/payouts",
     earnings: "/me/wallet/earnings",
+    method: "/me/wallet/method",
   },
   subscription: {
     current: "/me/subscription",
@@ -55,6 +60,9 @@ export const endpoints = {
   },
   career: {
     assessments: "/me/assessments",
+    assessmentQuestions: (id: string) => `/me/assessments/${id}/questions`,
+    assessmentSubmit: (id: string) => `/me/assessments/${id}/submit`,
+    interviewPractice: "/me/interview-practice",
     diagnosis: "/me/career-diagnosis",
     salary: "/salary-benchmarks",
     cvDistribution: "/me/cv-distribution",
@@ -72,13 +80,37 @@ export const endpoints = {
   recruitment: {
     candidates: "/recruitment/candidates",
     stage: (id: string) => `/recruitment/candidates/${id}/stage`,
+    resume: (id: string) => `/recruitment/candidates/${id}/resume`,
+    interviews: "/recruitment/interviews",
+    interview: (id: string) => `/recruitment/interviews/${id}`,
   },
   admin: {
     metrics: "/admin/metrics",
     dataset: (section: string) => `/admin/${section}`,
     growth: "/admin/analytics/growth",
+    act: (section: string, id: string) => `/admin/${section}/${id}/action`,
     comnexa: "/admin/integrations/comnexa",
   },
+  account: {
+    settings: "/me/profile",
+    onboarding: "/me/onboarding",
+    remove: "/me/account",
+    tickets: "/me/support",
+    agentUsage: "/me/agent/usage",
+    agentReward: "/me/agent/reward",
+    agentReport: "/me/agent/report",
+  },
+  employer: {
+    company: "/employer/company",
+    jobs: "/employer/jobs",
+    jobStatus: (id: string) => `/employer/jobs/${id}/status`,
+  },
+  consultancy: {
+    profile: "/consultancy/profile",
+    requirements: "/consultancy/requirements",
+    requirement: (id: string) => `/consultancy/requirements/${id}`,
+    notes: "/consultancy/notes",
+  },
   agent: { history: "/me/agent/messages" },
-  auth: { sendOtp: "/auth/otp/send", verifyOtp: "/auth/otp/verify", google: "/auth/google" },
+  auth: { sendOtp: "/auth/otp/send", verifyOtp: "/auth/otp/verify", role: "/auth/role", logout: "/auth/logout" },
 } as const;

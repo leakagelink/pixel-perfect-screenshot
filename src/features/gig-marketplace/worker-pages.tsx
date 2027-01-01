@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
-import { BadgeIndianRupee, CircleCheck, ClipboardList, Clock, FileUp, Hourglass, Wallet, X } from "lucide-react";
+import { BadgeIndianRupee, CircleCheck, ClipboardList, Clock, Hourglass, Wallet, X } from "lucide-react";
 import { useState } from "react";
 import { GigCard } from "@/components/cards/gig-card";
 import { IllustrativeNote, StatusBadge } from "@/components/common/badges";
@@ -8,6 +8,7 @@ import { FilterSelect } from "@/components/common/filter-select";
 import { DetailList, PageHeader, Panel, StatCard, StatGrid } from "@/components/common/page";
 import { Async, EmptyState, LoadingRows } from "@/components/common/states";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Textarea } from "@/components/ui/textarea";
@@ -18,6 +19,18 @@ import { services } from "@/services";
 import type { EarnKind, WorkerTask } from "@/types";
 import { ALL } from "@/utils/filters";
 import { formatDate, formatINR } from "@/utils/format";
+
+function DisputeBox({ taskId }: { taskId: string }) {
+  const [reason, setReason] = useState("");
+  const dispute = useAction(services.gigs.disputeTask, { invalidate: ["tasks"], success: "Dispute opened" });
+  return (
+    <div className="space-y-2">
+      <Label htmlFor="dispute-reason">Dispute this task</Label>
+      <Textarea id="dispute-reason" rows={3} value={reason} onChange={(e) => setReason(e.target.value)} placeholder="Explain the problem in at least 10 characters" />
+      <Button variant="outline" disabled={reason.trim().length < 10 || dispute.isPending} onClick={() => dispute.mutate({ taskId, reason: reason.trim() })}>Open dispute</Button>
+    </div>
+  );
+}
 
 function TaskList({ tasks, empty }: { tasks: WorkerTask[]; empty: string }) {
   if (tasks.length === 0) return <EmptyState icon={ClipboardList} title={empty} />;
@@ -109,16 +122,18 @@ export function TaskSubmissionPage({ taskId }: { taskId: string }) {
                   <div className="space-y-4">
                     <div className="space-y-1.5"><Label htmlFor="sub-note">Text submission</Label><Textarea id="sub-note" rows={5} placeholder="Describe what you completed (at least 10 characters)" value={note} onChange={(e) => setNote(e.target.value)} /></div>
                     <div>
-                      <Label htmlFor="sub-files" className="flex cursor-pointer flex-col items-center gap-2 rounded-xl border border-dashed border-border p-6 text-center text-sm text-muted-foreground"><FileUp className="size-6 text-primary" />Upload proof or attach files<span className="text-xs">{env.useMocks ? "Files stay on your device in this preview — only their names are listed." : "Attach proof files. The publisher reviews the names and your note before approving payment."}</span></Label>
-                      <input id="sub-files" type="file" multiple className="sr-only" onChange={(e) => setFiles((f) => [...f, ...Array.from(e.target.files ?? []).map((file) => file.name)])} />
+                      <Label htmlFor="sub-link">Proof link (optional)</Label>
+                      <Input id="sub-link" placeholder="https://..." onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); const value = e.currentTarget.value.trim(); if (value) { setFiles((f) => [...f, value]); e.currentTarget.value = ""; } } }} />
+                      <p className="text-xs text-muted-foreground">The Android app cannot open a file picker. Paste a web link to your work, then press Enter.</p>
                       {files.length > 0 && <ul className="mt-3 space-y-1.5">{files.map((name, i) => <li key={`${name}-${i}`} className="flex items-center justify-between rounded-lg bg-muted px-3 py-1.5 text-sm text-foreground"><span className="truncate">{name}</span><button type="button" aria-label={`Remove ${name}`} onClick={() => setFiles((f) => f.filter((_, index) => index !== i))}><X className="size-4" /></button></li>)}</ul>}
                     </div>
                     <Button className="w-full" disabled={tooShort || submit.isPending} onClick={() => submit.mutate({ taskId: t.id, note: note.trim(), files })}>Submit task</Button>
                   </div>
                 ) : (
                   <div className="space-y-3 text-sm text-muted-foreground">
-                    <p>{t.status === "Submitted" ? "Your work is with the publisher. Earnings move to your available balance once it is approved." : t.status === "Approved" ? "Approved. The payment was added to your wallet." : "This submission was not accepted."}</p>
+                    <p>{t.status === "Submitted" ? "Your work is with the publisher. Earnings move to your available balance once it is approved." : t.status === "Approved" ? "Approved. The payment was added to your wallet." : t.status === "Disputed" ? "This task is under dispute." : "This submission was not accepted."}</p>
                     {t.feedback && <p className="rounded-lg bg-destructive/10 px-3 py-2 text-destructive">Publisher feedback: {t.feedback}</p>}
+                    {(t.status === "Submitted" || t.status === "Rejected") && <DisputeBox taskId={t.id} />}
                     <Button asChild variant="outline"><Link to="/candidate/wallet">Open wallet</Link></Button>
                   </div>
                 )}

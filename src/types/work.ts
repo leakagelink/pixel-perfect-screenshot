@@ -2,7 +2,8 @@ import type { ID } from "./common";
 
 export type JobType = "Full-Time" | "Part-Time" | "Internship" | "Apprenticeship" | "Temporary" | "Contract";
 export type WorkMode = "On-site" | "Remote" | "Hybrid" | "Work From Home";
-export type JobSector = "Government" | "Private";
+/** NearKaam lists private-sector jobs only. */
+export type JobSector = "Private";
 export type JobLevel = "Fresher" | "Experienced";
 
 export type TrustStatus = "verified" | "partial" | "unverified";
@@ -67,7 +68,8 @@ export type ApplicationStatus =
   | "Selected"
   | "Offer"
   | "Hired"
-  | "Rejected";
+  | "Rejected"
+  | "Withdrawn";
 
 export interface Application {
   id: ID;
@@ -162,7 +164,7 @@ export interface PublisherTask {
   workersNeeded: number;
   workersAssigned: number;
   deadline: string;
-  status: "Draft" | "Active" | "In review" | "Completed" | "Paused";
+  status: "Draft" | "Active" | "In review" | "Completed" | "Paused" | "Rejected";
 }
 
 export interface TaskDraft {
@@ -173,6 +175,8 @@ export interface TaskDraft {
   workersNeeded: number;
   deadline: string;
   requirements: string;
+  /** Empty or "Remote" for online work. */
+  city?: string;
 }
 
 export type OpportunityKind =
@@ -199,6 +203,7 @@ export interface Opportunity {
   status: "Open" | "Under review" | "Closed";
   interested: number;
   myInterest: InterestStatus | null;
+  mine?: boolean;
 }
 
 export interface OpportunityDraft {

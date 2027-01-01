@@ -5,6 +5,7 @@ import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { useAppState } from "@/app/app-state";
 import { Pill } from "@/components/common/badges";
+import { IndependenceNotice } from "@/components/common/independence-notice";
 import { Panel } from "@/components/common/page";
 import { TextAreaField, TextField } from "@/components/forms/fields";
 import { PublicPage } from "@/components/layout/public-layout";
@@ -24,7 +25,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { ADMOB } from "@/constants/ads";
-import { BRAND } from "@/constants/brand";
+import { BRAND, INDEPENDENCE_NOTICE } from "@/constants/brand";
 import { BLOG_POSTS, CAREER_TOOLS, FAQS, HOW_IT_WORKS, SUCCESS_STORIES } from "@/constants/content";
 import { PLANS } from "@/constants/plans";
 import { ROLES } from "@/constants/roles";
@@ -71,6 +72,7 @@ export function AboutPage() {
       title="Jobs near you, not just a job board"
       lead={`${BRAND.fullName} brings nearby job search, career help, direct hiring, referrals and gig work together so that looking for work is simpler and safer.`}
     >
+      <IndependenceNotice className="mb-6" />
       <FeatureGrid
         items={[
           {
@@ -508,6 +510,10 @@ const LEGAL = {
         "Listings are posted by employers and partners. Hiring decisions are made by the employer. Job offers are not transferable. NearKaam does not guarantee a job, interview or salary.",
       ],
       [
+        "No government affiliation",
+        `${INDEPENDENCE_NOTICE} Posting or sharing government vacancies, recruitment exams or schemes is not allowed, and such content is removed.`,
+      ],
+      [
         "Gigs and wallet",
         "Earnings are released after the task publisher approves the work. Disputes are reviewed by the platform team. Wallet withdrawals are for approved gig earnings.",
       ],
@@ -601,7 +607,7 @@ export function LegalPage({ kind }: { kind: keyof typeof LEGAL }) {
     <PublicPage eyebrow="Legal" title={doc.title}>
       <div className="mx-auto max-w-3xl space-y-4">
         <p className="text-sm text-muted-foreground">
-          Last updated 25 December 2026. Contact {BRAND.supportEmail}.
+          Last updated {kind === "terms" ? "30" : "25"} December 2026. Contact {BRAND.supportEmail}.
         </p>
         {doc.sections.map(([heading, body]) => (
           <section key={heading} className="surface p-6">

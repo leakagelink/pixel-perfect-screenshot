@@ -12,7 +12,7 @@ import { Label } from "@/components/ui/label";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { env } from "@/config/env";
 import { q } from "@/hooks/queries";
-import { notifyBackendNeeded, useAction } from "@/hooks/use-action";
+import { useAction } from "@/hooks/use-action";
 import { services } from "@/services";
 import type { CandidateProfile } from "@/types";
 import { formatDate, formatLPA } from "@/utils/format";
@@ -29,6 +29,7 @@ const VIEW: Record<CandidateView, { title: string; description: string; filter: 
 export function ScheduleInterviewDialog({ candidate, onClose }: { candidate: CandidateProfile | null; onClose: () => void }) {
   const [date, setDate] = useState("");
   const [time, setTime] = useState("");
+  const schedule = useAction(services.recruitment.scheduleInterview, { invalidate: ["recruitment", "interviews"], success: "Interview scheduled", onDone: onClose });
   return (
     <Dialog open={candidate !== null} onOpenChange={(open) => { if (!open) onClose(); }}>
       {candidate && (
@@ -38,7 +39,7 @@ export function ScheduleInterviewDialog({ candidate, onClose }: { candidate: Can
             <div className="space-y-1.5"><Label htmlFor="int-date">Date</Label><Input id="int-date" type="date" value={date} onChange={(e) => setDate(e.target.value)} /></div>
             <div className="space-y-1.5"><Label htmlFor="int-time">Time</Label><Input id="int-time" type="time" value={time} onChange={(e) => setTime(e.target.value)} /></div>
           </div>
-          <DialogFooter><Button variant="outline" onClick={onClose}>Cancel</Button><Button disabled={date === "" || time === ""} onClick={() => { notifyBackendNeeded("Sending interview invitations"); onClose(); }}>Send invitation</Button></DialogFooter>
+          <DialogFooter><Button variant="outline" onClick={onClose}>Cancel</Button><Button disabled={date === "" || time === "" || schedule.isPending} onClick={() => schedule.mutate({ candidateId: candidate.id, date, time, mode: "Video", round: "Interview" })}>Send invitation</Button></DialogFooter>
         </DialogContent>
       )}
     </Dialog>
@@ -47,6 +48,7 @@ export function ScheduleInterviewDialog({ candidate, onClose }: { candidate: Can
 
 function CandidateDrawer({ candidate, onClose, onSchedule }: { candidate: CandidateProfile | null; onClose: () => void; onSchedule: (c: CandidateProfile) => void }) {
   const setStage = useAction(services.recruitment.setStage, { invalidate: ["recruitment"], success: (c) => `${c.name} moved to ${c.stage}`, onDone: onClose });
+  const resume = useQuery({ ...q.candidateResume(candidate?.id ?? ""), enabled: Boolean(candidate?.cvConsent && candidate.id) });
   return (
     <Sheet open={candidate !== null} onOpenChange={(open) => { if (!open) onClose(); }}>
       <SheetContent className="w-full overflow-y-auto sm:max-w-lg">
@@ -60,11 +62,16 @@ function CandidateDrawer({ candidate, onClose, onSchedule }: { candidate: Candid
               <section>
                 <h3 className="text-sm font-semibold text-foreground">Resume preview</h3>
                 {candidate.cvConsent ? (
-                  <div className="mt-2 rounded-xl border border-border p-4 text-sm"><p className="font-semibold text-foreground">{candidate.name}</p><p className="text-muted-foreground">{candidate.headline} · {candidate.city}</p><p className="mt-2 text-muted-foreground">{candidate.education}. Skills: {candidate.skills.join(", ")}.</p><p className="mt-2 text-xs text-muted-foreground">Sample CV summary — the full document loads from the backend.</p></div>
+                  <div className="mt-2 rounded-xl border border-border p-4 text-sm">
+                    <p className="font-semibold text-foreground">{resume.data?.resume.name ?? candidate.name}</p>
+                    <p className="text-muted-foreground">{resume.data?.resume.headline ?? candidate.headline} · {resume.data?.resume.city ?? candidate.city}</p>
+                    <p className="mt-2 text-muted-foreground">{resume.data?.resume.about || `${candidate.education}. Skills: ${candidate.skills.join(", ")}.`}</p>
+                    {resume.data?.coverNote && <p className="mt-2 text-muted-foreground">Note: {resume.data.coverNote}</p>}
+                    {resume.data?.phone && <p className="mt-2 text-xs text-muted-foreground">{resume.data.phone}{resume.data.email ? ` · ${resume.data.email}` : ""}</p>}
+                  </div>
                 ) : (
-                  <div className="mt-2 flex gap-3 rounded-xl border border-dashed border-border bg-muted/50 p-4 text-sm text-muted-foreground"><Lock className="mt-0.5 size-4 shrink-0" /><p>This candidate has not given consent to share their CV. You can see their profile summary and request access.</p></div>
+                  <div className="mt-2 flex gap-3 rounded-xl border border-dashed border-border bg-muted/50 p-4 text-sm text-muted-foreground"><Lock className="mt-0.5 size-4 shrink-0" /><p>This candidate has not given consent to share their CV. You can still see their profile summary.</p></div>
                 )}
-                {!candidate.cvConsent && <Button variant="outline" size="sm" className="mt-2" onClick={() => notifyBackendNeeded("Requesting CV access")}>Request CV access</Button>}
               </section>
               <div className="flex flex-wrap gap-2 border-t border-border pt-4">
                 <Button disabled={setStage.isPending || candidate.stage === "Shortlisted"} onClick={() => setStage.mutate({ id: candidate.id, stage: "Shortlisted" })}><Star />Shortlist</Button>

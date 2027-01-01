@@ -5,16 +5,16 @@ import type { AppPath } from "@/types/routes";
 
 const TOOLS: { title: string; body: string; to: AppPath; icon: LucideIcon }[] = [
   { title: "AI Job Agent", body: "Chat about jobs, resume, cover letters and interviews.", to: "/candidate/agent", icon: Bot },
-  { title: "Apply For Me", body: "Review and approve applications the agent suggests.", to: "/candidate/apply-for-me", icon: Send },
+  { title: "Quick Apply", body: "Review and approve applications the agent suggests.", to: "/candidate/apply-for-me", icon: Send },
   { title: "Skill Assessments", body: "Test aptitude, communication and job skills.", to: "/candidate/assessments", icon: ClipboardCheck },
-  { title: "AI Interview Simulator", body: "Practise HR, technical and role-specific rounds.", to: "/candidate/interview", icon: Mic },
+  { title: "Interview Practice", body: "Practise HR, technical and role-specific rounds.", to: "/candidate/interview", icon: Mic },
   { title: "Why Am I Not Getting Hired?", body: "A diagnosis of what is holding you back.", to: "/candidate/diagnosis", icon: Stethoscope },
-  { title: "Salary Reality Check", body: "Compare salaries by role, city and experience.", to: "/candidate/salary", icon: BadgeIndianRupee },
+  { title: "Salary Check", body: "Compare salaries by role, city and experience.", to: "/candidate/salary", icon: BadgeIndianRupee },
   { title: "Career Command Center", body: "Pipeline, weekly report and reminders.", to: "/candidate/command-center", icon: Gauge },
-  { title: "Nearby Job Radar", body: "Jobs and gigs around you by distance.", to: "/candidate/radar", icon: Radar },
+  { title: "Jobs in My City", body: "Jobs and gigs in the city you choose.", to: "/candidate/radar", icon: Radar },
   { title: "Resume", body: "Build, preview and improve your resume.", to: "/candidate/resume", icon: FileText },
   { title: "Career Passport", body: "Your shareable professional profile.", to: "/candidate/passport", icon: IdCard },
-  { title: "CV Distribution", body: "See where your CV was shared and responses.", to: "/candidate/cv-distribution", icon: Send },
+  { title: "CV Sharing", body: "Choose who can open your CV.", to: "/candidate/cv-distribution", icon: Send },
   { title: "Rejection Recovery", body: "Feedback, next steps and similar roles.", to: "/candidate/rejection-recovery", icon: HeartHandshake },
   { title: "Job Application Protection", body: "Report fake jobs and read safety guidance.", to: "/candidate/safety", icon: ShieldAlert },
 ];

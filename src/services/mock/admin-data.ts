@@ -132,6 +132,18 @@ const build = (): Record<string, AdminDataset> => ({
     filterKeys: ["status"],
     rows: rows(30, (i) => ({ admin: pick(PEOPLE, i * 2 + 1), action: pick(["Approved payout", "Suspended account", "Changed plan price", "Verified employer", "Removed post"], i), target: pick(PEOPLE, i + 7), status: pick(["Completed", "Completed", "Reverted"], i), date: addDays(-(i % 18)) }), "au"),
   },
+  ai: {
+    section: "ai", title: "AI Usage", description: "Career agent messages recorded in this preview.",
+    columns: [col("user", "User"), col("provider", "Provider"), col("model", "Model"), col("tokens", "Tokens"), col("date", "Date", "date")],
+    filterKeys: ["provider"],
+    rows: rows(12, (i) => ({ user: pick(PEOPLE, i), provider: "guide", model: "local", tokens: 80 + i * 11, date: addDays(-(i % 6)) }), "ai"),
+  },
+  disputes: {
+    section: "disputes", title: "Disputes", description: "Gig disputes waiting for a decision.",
+    columns: [col("task", "Task"), col("reason", "Reason"), col("status", "Status", "status"), col("date", "Opened", "date")],
+    filterKeys: ["status"],
+    rows: rows(6, (i) => ({ task: pick(["Store audit photos", "Menu data entry", "Delivery survey"], i), reason: pick(["Proof was incomplete", "Payment not released", "Brief was unclear"], i), status: pick(["Open", "Open", "Closed"], i), date: addDays(-(i % 5)) }), "ds"),
+  },
 });
 
 export const adminDatasets: Record<string, AdminDataset> = build();

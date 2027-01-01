@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Param, Post } from "@nestjs/common";
+import { Body, Controller, Get, Param, Post, Put } from "@nestjs/common";
 import { ApiBearerAuth, ApiTags } from "@nestjs/swagger";
 import { CurrentUser, Public, Roles, type AuthUser } from "../../common/auth.decorators";
 import { JobsService } from "./jobs.service";
@@ -22,8 +22,19 @@ export class JobsController {
   }
   @ApiBearerAuth() @Post("me/applications/:id/withdraw") withdraw(@CurrentUser() user: AuthUser, @Param("id") id: string) { return this.jobs.withdraw(user.id, id); }
 
+  @ApiBearerAuth() @Roles("EMPLOYER") @Get("employer/company") employerCompany(@CurrentUser() user: AuthUser) { return this.jobs.employerCompany(user.id); }
+  @ApiBearerAuth() @Roles("EMPLOYER") @Put("employer/company") saveCompany(@CurrentUser() user: AuthUser, @Body() body: Record<string, unknown>) {
+    return this.jobs.saveCompany(user.id, body);
+  }
   @ApiBearerAuth() @Roles("EMPLOYER") @Get("employer/jobs") employerJobs(@CurrentUser() user: AuthUser) { return this.jobs.employerJobs(user.id); }
   @ApiBearerAuth() @Roles("EMPLOYER") @Post("employer/jobs") createJob(@CurrentUser() user: AuthUser, @Body() body: Record<string, unknown>) {
     return this.jobs.createJob(user.id, body);
+  }
+  @ApiBearerAuth() @Roles("EMPLOYER") @Post("employer/jobs/:id/status") setJobOpen(
+    @CurrentUser() user: AuthUser,
+    @Param("id") id: string,
+    @Body() body: { open?: unknown },
+  ) {
+    return this.jobs.setJobOpen(user.id, id, body.open);
   }
 }

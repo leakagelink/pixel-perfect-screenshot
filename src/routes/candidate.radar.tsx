@@ -3,7 +3,7 @@ import { RadarPage } from "@/features/career/radar-page";
 import { pageHead } from "@/utils/seo";
 
 export const Route = createFileRoute("/candidate/radar")({
-  head: () => pageHead("Nearby Job Radar", "Jobs and gigs around you."),
+  head: () => pageHead("Jobs in My City", "Jobs and gigs in the city you choose."),
   component: RoutePage,
 });
 

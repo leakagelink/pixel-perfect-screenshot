@@ -16,9 +16,12 @@ export class GigsController {
   @ApiBearerAuth() @Post("me/tasks/:id/submission") submit(@CurrentUser() user: AuthUser, @Param("id") id: string, @Body() body: { note: string; files: string[] }) {
     return this.gigs.submit(user.id, id, body.note ?? "", body.files ?? []);
   }
+  @ApiBearerAuth() @Post("me/tasks/:id/dispute") dispute(@CurrentUser() user: AuthUser, @Param("id") id: string, @Body() body: { reason?: string }) {
+    return this.gigs.dispute(user.id, id, body.reason);
+  }
 
   @ApiBearerAuth() @Roles("PUBLISHER", "EMPLOYER") @Get("publisher/tasks") publisherTasks(@CurrentUser() user: AuthUser) { return this.gigs.publisherTasks(user.id); }
-  @ApiBearerAuth() @Roles("PUBLISHER", "EMPLOYER") @Post("publisher/tasks") create(@CurrentUser() user: AuthUser, @Body() body: { title: string; category: string; description: string; budget: number; workersNeeded: number; deadline: string; requirements: string }) {
+  @ApiBearerAuth() @Roles("PUBLISHER", "EMPLOYER") @Post("publisher/tasks") create(@CurrentUser() user: AuthUser, @Body() body: { title: string; category: string; description: string; budget: number; workersNeeded: number; deadline: string; requirements: string; city?: string }) {
     return this.gigs.createTask(user.id, body);
   }
   @ApiBearerAuth() @Roles("PUBLISHER", "EMPLOYER") @Get("publisher/submissions") submissions(@CurrentUser() user: AuthUser) { return this.gigs.submissions(user.id); }

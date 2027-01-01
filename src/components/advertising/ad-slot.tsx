@@ -11,7 +11,8 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { AD_PLACEMENTS, AD_RULES } from "@/constants/ads";
-import { notifyBackendNeeded } from "@/hooks/use-action";
+import { useAction } from "@/hooks/use-action";
+import { services } from "@/services";
 import { cn } from "@/lib/utils";
 import {
   admobUnitId,
@@ -98,6 +99,7 @@ export function RewardedAdCard({
 }) {
   const { isAdFree } = useAppState();
   const [open, setOpen] = useState(false);
+  const claim = useAction(() => services.account.claimAdReward(), { invalidate: ["agent-usage"], success: "Reward added to today's AI limit" });
   if (isAdFree) return null;
   return (
     <aside
@@ -132,16 +134,17 @@ export function RewardedAdCard({
           </DialogHeader>
           <p className="rounded-lg bg-muted px-3 py-2 text-sm text-muted-foreground">
             Rewarded ads play in the NearKaam Android app. A reward is given only after the ad is
-            watched to the end. This website cannot grant an ad reward.
+            watched to the end.
           </p>
           <DialogFooter>
             <Button variant="outline" onClick={() => setOpen(false)}>
               Close
             </Button>
             <Button
+              disabled={claim.isPending}
               onClick={() => {
                 void showRewardedAd().then((watched) => {
-                  if (!watched) notifyBackendNeeded("Rewarded ads");
+                  if (watched) claim.mutate(undefined);
                   setOpen(false);
                 });
               }}

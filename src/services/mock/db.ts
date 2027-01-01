@@ -76,8 +76,8 @@ const COMPANY_SEED: [string, string, string, string, number, boolean][] = [
   ["Malwa Textiles", "Textiles", "Indore", "201–500", 1987, false],
   ["Nilgiri EduTech", "EdTech", "Bengaluru", "51–200", 2019, true],
   ["Satpura Solar Energy", "Energy", "Nagpur", "201–500", 2014, true],
-  ["Rajya Lok Seva Board (sample)", "Public Sector", "Delhi", "5,000+", 1975, true],
-  ["Madhya Kshetra Gramin Bank (sample)", "Banking", "Raipur", "5,000+", 1982, true],
+  ["Yamuna Office Services", "Business Services", "Delhi", "201–500", 2008, true],
+  ["Mahanadi Finserv", "Financial Services", "Raipur", "501–1,000", 2012, true],
 ];
 
 const companies: Company[] = COMPANY_SEED.map(([name, industry, city, size, founded, verified], i) => ({
@@ -98,14 +98,14 @@ type JobSeed = [string, number, string[], string, number, number, number, number
 const JOB_SEED: JobSeed[] = [
   ["Junior Software Engineer", 0, ["JavaScript", "React", "SQL"], "B.Tech / B.E.", 450000, 700000, 0, 2, "Full-Time", "Hybrid", "Private", "Fresher"],
   ["Customer Support Executive", 4, ["Communication", "Hindi", "MS Excel"], "Graduate", 240000, 360000, 0, 1, "Full-Time", "On-site", "Private", "Fresher"],
-  ["Clerk (Grade III)", 10, ["Typing", "Record keeping", "Hindi"], "Graduate", 320000, 480000, 0, 0, "Full-Time", "On-site", "Government", "Fresher"],
+  ["Office Assistant", 10, ["Typing", "Record keeping", "Hindi"], "Graduate", 220000, 320000, 0, 0, "Full-Time", "On-site", "Private", "Fresher"],
   ["Senior Accountant", 5, ["Tally", "GST", "MS Excel"], "Postgraduate", 600000, 900000, 4, 7, "Full-Time", "On-site", "Private", "Experienced"],
   ["Digital Marketing Associate", 8, ["SEO", "Google Ads", "Content"], "Graduate", 300000, 500000, 1, 3, "Full-Time", "Remote", "Private", "Experienced"],
   ["Delivery Associate", 2, ["Two-wheeler licence", "Local routes"], "10th Pass", 180000, 300000, 0, 2, "Part-Time", "On-site", "Private", "Fresher"],
   ["Data Entry Operator", 4, ["Typing", "MS Excel"], "12th Pass", 180000, 260000, 0, 1, "Contract", "Work From Home", "Private", "Fresher"],
   ["Electrician Apprentice", 6, ["Wiring", "Safety practices"], "ITI / Diploma", 140000, 200000, 0, 0, "Apprenticeship", "On-site", "Private", "Fresher"],
   ["Staff Nurse", 3, ["Patient care", "GNM"], "Graduate", 300000, 450000, 1, 4, "Full-Time", "On-site", "Private", "Experienced"],
-  ["Probationary Officer", 11, ["Banking awareness", "Quantitative aptitude", "English"], "Graduate", 650000, 850000, 0, 0, "Full-Time", "On-site", "Government", "Fresher"],
+  ["Relationship Associate", 11, ["Customer service", "MS Excel", "English"], "Graduate", 280000, 400000, 0, 0, "Full-Time", "On-site", "Private", "Fresher"],
   ["Sales Executive", 1, ["Field sales", "Negotiation"], "Graduate", 280000, 420000, 1, 3, "Full-Time", "On-site", "Private", "Experienced"],
   ["UI/UX Design Intern", 8, ["Figma", "Wireframing"], "Graduate", 120000, 180000, 0, 0, "Internship", "Remote", "Private", "Fresher"],
   ["Backend Developer", 5, ["Node.js", "PostgreSQL", "REST APIs"], "B.Tech / B.E.", 900000, 1600000, 3, 6, "Full-Time", "Hybrid", "Private", "Experienced"],
@@ -302,6 +302,7 @@ const opportunities: Opportunity[] = Array.from({ length: 18 }, (_, i) => {
     status: pick(["Open", "Open", "Under review", "Closed"] as const, i),
     interested: 3 + ((i * 7) % 40),
     myInterest: i === 1 ? "Employer reviewing" : i === 4 ? "Shortlisted" : null,
+    mine: i === 0,
   };
 });
 
@@ -315,10 +316,11 @@ const POST_TEXT: [CommunityPost["category"], string][] = [
 ];
 const communityPosts: CommunityPost[] = Array.from({ length: 12 }, (_, i) => {
   const [category, body] = pick(POST_TEXT, i);
-  const author = pick(PEOPLE, i * 3);
+  const author = i === 0 ? DEMO_USER.name : pick(PEOPLE, i * 3);
   return {
     id: `post-${i + 1}`,
     author,
+    mine: i === 0,
     authorInitials: initialsOf(author),
     authorHeadline: pick(["Accounts assistant", "Operations executive", "Final-year student", "HR associate", "Freelance designer"], i),
     city: pick(CITIES, i * 2 + 1),
@@ -409,7 +411,7 @@ const diagnosis: DiagnosisFactor[] = [
   { key: "skills", label: "Skills gap", score: 46, summary: "Roles you apply to often ask for GST filing and advanced Excel.", suggestions: ["Take the MS Excel assessment", "Complete a short GST practical course"] },
   { key: "qualification", label: "Qualification matching", score: 82, summary: "Your degree meets the requirement for most roles you applied to.", suggestions: ["Keep targeting graduate-level roles"] },
   { key: "experience", label: "Experience matching", score: 61, summary: "Several applications asked for 2+ years; you have under one.", suggestions: ["Filter for fresher and 0–1 year roles", "Add internship and project work"] },
-  { key: "salary", label: "Salary expectations", score: 70, summary: "Your expected salary is slightly above the typical range for entry roles in your city.", suggestions: ["Compare with the Salary Reality Check"] },
+  { key: "salary", label: "Salary expectations", score: 70, summary: "Your expected salary is slightly above the typical range for entry roles in your city.", suggestions: ["Compare with the Salary Check"] },
   { key: "applications", label: "Application analysis", score: 54, summary: "Most applications were sent more than a week after posting.", suggestions: ["Turn on job alerts", "Apply within the first three days"] },
 ];
 

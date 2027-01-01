@@ -1,4 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
+import { useState } from "react";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { Bookmark, BookmarkCheck, CalendarClock, ShieldAlert } from "lucide-react";
 import { AdSlot } from "@/components/advertising/ad-slot";
@@ -32,11 +33,16 @@ export function JobDetailPage({ jobId }: { jobId: string }) {
   const applications = useQuery(q.applications());
   const saved = useSavedJobs();
   const afterSuccessfulApply = usePostApplyAd();
-  const apply = useAction(services.jobs.apply, {
-    invalidate: ["applications"],
-    success: "Application recorded",
-    onDone: () => void afterSuccessfulApply(),
-  });
+  const apply = useAction(
+    (input: { jobId: string; coverNote: string }) => services.jobs.apply(input.jobId, input.coverNote),
+    {
+      invalidate: ["applications"],
+      success: "Application recorded",
+      onDone: () => void afterSuccessfulApply(),
+    },
+  );
+  const withdraw = useAction(services.jobs.withdraw, { invalidate: ["applications"], success: "Application withdrawn" });
+  const [coverNote, setCoverNote] = useState("");
   const application = applications.data?.find((a) => a.jobId === jobId);
 
   return (
@@ -86,7 +92,7 @@ export function JobDetailPage({ jobId }: { jobId: string }) {
                             <VerifiedBadge verified={job.verified} label="Verified employer" />
                             <Pill>{job.type}</Pill>
                             <Pill>{job.mode}</Pill>
-                            <Pill tone="info">{job.sector}</Pill>
+                            <Pill tone="info">Private</Pill>
                             {env.useMocks && <DemoBadge label="Sample listing" />}
                           </div>
                         </div>
@@ -159,33 +165,38 @@ export function JobDetailPage({ jobId }: { jobId: string }) {
                           <p className="text-xs text-muted-foreground">
                             Applied on {formatDate(application.appliedOn)}
                           </p>
+                          {application.status !== "Withdrawn" && application.status !== "Hired" && application.status !== "Rejected" && (
+                            <Button variant="outline" className="w-full" disabled={withdraw.isPending} onClick={() => withdraw.mutate(application.id)}>
+                              Withdraw application
+                            </Button>
+                          )}
                         </>
                       ) : (
-                        <ConfirmDialog
-                          trigger={
-                            <Button
-                              size="lg"
-                              className="w-full"
-                              disabled={apply.isPending}
-                              onClick={(event) => {
-                                if (!requireLogin()) event.preventDefault();
-                              }}
-                            >
-                              Apply now
-                            </Button>
-                          }
-                          title={`Apply to ${job.title}?`}
-                          description={
-                            env.useMocks
-                              ? "Your profile and resume will be shared with this employer. In this preview the application is only recorded locally."
-                              : "Your profile and resume will be shared with this employer."
-                          }
-                          confirmLabel="Submit application"
-                          onConfirm={() => {
-                            if (!requireLogin()) return;
-                            apply.mutate(job.id);
-                          }}
-                        />
+                        <>
+                          <label className="block text-sm text-foreground" htmlFor="cover-note">Note to the employer (optional)</label>
+                          <textarea id="cover-note" rows={3} className="w-full rounded-xl border border-border bg-card p-3 text-sm" value={coverNote} onChange={(e) => setCoverNote(e.target.value)} />
+                          <ConfirmDialog
+                            trigger={
+                              <Button
+                                size="lg"
+                                className="w-full"
+                                disabled={apply.isPending}
+                                onClick={(event) => {
+                                  if (!requireLogin()) event.preventDefault();
+                                }}
+                              >
+                                Apply now
+                              </Button>
+                            }
+                            title={`Apply to ${job.title}?`}
+                            description="Your profile and resume will be shared with this employer."
+                            confirmLabel="Submit application"
+                            onConfirm={() => {
+                              if (!requireLogin()) return;
+                              apply.mutate({ jobId: job.id, coverNote });
+                            }}
+                          />
+                        </>
                       )}
                       <Button
                         variant="outline"

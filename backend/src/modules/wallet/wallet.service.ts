@@ -2,6 +2,7 @@ import { BadRequestException, Injectable } from "@nestjs/common";
 import { PrismaService } from "../../prisma/prisma.service";
 import { isoDate } from "../../common/dates";
 import { paiseFromRupees } from "../../common/text";
+import { text } from "../../common/validate";
 import { AuditService } from "../audit/audit.service";
 import { NotificationsService } from "../notifications/notifications.service";
 import { canCreditApprovedTask, walletBalances, withdrawalProblem } from "./ledger.rules";
@@ -85,10 +86,31 @@ export class WalletService {
     await this.notifications.notify(userId, "Payments", "Earnings credited", `${title} earnings are now available in your wallet.`);
   }
 
+  async payoutMethod(userId: string) {
+    const account = await this.prisma.bankAccount.findFirst({ where: { userId, isDefault: true }, orderBy: { createdAt: "desc" } });
+    return account?.upiId ? { accountHolder: account.accountHolder, upiId: account.upiId } : null;
+  }
+
+  async savePayoutMethod(userId: string, input: { accountHolder?: unknown; upiId?: unknown }) {
+    const accountHolder = text(input.accountHolder, "Account holder", { min: 2, max: 80 });
+    const upiId = text(input.upiId, "UPI ID", { min: 5, max: 80 }).toLowerCase();
+    if (!/^[\w.\-]{2,256}@[a-z]{2,64}$/.test(upiId)) throw new BadRequestException("Enter a valid UPI ID, for example name@upi");
+    const existing = await this.prisma.bankAccount.findFirst({ where: { userId, isDefault: true } });
+    if (existing) {
+      await this.prisma.bankAccount.update({ where: { id: existing.id }, data: { accountHolder, upiId, accountLast4: upiId.slice(-4), ifsc: "UPI0000000" } });
+    } else {
+      await this.prisma.bankAccount.create({ data: { userId, accountHolder, upiId, accountLast4: upiId.slice(-4), ifsc: "UPI0000000", isDefault: true } });
+    }
+    return { accountHolder, upiId };
+  }
+
   async requestWithdrawal(userId: string, amount: number, method: string) {
     const summary = await this.summary(userId);
     const problem = withdrawalProblem(amount, summary.available);
     if (problem) throw new BadRequestException(problem);
+    const saved = await this.payoutMethod(userId);
+    if (!saved) throw new BadRequestException("Save a UPI ID before requesting a withdrawal");
+    method = `${saved.accountHolder} · ${saved.upiId}`;
     const wallet = await this.ensureWallet(userId);
     const key = `payout:${userId}:${Date.now()}:${amount}`;
     const payout = await this.prisma.$transaction(async (tx) => {

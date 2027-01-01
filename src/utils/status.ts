@@ -6,7 +6,7 @@ const TONES: Record<Tone, string[]> = {
   brand: ["Shortlisted", "Featured"],
   warning: ["Pending", "Pending verification", "Under review", "Employer reviewing", "Awaiting confirmation", "Documents requested", "Queued", "Paused", "On hold", "Draft", "Invited", "Disputed", "Medium", "partial", "Reverted", "Saved"],
   danger: ["Rejected", "Suspended", "Flagged", "Failed", "Removed", "Cancelled", "Not selected", "High", "unverified", "Refunded"],
-  neutral: ["Closed"],
+  neutral: ["Closed", "Withdrawn", "Expired", "Read"],
 };
 
 const lookup = new Map<string, Tone>();

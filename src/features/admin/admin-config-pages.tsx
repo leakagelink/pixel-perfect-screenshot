@@ -5,7 +5,6 @@ import { AdFreeBadge, IllustrativeNote, StatusBadge } from "@/components/common/
 import { DataTable } from "@/components/common/data-table";
 import { FilterSelect } from "@/components/common/filter-select";
 import { PageHeader, Panel, StatCard, StatGrid } from "@/components/common/page";
-import { MeterBar } from "@/components/common/progress-ring";
 import { Async, LoadingRows } from "@/components/common/states";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -13,19 +12,18 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Slider } from "@/components/ui/slider";
 import { Switch } from "@/components/ui/switch";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { env } from "@/config/env";
 import { PLANS } from "@/constants/plans";
 import { q } from "@/hooks/queries";
-import { notifyBackendNeeded, useAction } from "@/hooks/use-action";
+import { useAction } from "@/hooks/use-action";
 import { services } from "@/services";
 import type { Plan } from "@/types";
-import { formatDate, formatINR } from "@/utils/format";
+import { formatINR } from "@/utils/format";
 
 function SaveBar({ what }: { what: string }) {
   return (
     <div className="flex justify-end">
-      <Button onClick={() => notifyBackendNeeded(`Saving ${what}`)}>Save changes</Button>
+      <p className="text-sm text-muted-foreground">{what} cannot be changed from this screen. Live hiring, payouts and reports are managed from the admin lists.</p>
     </div>
   );
 }
@@ -186,195 +184,36 @@ export function AdminMembershipsPage() {
 }
 
 export function AdminCvDistributionPage() {
-  const items = useQuery(q.cvDistribution());
   const candidates = useQuery(q.candidates());
-  const campaigns = [
-    {
-      id: "cmp-1",
-      name: "Accounts freshers — Indore & Bhopal",
-      candidates: 42,
-      companies: 18,
-      consultancies: 4,
-      delivered: 86,
-      responses: 9,
-      status: "Active",
-    },
-    {
-      id: "cmp-2",
-      name: "Support roles — Lucknow",
-      candidates: 31,
-      companies: 12,
-      consultancies: 3,
-      delivered: 100,
-      responses: 6,
-      status: "Completed",
-    },
-    {
-      id: "cmp-3",
-      name: "Junior developers — Pune",
-      candidates: 26,
-      companies: 15,
-      consultancies: 2,
-      delivered: 40,
-      responses: 2,
-      status: "Active",
-    },
-    {
-      id: "cmp-4",
-      name: "Sales executives — Jaipur",
-      candidates: 19,
-      companies: 9,
-      consultancies: 2,
-      delivered: 0,
-      responses: 0,
-      status: "Draft",
-    },
-  ];
   return (
     <div className="space-y-6">
       <PageHeader
-        title="CV Distribution"
-        description="Campaigns that share paid members' CVs with target companies and consultancies."
+        title="CV Sharing"
+        description="Candidates choose who can open their CV. NearKaam does not run paid CV campaigns."
       />
-      {env.useMocks && (
-        <IllustrativeNote>
-          Sample campaigns only. No CV has been distributed from this preview.
-        </IllustrativeNote>
-      )}
-      <Tabs defaultValue="campaigns">
-        <TabsList className="no-scrollbar h-auto max-w-full justify-start overflow-x-auto">
-          <TabsTrigger value="campaigns">Distribution campaigns</TabsTrigger>
-          <TabsTrigger value="candidates">Candidate list</TabsTrigger>
-          <TabsTrigger value="targets">Targets & outreach</TabsTrigger>
-        </TabsList>
-        <TabsContent value="campaigns">
+      <IllustrativeNote>
+        Employers see the CV of people who applied to their jobs. Consultancies can open a CV only when the candidate turned consultancy sharing on.
+      </IllustrativeNote>
+      <Async query={candidates} loading={<LoadingRows />}>
+        {(all) => (
           <DataTable
-            rows={campaigns}
-            searchPlaceholder="Search campaigns"
+            rows={all}
+            searchPlaceholder="Search candidates"
             columns={[
-              { key: "name", label: "Campaign", value: (c) => c.name },
+              { key: "name", label: "Candidate", value: (c) => c.name },
+              { key: "city", label: "City", value: (c) => c.city, filterable: true, hideOnMobile: true },
+              { key: "role", label: "Target role", value: (c) => c.appliedFor, hideOnMobile: true },
               {
-                key: "candidates",
-                label: "Candidates",
-                value: (c) => c.candidates,
-                hideOnMobile: true,
-              },
-              {
-                key: "companies",
-                label: "Company targets",
-                value: (c) => c.companies,
-                hideOnMobile: true,
-              },
-              {
-                key: "consultancies",
-                label: "Consultancy targets",
-                value: (c) => c.consultancies,
-                hideOnMobile: true,
-              },
-              {
-                key: "delivered",
-                label: "Delivery status",
-                value: (c) => c.delivered,
-                render: (c) => (
-                  <span className="block w-28">
-                    <span className="mb-1 block text-xs text-muted-foreground">
-                      {c.delivered}% delivered
-                    </span>
-                    <MeterBar value={c.delivered} tone="teal" />
-                  </span>
-                ),
-                hideOnMobile: true,
-              },
-              {
-                key: "responses",
-                label: "Responses",
-                value: (c) => c.responses,
-                hideOnMobile: true,
-              },
-              {
-                key: "status",
-                label: "Status",
-                value: (c) => c.status,
-                render: (c) => <StatusBadge status={c.status} />,
+                key: "consent",
+                label: "Sharing consent",
+                value: (c) => (c.cvConsent ? "Consent given" : "No consent"),
+                render: (c) => <StatusBadge status={c.cvConsent ? "Verified" : "Pending"} />,
                 filterable: true,
               },
             ]}
           />
-        </TabsContent>
-        <TabsContent value="candidates">
-          <Async query={candidates} loading={<LoadingRows />}>
-            {(all) => (
-              <DataTable
-                rows={all}
-                searchPlaceholder="Search candidates"
-                columns={[
-                  { key: "name", label: "Candidate", value: (c) => c.name },
-                  {
-                    key: "city",
-                    label: "City",
-                    value: (c) => c.city,
-                    filterable: true,
-                    hideOnMobile: true,
-                  },
-                  {
-                    key: "role",
-                    label: "Target role",
-                    value: (c) => c.appliedFor,
-                    hideOnMobile: true,
-                  },
-                  {
-                    key: "consent",
-                    label: "Sharing consent",
-                    value: (c) => (c.cvConsent ? "Consent given" : "No consent"),
-                    render: (c) => <StatusBadge status={c.cvConsent ? "Verified" : "Pending"} />,
-                    filterable: true,
-                  },
-                ]}
-              />
-            )}
-          </Async>
-        </TabsContent>
-        <TabsContent value="targets">
-          <Async query={items} loading={<LoadingRows />}>
-            {(all) => (
-              <DataTable
-                rows={all}
-                searchPlaceholder="Search targets"
-                columns={[
-                  { key: "target", label: "Target", value: (i) => i.target },
-                  {
-                    key: "type",
-                    label: "Type",
-                    value: (i) => i.targetType,
-                    filterable: true,
-                    hideOnMobile: true,
-                  },
-                  {
-                    key: "date",
-                    label: "Outreach date",
-                    value: (i) => i.sharedOn,
-                    render: (i) => formatDate(i.sharedOn),
-                    hideOnMobile: true,
-                  },
-                  {
-                    key: "status",
-                    label: "Delivery status",
-                    value: (i) => i.status,
-                    render: (i) => <StatusBadge status={i.status} />,
-                    filterable: true,
-                  },
-                  {
-                    key: "response",
-                    label: "Response tracking",
-                    value: (i) => i.response ?? "No response yet",
-                    hideOnMobile: true,
-                  },
-                ]}
-              />
-            )}
-          </Async>
-        </TabsContent>
-      </Tabs>
+        )}
+      </Async>
     </div>
   );
 }

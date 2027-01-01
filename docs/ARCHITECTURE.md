@@ -10,7 +10,7 @@ Browser (TanStack Start UI)
         -> PostgreSQL (Prisma)
         -> optional Redis / BullMQ
         -> private file storage
-        -> Google Play Billing, Gemini/OpenAI, Google, Comnexa OTP, FCM
+        -> Google Play Billing, Gemini/OpenAI, Comnexa OTP, FCM
 ```
 
 ## Frontend

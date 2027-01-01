@@ -1,4 +1,4 @@
-import { CanActivate, ExecutionContext, Injectable, UnauthorizedException } from "@nestjs/common";
+import { CanActivate, ExecutionContext, ForbiddenException, Injectable, UnauthorizedException } from "@nestjs/common";
 import { Reflector } from "@nestjs/core";
 import { JwtService } from "@nestjs/jwt";
 import { UserRole } from "@prisma/client";
@@ -49,7 +49,7 @@ export class JwtAuthGuard implements CanActivate {
       const roles = request.user?.roles ?? [];
       const allowed = required.some((role) => roles.includes(role) || request.user?.role === role);
       const superAdmin = roles.includes(UserRole.SUPER_ADMIN) || request.user?.role === UserRole.SUPER_ADMIN;
-      if (!allowed && !superAdmin) throw new UnauthorizedException("You do not have access to this resource");
+      if (!allowed && !superAdmin) throw new ForbiddenException("You do not have access to this resource");
     }
     return true;
   }

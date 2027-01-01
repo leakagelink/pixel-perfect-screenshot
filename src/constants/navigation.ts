@@ -83,8 +83,8 @@ const CANDIDATE: NavGroup[] = [
     label: "Explore",
     items: [
       item("Career Command Center", "/candidate/command-center", Gauge),
-      item("Apply For Me", "/candidate/apply-for-me", Send),
-      item("Nearby Job Radar", "/candidate/radar", Radar),
+      item("Quick Apply", "/candidate/apply-for-me", Send),
+      item("Jobs in My City", "/candidate/radar", Radar),
       item("Earn While Searching", "/candidate/earn", BadgeIndianRupee),
       item("Job Safety", "/candidate/safety", ShieldAlert),
     ],
@@ -105,7 +105,6 @@ const EMPLOYER: NavGroup[] = [
       item("Interviews", "/employer/interviews", CalendarClock),
       item("Recruitment Pipeline", "/employer/pipeline", GitBranch),
       item("Gigs & Tasks", "/employer/gigs", Zap),
-      item("Billing", "/employer/billing", CreditCard),
       item("Analytics", "/employer/analytics", BarChart3),
       item("Settings", "/employer/settings", Settings),
     ],
@@ -159,7 +158,6 @@ const ADMIN: NavGroup[] = [
       item("Jobs", "/admin/jobs", Search),
       item("Applications", "/admin/applications", ClipboardCheck),
       item("Opportunities", "/admin/opportunities", Handshake),
-      item("Referrals", "/admin/referrals", UsersRound),
     ],
   },
   {
@@ -175,15 +173,6 @@ const ADMIN: NavGroup[] = [
     items: [
       item("Wallet", "/admin/wallet", Wallet),
       item("Payouts", "/admin/payouts", BadgeIndianRupee),
-      item("Memberships", "/admin/memberships", Star),
-      item("Payments", "/admin/payments", CreditCard),
-    ],
-  },
-  {
-    label: "Career services",
-    items: [
-      item("CV Distribution", "/admin/cv-distribution", Send),
-      item("Recruiter Outreach", "/admin/recruiter-outreach", Compass),
     ],
   },
   {
@@ -193,8 +182,7 @@ const ADMIN: NavGroup[] = [
       item("Reports", "/admin/reports", Flag),
       item("Support", "/admin/support", LifeBuoy),
       item("Notifications", "/admin/notifications", Bell),
-      item("Ad Management", "/admin/ads", Megaphone),
-      item("AI Management", "/admin/ai", Sparkles),
+      item("AI Usage", "/admin/ai", Sparkles),
       item("Analytics", "/admin/analytics", BarChart3),
       item("Settings", "/admin/settings", Settings),
     ],

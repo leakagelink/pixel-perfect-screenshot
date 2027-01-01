@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
-import { BadgeCheck, CalendarClock, Circle, FileBadge, ListChecks, Users } from "lucide-react";
-import { useState, type FormEvent } from "react";
+import { CalendarClock, FileBadge, ListChecks, Users } from "lucide-react";
+import { useEffect, useState, type FormEvent } from "react";
 import { IllustrativeNote, StatusBadge, VerifiedBadge } from "@/components/common/badges";
 import { DataTable } from "@/components/common/data-table";
 import { FilterSelect } from "@/components/common/filter-select";
@@ -8,119 +8,137 @@ import { DetailList, PageHeader, Panel, StatCard, StatGrid } from "@/components/
 import { MeterBar } from "@/components/common/progress-ring";
 import { Async, EmptyState, LoadingRows } from "@/components/common/states";
 import { Timeline } from "@/components/common/timeline";
+import { TextAreaField, TextField } from "@/components/forms/fields";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { Textarea } from "@/components/ui/textarea";
 import { env } from "@/config/env";
-import { BRAND, DEMO_TODAY } from "@/constants/brand";
+import { CITIES } from "@/constants/catalog";
 import { RecentApplicantsPanel } from "@/features/recruitment/pipeline-pages";
 import { q } from "@/hooks/queries";
-import { notifyBackendNeeded } from "@/hooks/use-action";
-import type { Job, TimelineEntry } from "@/types";
-import { formatDate, formatLPA, formatSalaryRange } from "@/utils/format";
-
-const requirementStatus = (job: Job): string => (job.openings > 0 ? "Open" : "Closed");
+import { useAction } from "@/hooks/use-action";
+import { services } from "@/services";
+import type { Requirement } from "@/types";
+import { formatDate, formatLPA } from "@/utils/format";
 
 export function ConsultancyOverviewPage() {
-  const jobs = useQuery(q.jobs());
+  const requirements = useQuery(q.requirements());
   const candidates = useQuery(q.candidates());
-  const interviews = useQuery(q.interviews());
+  const interviews = useQuery(q.recruiterInterviews());
   const all = candidates.data ?? [];
   return (
     <div className="space-y-6">
       <PageHeader title="Consultancy Overview" description="Client requirements, candidates and placements at a glance." />
       {env.useMocks && <IllustrativeNote />}
       <StatGrid>
-        <StatCard label="Open requirements" value={jobs.data?.filter((j) => requirementStatus(j) !== "Closed").length ?? "–"} icon={ListChecks} />
+        <StatCard label="Open requirements" value={requirements.data?.filter((item) => item.status === "Open").length ?? "–"} icon={ListChecks} />
         <StatCard label="Candidates in database" value={all.length} icon={Users} tone="teal" />
         <StatCard label="Interviews scheduled" value={interviews.data?.filter((i) => i.status !== "Completed").length ?? "–"} icon={CalendarClock} tone="warning" />
         <StatCard label="Placements" value={all.filter((c) => c.stage === "Hired").length} icon={FileBadge} tone="success" />
       </StatGrid>
       <div className="grid gap-6 lg:grid-cols-2">
         <RecentApplicantsPanel />
-        <Panel title="CV consent overview" description="How many candidates allow consultancies to view their CV">
-          <p className="mb-2 text-sm text-foreground">{all.filter((c) => c.cvConsent).length} of {all.length} candidates have given consent</p>
+        <Panel title="CV consent overview" description="Candidates appear here only after they allow consultancy CV sharing">
+          <p className="mb-2 text-sm text-foreground">{all.filter((c) => c.cvConsent).length} of {all.length} visible candidates have given consent</p>
           <MeterBar value={(all.filter((c) => c.cvConsent).length / Math.max(1, all.length)) * 100} tone="teal" />
-          <p className="mt-3 text-sm text-muted-foreground">Profiles without consent show a summary only. Candidates can change this in their settings at any time.</p>
+          <p className="mt-3 text-sm text-muted-foreground">The candidate database stays empty until your consultancy is verified.</p>
         </Panel>
       </div>
     </div>
   );
 }
 
-const VERIFICATION = [
-  { label: "Business registration document", done: true },
-  { label: "GST registration", done: true },
-  { label: "Office address proof", done: true },
-  { label: "Authorised signatory ID", done: false },
-  { label: "Client reference check", done: false },
-];
-
 export function ConsultancyProfilePage() {
-  const done = VERIFICATION.filter((v) => v.done).length;
+  const profile = useQuery(q.consultancyProfile());
   return (
     <div className="space-y-6">
       <PageHeader title="Consultancy Profile" description="Your public profile and verification status." />
-      <div className="grid gap-6 lg:grid-cols-2">
-        <Panel title={env.useMocks ? "TalentBridge Consultants (sample)" : "Consultancy profile"} action={<VerifiedBadge verified={false} />}>
-          {env.useMocks ? (
-            <DetailList items={[["Specialisation", "Finance, sales and support hiring"], ["Head office", "Indore"], ["Recruiters", "8"], ["Operating since", "2014"], ["Cities served", "Indore, Bhopal, Pune, Mumbai"], ["Contact", "Placeholder contact"]]} />
-          ) : (
-            <p className="text-sm text-muted-foreground">Your consultancy details appear here after the profile is saved. Email {BRAND.supportEmail} if you need help updating them.</p>
-          )}
-          <Button variant="outline" className="mt-5" onClick={() => notifyBackendNeeded("Editing the consultancy profile")}>Edit profile</Button>
-        </Panel>
-        <Panel title="Verification" description={`${done} of ${VERIFICATION.length} steps complete`}>
-          <MeterBar value={(done / VERIFICATION.length) * 100} tone="success" />
-          <ul className="mt-4 space-y-3">
-            {VERIFICATION.map((v) => (
-              <li key={v.label} className="flex items-center justify-between gap-3 text-sm">
-                <span className="flex items-center gap-2 text-foreground">{v.done ? <BadgeCheck className="size-4 text-success" /> : <Circle className="size-4 text-muted-foreground" />}{v.label}</span>
-                {v.done ? <StatusBadge status="Verified" /> : <Button size="sm" variant="outline" onClick={() => notifyBackendNeeded("Uploading verification documents")}>Upload</Button>}
-              </li>
-            ))}
-          </ul>
-        </Panel>
-      </div>
+      <Async query={profile} loading={<LoadingRows />}>
+        {(data) => <ConsultancyForm initial={data} />}
+      </Async>
+    </div>
+  );
+}
+
+function ConsultancyForm({ initial }: { initial: { name: string; city: string; about: string; verification: string } | null }) {
+  const [name, setName] = useState(initial?.name ?? "");
+  const [city, setCity] = useState(initial?.city ?? "");
+  const [about, setAbout] = useState(initial?.about ?? "");
+  useEffect(() => {
+    setName(initial?.name ?? "");
+    setCity(initial?.city ?? "");
+    setAbout(initial?.about ?? "");
+  }, [initial]);
+  const save = useAction(services.consultancy.saveProfile, { invalidate: ["consultancy"], success: "Consultancy profile saved" });
+  return (
+    <div className="grid gap-6 lg:grid-cols-2">
+      <Panel title={initial?.name || "Consultancy profile"} action={<VerifiedBadge verified={initial?.verification === "Verified"} label={initial?.verification ?? "Pending"} />}>
+        <form className="space-y-4" onSubmit={(event) => { event.preventDefault(); save.mutate({ name, city, about }); }}>
+          <TextField label="Consultancy name" value={name} onChange={(e) => setName(e.target.value)} />
+          <FilterSelect label="City" includeAll={false} value={city || CITIES[0]} options={CITIES} onChange={setCity} />
+          <TextAreaField label="About" rows={5} value={about} onChange={(e) => setAbout(e.target.value)} />
+          <Button type="submit" disabled={save.isPending}>Save profile</Button>
+        </form>
+      </Panel>
+      <Panel title="Verification">
+        <p className="text-sm text-muted-foreground">
+          {initial?.verification === "Verified"
+            ? "Your consultancy is verified. You can search candidates who agreed to share their CV."
+            : "The NearKaam team reviews new consultancies. Candidate search stays closed until verification is complete."}
+        </p>
+      </Panel>
     </div>
   );
 }
 
 export function RequirementsPage() {
-  const jobs = useQuery(q.jobs());
-  const [open, setOpen] = useState<Job | null>(null);
+  const requirements = useQuery(q.requirements());
+  const [open, setOpen] = useState<Requirement | null>(null);
+  const [title, setTitle] = useState("");
+  const [city, setCity] = useState<string>(CITIES[0]);
+  const [openings, setOpenings] = useState("1");
+  const add = useAction(services.consultancy.addRequirement, { invalidate: ["consultancy"], success: "Requirement saved", onDone: () => setTitle("") });
+  const toggle = useAction(services.consultancy.setRequirementStatus, { invalidate: ["consultancy"], success: "Requirement updated" });
   return (
     <div className="space-y-5">
       <PageHeader title="Recruitment Requirements" description="Open positions your clients have asked you to fill." />
-      <Async query={jobs} loading={<LoadingRows />}>
-        {(all) => (
-          <DataTable rows={all.slice(0, 20)} searchPlaceholder="Search requirements" onRowClick={setOpen} columns={[
-            { key: "title", label: "Requirement", value: (j) => j.title },
-            { key: "client", label: "Client", value: (j) => j.company, filterable: true, hideOnMobile: true },
-            { key: "city", label: "City", value: (j) => j.city, hideOnMobile: true },
-            { key: "positions", label: "Positions", value: (j) => j.openings },
-            { key: "deadline", label: "Fill by", value: (j) => j.deadline, render: (j) => formatDate(j.deadline), hideOnMobile: true },
-            { key: "status", label: "Status", value: requirementStatus, render: (j) => <StatusBadge status={requirementStatus(j)} />, filterable: true },
+      <Panel title="Add a requirement">
+        <form className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_12rem_8rem_auto]" onSubmit={(event) => { event.preventDefault(); add.mutate({ title, city, openings: Number(openings) }); }}>
+          <TextField label="Title" value={title} onChange={(e) => setTitle(e.target.value)} />
+          <FilterSelect label="City" includeAll={false} value={city} options={CITIES} onChange={setCity} />
+          <TextField label="Openings" type="number" value={openings} onChange={(e) => setOpenings(e.target.value)} />
+          <Button type="submit" className="self-end" disabled={add.isPending || title.trim().length < 3}>Add</Button>
+        </form>
+      </Panel>
+      <Async query={requirements} loading={<LoadingRows />}>
+        {(all) => all.length === 0 ? <EmptyState title="No requirements yet" /> : (
+          <DataTable rows={all} searchPlaceholder="Search requirements" onRowClick={setOpen} columns={[
+            { key: "title", label: "Requirement", value: (item) => item.title },
+            { key: "city", label: "City", value: (item) => item.city, hideOnMobile: true },
+            { key: "positions", label: "Positions", value: (item) => item.openings },
+            { key: "created", label: "Added", value: (item) => item.createdOn, render: (item) => formatDate(item.createdOn), hideOnMobile: true },
+            { key: "status", label: "Status", value: (item) => item.status, render: (item) => <StatusBadge status={item.status} />, filterable: true },
           ]} />
         )}
       </Async>
-      <Sheet open={open !== null} onOpenChange={(o) => { if (!o) setOpen(null); }}>
+      <Sheet open={open !== null} onOpenChange={(value) => { if (!value) setOpen(null); }}>
         <SheetContent className="w-full overflow-y-auto sm:max-w-lg">
-          {open && (<>
-            <SheetHeader><SheetTitle>{open.title}</SheetTitle><SheetDescription>{open.company} · {open.city}</SheetDescription></SheetHeader>
-            <div className="space-y-4 px-4 pb-8">
-              <DetailList items={[["Positions", open.openings], ["Salary", formatSalaryRange(open.salaryMin, open.salaryMax)], ["Education", open.education], ["Skills", open.skills.join(", ")], ["Fill by", formatDate(open.deadline)], ["Status", <StatusBadge key="s" status={requirementStatus(open)} />]]} />
-              <p className="text-sm text-muted-foreground">{open.description}</p>
-              <Button onClick={() => notifyBackendNeeded("Submitting candidates to a client")}>Submit candidates</Button>
-            </div>
-          </>)}
+          {open && (
+            <>
+              <SheetHeader><SheetTitle>{open.title}</SheetTitle><SheetDescription>{open.city}</SheetDescription></SheetHeader>
+              <div className="space-y-4 px-4 pb-8">
+                <DetailList items={[["Positions", open.openings], ["Added", formatDate(open.createdOn)], ["Status", <StatusBadge key="s" status={open.status} />]]} />
+                <Button variant="outline" onClick={() => toggle.mutate({ id: open.id, status: open.status === "Open" ? "Closed" : "Open" })}>
+                  {open.status === "Open" ? "Close requirement" : "Reopen requirement"}
+                </Button>
+              </div>
+            </>
+          )}
         </SheetContent>
       </Sheet>
     </div>
   );
 }
-
-const JOINING = ["Offer accepted", "Documents pending", "Joining date confirmed", "Joined"];
 
 export function PlacementsPage() {
   const candidates = useQuery(q.candidates());
@@ -132,15 +150,11 @@ export function PlacementsPage() {
           const placed = all.filter((c) => c.stage === "Offer" || c.stage === "Hired");
           return placed.length === 0 ? <EmptyState icon={FileBadge} title="No placements yet" /> : (
             <ul className="grid gap-4 md:grid-cols-2">
-              {placed.map((c, i) => {
-                const reached = c.stage === "Hired" ? 3 : 0;
-                return (
-                  <li key={c.id} className="surface p-5">
-                    <div className="flex items-start justify-between gap-3"><div className="min-w-0"><p className="truncate font-semibold text-foreground">{c.name}</p><p className="truncate text-sm text-muted-foreground">{c.appliedFor} · {formatLPA(c.expectedSalary)}</p></div><StatusBadge status={c.stage} /></div>
-                    <ol className="mt-4 space-y-2">{JOINING.map((step, s) => <li key={step} className="flex items-center gap-2 text-sm"><span className={`size-2.5 rounded-full ${s <= reached ? "bg-success" : "bg-muted"}`} /><span className={s <= reached ? "text-foreground" : "text-muted-foreground"}>{step}</span></li>)}</ol>
-                  </li>
-                );
-              })}
+              {placed.map((c) => (
+                <li key={c.id} className="surface p-5">
+                  <div className="flex items-start justify-between gap-3"><div className="min-w-0"><p className="truncate font-semibold text-foreground">{c.name}</p><p className="truncate text-sm text-muted-foreground">{c.appliedFor} · {formatLPA(c.expectedSalary)}</p></div><StatusBadge status={c.stage} /></div>
+                </li>
+              ))}
             </ul>
           );
         }}
@@ -151,34 +165,36 @@ export function PlacementsPage() {
 
 export function ActivityPage() {
   const candidates = useQuery(q.candidates());
-  const [candidate, setCandidate] = useState("");
+  const notes = useQuery(q.recruiterNotes());
+  const [candidateId, setCandidateId] = useState("");
   const [note, setNote] = useState("");
-  const [notes, setNotes] = useState<TimelineEntry[]>([
-    { id: "n1", title: "Note on Priya Nair", detail: "Strong communication. Prefers roles within Pune city limits.", date: "2026-12-20", tone: "info" },
-    { id: "n2", title: "Note on Rohit Verma", detail: "Available to join in 15 days. Shared updated CV.", date: "2026-12-18", tone: "info" },
-  ]);
-  const names = (candidates.data ?? []).map((c) => c.name);
-  const add = (event: FormEvent) => {
+  const add = useAction(services.consultancy.addNote, { invalidate: ["consultancy"], success: "Note saved", onDone: () => setNote("") });
+  const options = (candidates.data ?? []).map((c) => c.name);
+  const selected = (candidates.data ?? []).find((c) => c.name === candidateId);
+  const submit = (event: FormEvent) => {
     event.preventDefault();
-    if (!candidate || note.trim().length < 5) return;
-    setNotes((n) => [{ id: `n-${n.length + 1}-${candidate}`, title: `Note on ${candidate}`, detail: note.trim(), date: DEMO_TODAY, tone: "brand" }, ...n]);
-    setNote("");
+    if (!selected || note.trim().length < 5) return;
+    add.mutate({ candidateId: selected.id, body: note.trim() });
   };
   return (
     <div className="space-y-5">
       <PageHeader title="Notes & Activity" description="Recruiter notes and the activity trail for your candidates." />
       <div className="grid gap-6 lg:grid-cols-2">
-        <Panel title="Recruiter notes" description={env.useMocks ? "Notes are kept only in this preview." : "Notes stay on this device until consultancy notes are saved on the server."}>
-          <form className="space-y-3" onSubmit={add}>
-            <FilterSelect label="Candidate" includeAll={false} value={candidate} options={names} onChange={setCandidate} />
+        <Panel title="Recruiter notes">
+          <form className="space-y-3" onSubmit={submit}>
+            <FilterSelect label="Candidate" includeAll={false} value={candidateId} options={options} onChange={setCandidateId} />
             <Textarea aria-label="Note" rows={3} placeholder="Write a note (at least 5 characters)" value={note} onChange={(e) => setNote(e.target.value)} />
-            <Button type="submit" disabled={!candidate || note.trim().length < 5}>Add note</Button>
+            <Button type="submit" disabled={!selected || note.trim().length < 5 || add.isPending}>Add note</Button>
           </form>
-          <div className="mt-5"><Timeline entries={notes} /></div>
+          <div className="mt-5">
+            <Async query={notes} loading={<LoadingRows count={3} />}>
+              {(all) => <Timeline entries={all.map((item) => ({ id: item.id, title: `Note on ${item.candidate}`, detail: item.body, date: item.date, tone: "info" as const }))} />}
+            </Async>
+          </div>
         </Panel>
         <Panel title="Activity history">
           <Async query={candidates} loading={<LoadingRows count={5} />}>
-            {(all) => <Timeline entries={all.slice(0, 8).map((c) => ({ id: c.id, title: `${c.name} moved to ${c.stage}`, detail: `${c.appliedFor} · ${c.city}`, date: c.lastActive, tone: "info" as const }))} />}
+            {(all) => <Timeline entries={all.slice(0, 8).map((c) => ({ id: c.id, title: `${c.name} · ${c.stage}`, detail: `${c.appliedFor} · ${c.city}`, date: c.lastActive, tone: "info" as const }))} />}
           </Async>
         </Panel>
       </div>

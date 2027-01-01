@@ -16,7 +16,7 @@ const GUIDANCE = [
   "Check the employer's verification status and trust indicators before sharing documents.",
   "Never pay for registration, training, uniforms, laptops or offer letters.",
   "Be careful with interviews held only on chat apps or from personal email addresses.",
-  "Do not share OTPs, UPI PINs, card numbers or full Aadhaar details with recruiters.",
+  "Do not share OTPs, UPI PINs, card numbers or full identity document numbers with recruiters.",
   "Report anything that feels wrong — reports are reviewed by the safety team.",
 ];
 

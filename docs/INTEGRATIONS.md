@@ -5,9 +5,8 @@
 | PostgreSQL | `DATABASE_URL` | API cannot start usefully |
 | Google Play Billing | `GOOGLE_PLAY_PACKAGE_NAME`, `GOOGLE_PLAY_SERVICE_ACCOUNT_JSON` | Unused while memberships are not on sale. Play confirm returns 503 if called without credentials |
 | Razorpay | `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`, `RAZORPAY_WEBHOOK_SECRET` | Unused for membership checkout. Legacy confirm/webhook remain for old orders |
-| Gemini | `GEMINI_API_KEY` | Career agent returns 503 |
+| Gemini | `GEMINI_API_KEY` | Career agent uses the built-in guide replies |
 | OpenAI-compatible | `OPENAI_API_KEY`, `OPENAI_BASE_URL` | Used when Gemini is not selected |
-| Google login | `GOOGLE_CLIENT_ID` | Google endpoint returns 503 |
 | Comnexa OTP | `COMNEXA_API_KEY`, `COMNEXA_BASE_URL`, admin setting `comnexa` | Production OTP send returns 503 until a key is saved. Development falls back to a server-logged local OTP |
 | SMTP | `SMTP_URL` | Unused for login. Accounts sign in with mobile OTP |
 | FCM | `FCM_SERVER_KEY` | In-app notifications still work |

@@ -31,6 +31,11 @@ function readStored(key: string, legacyKey: string): string | null {
   return window.localStorage.getItem(key) ?? window.localStorage.getItem(legacyKey);
 }
 
+export const SESSION_EVENT = "nearkaam:session";
+const announce = (): void => {
+  window.dispatchEvent(new Event(SESSION_EVENT));
+};
+
 export const sessionStore = {
   getAccessToken: (): string | null => readStored(ACCESS_KEY, LEGACY_ACCESS_KEY),
   getRefreshToken: (): string | null => readStored(REFRESH_KEY, LEGACY_REFRESH_KEY),
@@ -49,6 +54,11 @@ export const sessionStore = {
     window.localStorage.removeItem(LEGACY_ACCESS_KEY);
     window.localStorage.removeItem(LEGACY_REFRESH_KEY);
     window.localStorage.removeItem(LEGACY_USER_KEY);
+    announce();
+  },
+  setUser: (user: SessionUser): void => {
+    window.localStorage.setItem(USER_KEY, JSON.stringify(user));
+    announce();
   },
   clear: (): void => {
     window.localStorage.removeItem(ACCESS_KEY);
@@ -57,5 +67,6 @@ export const sessionStore = {
     window.localStorage.removeItem(LEGACY_ACCESS_KEY);
     window.localStorage.removeItem(LEGACY_REFRESH_KEY);
     window.localStorage.removeItem(LEGACY_USER_KEY);
+    announce();
   },
 };

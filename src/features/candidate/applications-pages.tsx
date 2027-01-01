@@ -10,7 +10,9 @@ import { Button } from "@/components/ui/button";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { ApplicationTracker } from "@/features/jobs/application-status";
 import { q } from "@/hooks/queries";
+import { useAction } from "@/hooks/use-action";
 import { useSavedJobs } from "@/hooks/use-saved-jobs";
+import { services } from "@/services";
 import type { Application, ApplicationStatus } from "@/types";
 import { formatDate } from "@/utils/format";
 
@@ -24,6 +26,7 @@ const GROUPS: Record<string, ApplicationStatus[] | null> = {
 
 function ApplicationRow({ application }: { application: Application }) {
   const [open, setOpen] = useState(false);
+  const withdraw = useAction(services.jobs.withdraw, { invalidate: ["applications"], success: "Application withdrawn" });
   return (
     <li className="surface p-4">
       <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-3">
@@ -32,7 +35,7 @@ function ApplicationRow({ application }: { application: Application }) {
           <p className="truncate text-sm text-muted-foreground">{application.company} · {application.city}</p>
           <p className="mt-1 text-xs text-muted-foreground">Applied {formatDate(application.appliedOn)} · Updated {formatDate(application.updatedOn)}</p>
         </div>
-        <div className="flex flex-col items-end gap-2"><StatusBadge status={application.status} /><Button variant="ghost" size="sm" aria-expanded={open} onClick={() => setOpen((v) => !v)}>{open ? "Hide progress" : "Track"}</Button></div>
+        <div className="flex flex-col items-end gap-2"><StatusBadge status={application.status} /><Button variant="ghost" size="sm" aria-expanded={open} onClick={() => setOpen((v) => !v)}>{open ? "Hide progress" : "Track"}</Button>{application.status !== "Withdrawn" && application.status !== "Hired" && application.status !== "Rejected" && <Button variant="outline" size="sm" disabled={withdraw.isPending} onClick={() => withdraw.mutate(application.id)}>Withdraw</Button>}</div>
       </div>
       {open && <div className="mt-4 border-t border-border pt-4"><ApplicationTracker status={application.status} /></div>}
     </li>

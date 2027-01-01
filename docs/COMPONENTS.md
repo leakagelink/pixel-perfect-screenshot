@@ -3,7 +3,7 @@
 | Folder | Components |
 | --- | --- |
 | `src/components/ui` | shadcn/ui primitives (button, dialog, sheet, select, tabs, table, slider, switch, …) |
-| `src/components/common` | `PageHeader`, `Panel`, `StatCard`, `StatGrid`, `InitialsAvatar`, `DetailList` (page.tsx) · `Pill`, `StatusBadge`, `VerifiedBadge`, `DemoBadge`, `AdFreeBadge`, `IllustrativeNote` (badges.tsx) · `Async`, `EmptyState`, `ErrorState`, `LoadingCards`, `LoadingRows` (states.tsx) · `DataTable` · `FilterSelect` · `Pager` · `ProgressRing`, `MeterBar` · `Timeline` · `BrandLogo` |
+| `src/components/common` | `PageHeader`, `Panel`, `StatCard`, `StatGrid`, `InitialsAvatar`, `DetailList` (page.tsx) · `Pill`, `StatusBadge`, `VerifiedBadge`, `DemoBadge`, `AdFreeBadge`, `IllustrativeNote` (badges.tsx) · `Async`, `EmptyState`, `ErrorState`, `LoadingCards`, `LoadingRows` (states.tsx) · `DataTable` · `FilterSelect` · `Pager` · `ProgressRing`, `MeterBar` · `Timeline` · `BrandLogo` · `IndependenceNotice` (no government affiliation disclaimer) |
 | `src/components/cards` | `JobCard`, `GigCard`, `PlanCard` |
 | `src/components/charts` | `TrendChart`, `BarsChart`, `DonutChart` |
 | `src/components/forms` | `TextField`, `TextAreaField` (React Hook Form friendly, with error text) |

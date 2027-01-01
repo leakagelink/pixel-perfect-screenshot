@@ -4,6 +4,30 @@
  * interfaces over HTTP (see `http-services.ts` for the reference implementation of `jobs`).
  */
 import type {
+  AccountSettings,
+  AccountSettingsPatch,
+  AgentUsage,
+  AssessmentQuestion,
+  AssessmentResult,
+  CandidateResume,
+  CompanyDraft,
+  ConsultancyDraft,
+  ConsultancyProfile,
+  EmployerCompany,
+  EmployerJob,
+  InterestStatus,
+  InterviewDraft,
+  InterviewPractice,
+  InterviewPracticeInput,
+  JobDraft,
+  OnboardingInput,
+  OpportunityInterestItem,
+  PayoutMethod,
+  RecruiterNote,
+  Requirement,
+  RequirementDraft,
+  SelectableRole,
+  SupportTicket,
   AdminDataset,
   AdminMetric,
   AgentMessage,
@@ -57,8 +81,8 @@ export interface JobsService {
   listInterviews(): Promise<Interview[]>;
   listSavedIds(): Promise<string[]>;
   toggleSaved(jobId: string): Promise<string[]>;
-  /** Records the application in the preview pipeline. */
-  apply(jobId: string): Promise<Application>;
+  apply(jobId: string, coverNote?: string): Promise<Application>;
+  withdraw(applicationId: string): Promise<unknown>;
 }
 
 export interface GigsService {
@@ -67,7 +91,9 @@ export interface GigsService {
   listMyTasks(): Promise<WorkerTask[]>;
   getMyTask(id: string): Promise<WorkerTask | null>;
   acceptGig(gigId: string): Promise<WorkerTask>;
+  /** `files` holds web links to proof of work. */
   submitTask(input: { taskId: string; note: string; files: string[] }): Promise<WorkerTask>;
+  disputeTask(input: { taskId: string; reason: string }): Promise<WorkerTask>;
 }
 
 export interface PublisherService {
@@ -86,6 +112,8 @@ export interface OpportunityService {
   get(id: string): Promise<Opportunity | null>;
   share(draft: OpportunityDraft): Promise<Opportunity>;
   expressInterest(id: string): Promise<Opportunity>;
+  interests(id: string): Promise<OpportunityInterestItem[]>;
+  setInterestStatus(input: { id: string; interestId: string; status: InterestStatus }): Promise<OpportunityInterestItem[]>;
 }
 
 export interface CommunityService {
@@ -95,6 +123,7 @@ export interface CommunityService {
   toggleFollow(postId: string): Promise<CommunityPost>;
   addComment(input: { postId: string; body: string }): Promise<CommunityPost>;
   report(postId: string): Promise<CommunityPost>;
+  deletePost(postId: string): Promise<unknown>;
 }
 
 export interface WalletService {
@@ -103,6 +132,8 @@ export interface WalletService {
   payouts(): Promise<Payout[]>;
   earningsSeries(): Promise<SeriesPoint[]>;
   requestWithdrawal(input: { amount: number; method: string }): Promise<Payout>;
+  payoutMethod(): Promise<PayoutMethod | null>;
+  savePayoutMethod(input: PayoutMethod): Promise<PayoutMethod>;
 }
 
 export interface PlayPurchaseInput {
@@ -131,6 +162,11 @@ export interface CareerService {
   passport(): Promise<CareerPassport>;
   interviewQuestions(): Promise<InterviewQuestion[]>;
   weeklyActivity(): Promise<SeriesPoint[]>;
+  assessmentQuestions(id: string): Promise<AssessmentQuestion[]>;
+  submitAssessment(input: { id: string; answers: number[] }): Promise<AssessmentResult>;
+  savePassport(input: CareerPassport): Promise<CareerPassport>;
+  interviewPractice(): Promise<InterviewPractice[]>;
+  saveInterviewPractice(input: InterviewPracticeInput): Promise<InterviewPractice>;
 }
 
 export interface SafetyService {
@@ -147,7 +183,41 @@ export interface NotificationService {
 
 export interface RecruitmentService {
   candidates(): Promise<CandidateProfile[]>;
-  setStage(input: { id: string; stage: CandidateProfile["stage"] }): Promise<CandidateProfile>;
+  setStage(input: { id: string; stage: CandidateProfile["stage"]; feedback?: string }): Promise<CandidateProfile>;
+  resume(id: string): Promise<CandidateResume>;
+  interviews(): Promise<Interview[]>;
+  scheduleInterview(input: InterviewDraft): Promise<Interview>;
+  updateInterview(input: { id: string; status?: "Completed" | "Cancelled"; date?: string; time?: string }): Promise<Interview>;
+}
+
+export interface EmployerService {
+  company(): Promise<EmployerCompany | null>;
+  saveCompany(input: CompanyDraft): Promise<EmployerCompany>;
+  jobs(): Promise<EmployerJob[]>;
+  createJob(input: JobDraft): Promise<EmployerJob>;
+  setJobOpen(input: { id: string; open: boolean }): Promise<EmployerJob>;
+}
+
+export interface ConsultancyService {
+  profile(): Promise<ConsultancyProfile | null>;
+  saveProfile(input: ConsultancyDraft): Promise<ConsultancyProfile>;
+  requirements(): Promise<Requirement[]>;
+  addRequirement(input: RequirementDraft): Promise<Requirement>;
+  setRequirementStatus(input: { id: string; status: Requirement["status"] }): Promise<Requirement>;
+  notes(): Promise<RecruiterNote[]>;
+  addNote(input: { candidateId: string; body: string }): Promise<RecruiterNote>;
+}
+
+export interface AccountService {
+  settings(): Promise<AccountSettings>;
+  updateSettings(input: AccountSettingsPatch): Promise<AccountSettings>;
+  completeOnboarding(input: OnboardingInput): Promise<unknown>;
+  deleteAccount(): Promise<unknown>;
+  tickets(): Promise<SupportTicket[]>;
+  createTicket(input: { topic: string; body: string }): Promise<SupportTicket>;
+  agentUsage(): Promise<AgentUsage>;
+  claimAdReward(): Promise<AgentUsage>;
+  reportAgentReply(input: { messageId: string; reason: string; text: string }): Promise<unknown>;
 }
 
 export interface ComnexaSettings {
@@ -162,6 +232,7 @@ export interface AdminService {
   metrics(): Promise<AdminMetric[]>;
   dataset(section: string): Promise<AdminDataset | null>;
   growthSeries(): Promise<SeriesPoint[]>;
+  act(input: { section: string; id: string; action: string; note?: string }): Promise<unknown>;
   getComnexaSettings(): Promise<ComnexaSettings>;
   updateComnexaSettings(input: {
     apiKey?: string;
@@ -197,7 +268,8 @@ export interface AuthService {
     intent: "login" | "signup";
     name?: string;
   }): Promise<unknown>;
-  signInWithGoogle(): Promise<unknown>;
+  setRole(role: SelectableRole): Promise<unknown>;
+  logout(): Promise<unknown>;
 }
 
 export interface Services {
@@ -215,4 +287,7 @@ export interface Services {
   admin: AdminService;
   agent: AgentService;
   auth: AuthService;
+  account: AccountService;
+  employer: EmployerService;
+  consultancy: ConsultancyService;
 }

@@ -7,9 +7,10 @@ import { sessionStore, type AuthSession } from "@/services/api/session";
 import type { CommunityPost } from "@/types";
 import { initialsOf } from "@/utils/format";
 import { isPlayReviewPhone, normalizeLoginPhone } from "@/utils/review-login";
-import { adminDatasets, adminMetrics, growthSeries } from "./admin-data";
+import { adminMetrics, growthSeries } from "./admin-data";
 import { db, DEMO_USER } from "./db";
 import { addDays, nextId, respond } from "./helpers";
+import { extras, workspace } from "./workspace";
 
 const notConnected = (action: string): Promise<never> =>
   new Promise((_, reject) => setTimeout(() => reject(new BackendNotConnectedError(action)), 400));
@@ -112,7 +113,9 @@ const AGENT_REPLIES: [RegExp, string, boolean][] = [
 ];
 
 export const mockServices: Services = {
+  ...workspace,
   jobs: {
+    withdraw: extras.withdraw,
     list: () => respond(db.jobs),
     get: (id) => respond(db.jobs.find((j) => j.id === id) ?? null),
     listCompanies: () => respond(db.companies),
@@ -146,6 +149,7 @@ export const mockServices: Services = {
     },
   },
   gigs: {
+    disputeTask: extras.disputeTask,
     list: () => respond(db.gigs),
     get: (id) => respond(db.gigs.find((g) => g.id === id) ?? null),
     listMyTasks: () => respond(db.workerTasks),
@@ -199,6 +203,8 @@ export const mockServices: Services = {
     },
   },
   opportunities: {
+    interests: extras.interests,
+    setInterestStatus: extras.setInterestStatus,
     list: () => respond(db.opportunities),
     get: (id) => respond(db.opportunities.find((o) => o.id === id) ?? null),
     share: (draft) => {
@@ -212,6 +218,7 @@ export const mockServices: Services = {
         status: "Under review" as const,
         interested: 0,
         myInterest: null,
+        mine: true,
       };
       db.opportunities.unshift(opportunity);
       return respond(opportunity);
@@ -226,6 +233,7 @@ export const mockServices: Services = {
     },
   },
   community: {
+    deletePost: extras.deletePost,
     listPosts: () => respond(db.communityPosts),
     createPost: ({ category, body }) => {
       const post: CommunityPost = {
@@ -242,6 +250,7 @@ export const mockServices: Services = {
         reported: false,
         moderation: "Published",
         comments: [],
+        mine: true,
         date: addDays(0),
       };
       db.communityPosts.unshift(post);
@@ -271,6 +280,8 @@ export const mockServices: Services = {
       }),
   },
   wallet: {
+    payoutMethod: extras.payoutMethod,
+    savePayoutMethod: extras.savePayoutMethod,
     summary: () => respond(db.wallet),
     transactions: () => respond(db.transactions),
     payouts: () => respond(db.payouts),
@@ -301,6 +312,11 @@ export const mockServices: Services = {
     },
   },
   career: {
+    assessmentQuestions: extras.assessmentQuestions,
+    submitAssessment: extras.submitAssessment,
+    savePassport: extras.savePassport,
+    interviewPractice: extras.interviewPractice,
+    saveInterviewPractice: extras.saveInterviewPractice,
     assessments: () => respond(db.assessments),
     diagnosis: () => respond(db.diagnosis),
     salaryBenchmarks: () => respond(db.salaryBenchmarks),
@@ -346,6 +362,10 @@ export const mockServices: Services = {
     },
   },
   recruitment: {
+    resume: extras.resume,
+    interviews: extras.interviews,
+    scheduleInterview: extras.scheduleInterview,
+    updateInterview: extras.updateInterview,
     candidates: () => respond(db.candidates),
     setStage: ({ id, stage }) => {
       const candidate = find(db.candidates, id);
@@ -355,7 +375,8 @@ export const mockServices: Services = {
   },
   admin: {
     metrics: () => respond(adminMetrics),
-    dataset: (section) => respond(adminDatasets[section] ?? null),
+    dataset: extras.dataset,
+    act: extras.act,
     growthSeries: () => respond(growthSeries),
     getComnexaSettings: () => respond(readComnexaSettings()),
     updateComnexaSettings: (input) => {
@@ -404,6 +425,15 @@ export const mockServices: Services = {
     },
   },
   auth: {
+    setRole: (role) => {
+      const user = sessionStore.getUser();
+      if (user) sessionStore.setUser({ ...user, role, roles: Array.from(new Set([...user.roles, role])) });
+      return respond({ ok: true });
+    },
+    logout: () => {
+      sessionStore.clear();
+      return respond({ ok: true });
+    },
     sendOtp: async (input) => {
       const phone = normalizeLoginPhone(input.phone);
       if (isPlayReviewPhone(phone)) {
@@ -433,6 +463,5 @@ export const mockServices: Services = {
       if (typeof window !== "undefined") window.sessionStorage.removeItem(OTP_KEY);
       return respond(session);
     },
-    signInWithGoogle: () => notConnected("Google sign-in"),
   },
 };

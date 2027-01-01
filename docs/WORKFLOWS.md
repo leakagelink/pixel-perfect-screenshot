@@ -5,12 +5,12 @@
 | Sign up or log in with mobile OTP → choose role → onboarding (9 steps) | `/auth/*`, `/onboarding` | Email and password screens are removed. OTP is sent through Comnexa. Preview mode accepts `123456`. Play review number `9111122222` signs in without OTP. |
 | Search jobs → job details → apply / save / report | `/jobs`, `/jobs/:id` | Filters live in the URL. Apply and save update demo data. Application status tracker reads `Application.status`. |
 | AI Job Agent chat | `/candidate/agent` | Replies are scripted in the mock `AgentService`. |
-| Apply For Me | `/candidate/apply-for-me` | Recommend → review → explicit approval checkbox → record. Never submit without approval. |
+| Quick Apply | `/candidate/apply-for-me` | Recommend → review → explicit approval checkbox → record. Never submit without approval. |
 | Opportunity Exchange | `/candidate/opportunities` | Share (goes to "Under review"), express interest, status tracking. The non-transferable warning must stay. |
 | Gig → accept → submit proof → publisher review → wallet | `/gigs/:id`, `/candidate/tasks/:id`, `/publisher/submissions`, `/candidate/wallet` | Reject and dispute require feedback. Earnings stay pending until approval. |
 | Withdrawal | `/candidate/wallet` | Minimum ₹500 and not above the available balance (client-side check mirrors the server rule). |
 | Free access | `/pricing`, `/candidate/membership` | NearKaam is free. Membership plans are not on sale. `/candidate/checkout` redirects to free access. Gig wallet payouts stay separate. |
-| CV distribution and consent | `/candidate/cv-distribution`, Settings → Privacy & consent | Sharing must respect consent switches. |
-| Employer hiring | `/employer/post-job` (4-step wizard), candidates drawer, pipeline board, interviews | Stage changes update demo data. Publishing and invitations need the backend. |
+| CV sharing and consent | `/candidate/cv-distribution`, Settings → Privacy & consent | Sharing must respect consent switches. |
+| Employer hiring | `/employer/post-job`, candidates drawer, pipeline board, interviews | Employers save the company profile, post jobs, move stages and schedule interviews through the API. |
 | Consultancy CRM | `/consultancy/*` | CV preview is locked without candidate consent. |
-| Admin management | `/admin/*` | Generic table with search, filters, sorting, pagination, bulk actions with confirmation and a detail drawer with activity history. Status changes are local. |
+| Admin management | `/admin/*` | Generic table with search, filters, sorting, pagination and a detail drawer. Approve, reject, reply and payout actions call `/admin/:section/:id/action`. |
